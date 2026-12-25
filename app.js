@@ -184,6 +184,7 @@ function defaultSiteState() {
     siteCoords: '',
     steadyWind: 14,
     gustWind: 22,
+    windDir: 290,
     icing: false,
     altitude: 250,
     airportKm: 6.5,
@@ -191,6 +192,18 @@ function defaultSiteState() {
     nearStructure: false,
     nearMilitary: false
   };
+}
+
+function defaultPilotProfile() {
+  return { name: '', cert: '', roca: '', phone: '', insurance: '' };
+}
+
+function defaultRiskScores() {
+  return { airspace: 1, weather: 1, obstacles: 1, bystanders: 1, imsafe: 1 };
+}
+
+function defaultPerfState() {
+  return { elev: 15, temp: 10, altim: 29.92 };
 }
 
 function defaultState() {
@@ -202,10 +215,14 @@ function defaultState() {
     customChecks: [],
     reviewChecked: [],
     batteries: [],
+    maintenanceLogs: [],
     examHistory: [],
     logs: [],
     atcPhone: '',
     recencyDate: '',
+    pilotProfile: defaultPilotProfile(),
+    riskScores: defaultRiskScores(),
+    perfState: defaultPerfState(),
     siteState: defaultSiteState(),
     flightTimer: { accumulatedMs: 0, startedAt: null },
     profiles: DEFAULT_PROFILES.map((p) => ({ ...p })),
@@ -228,21 +245,28 @@ function loadState() {
         : DEFAULT_PROFILES.map((p) => ({ ...p }));
     const activeId = profiles.some((p) => p.id === parsed.activeProfileId) ? parsed.activeProfileId : profiles[0].id;
     const savedSite = parsed.siteState && typeof parsed.siteState === 'object' ? { ...defaultSiteState(), ...parsed.siteState } : defaultSiteState();
+    const savedPilot = parsed.pilotProfile && typeof parsed.pilotProfile === 'object' ? { ...defaultPilotProfile(), ...parsed.pilotProfile } : defaultPilotProfile();
+    const savedRisk = parsed.riskScores && typeof parsed.riskScores === 'object' ? { ...defaultRiskScores(), ...parsed.riskScores } : defaultRiskScores();
+    const savedPerf = parsed.perfState && typeof parsed.perfState === 'object' ? { ...defaultPerfState(), ...parsed.perfState } : defaultPerfState();
     const savedTimer = parsed.flightTimer && typeof parsed.flightTimer === 'object'
       ? { accumulatedMs: Math.max(0, Number(parsed.flightTimer.accumulatedMs) || 0), startedAt: typeof parsed.flightTimer.startedAt === 'number' ? parsed.flightTimer.startedAt : null }
       : { accumulatedMs: 0, startedAt: null };
     return {
-      theme: parsed.theme === 'light' ? 'light' : 'dark',
+      theme: ['dark', 'light', 'nvg'].includes(parsed.theme) ? parsed.theme : 'dark',
       weightClass: WEIGHT_CLASSES[parsed.weightClass] ? parsed.weightClass : 'small',
       mode: OPERATION_MODES[parsed.mode] ? parsed.mode : 'controlled',
       checked: Array.isArray(parsed.checked) ? parsed.checked : [],
       customChecks: Array.isArray(parsed.customChecks) ? parsed.customChecks : [],
       reviewChecked: Array.isArray(parsed.reviewChecked) ? parsed.reviewChecked : [],
       batteries: Array.isArray(parsed.batteries) ? parsed.batteries : [],
+      maintenanceLogs: Array.isArray(parsed.maintenanceLogs) ? parsed.maintenanceLogs : [],
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
       logs: Array.isArray(parsed.logs) ? parsed.logs : [],
       atcPhone: typeof parsed.atcPhone === 'string' ? parsed.atcPhone : '',
       recencyDate: typeof parsed.recencyDate === 'string' ? parsed.recencyDate : '',
+      pilotProfile: savedPilot,
+      riskScores: savedRisk,
+      perfState: savedPerf,
       siteState: savedSite,
       flightTimer: savedTimer,
       profiles,
@@ -265,10 +289,14 @@ function saveState() {
         customChecks,
         reviewChecked: Array.from(reviewCheckedIds),
         batteries,
+        maintenanceLogs,
         examHistory,
         logs: flightLogs,
         atcPhone,
         recencyDate,
+        pilotProfile,
+        riskScores,
+        perfState,
         siteState,
         flightTimer: { accumulatedMs: flightAccumulatedMs, startedAt: flightStartedAt },
         profiles: aircraftProfiles,
@@ -287,10 +315,14 @@ let checkedIds = new Set(initial.checked);
 let customChecks = initial.customChecks;
 let reviewCheckedIds = new Set(initial.reviewChecked);
 let batteries = initial.batteries;
+let maintenanceLogs = initial.maintenanceLogs;
 let examHistory = initial.examHistory;
 let flightLogs = initial.logs;
 let atcPhone = initial.atcPhone;
 let recencyDate = initial.recencyDate;
+let pilotProfile = initial.pilotProfile;
+let riskScores = initial.riskScores;
+let perfState = initial.perfState;
 let siteState = initial.siteState;
 let aircraftProfiles = initial.profiles;
 let activeProfileId = initial.activeProfileId;
@@ -338,6 +370,8 @@ function hydrateSiteInputsFromState() {
   document.getElementById('site-coords-input').value = siteState.siteCoords || '';
   document.getElementById('calc-steady-wind').value = siteState.steadyWind;
   document.getElementById('calc-gust-wind').value = siteState.gustWind;
+  const dirEl = document.getElementById('calc-wind-dir');
+  if (dirEl) dirEl.value = siteState.windDir ?? 290;
   document.getElementById('calc-icing').checked = Boolean(siteState.icing);
   document.getElementById('calc-altitude').value = siteState.altitude;
   document.getElementById('calc-airport-km').value = siteState.airportKm;
@@ -347,11 +381,13 @@ function hydrateSiteInputsFromState() {
 }
 
 function captureSiteInputsToState() {
+  const dirEl = document.getElementById('calc-wind-dir');
   siteState = {
     siteName: document.getElementById('site-name-input').value,
     siteCoords: document.getElementById('site-coords-input').value,
     steadyWind: Number(document.getElementById('calc-steady-wind').value) || 0,
     gustWind: Number(document.getElementById('calc-gust-wind').value) || 0,
+    windDir: dirEl ? Math.max(0, Math.min(360, Number(dirEl.value) || 0)) : 290,
     icing: document.getElementById('calc-icing').checked,
     altitude: Number(document.getElementById('calc-altitude').value) || 0,
     airportKm: Number(document.getElementById('calc-airport-km').value) || 0,
@@ -525,17 +561,23 @@ function gradePracticeExam() {
 
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', currentTheme);
-  const isDark = currentTheme === 'dark';
   const btn = document.getElementById('theme-toggle-btn');
   if (btn) {
-    btn.textContent = isDark ? '☀' : '☾';
-    btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-    btn.setAttribute('aria-pressed', String(!isDark));
-    btn.classList.toggle('btn-theme-day', isDark);
-    btn.classList.toggle('btn-theme-night', !isDark);
+    const labelMap = { dark: 'Day', light: 'NVG Red', nvg: 'Dark' };
+    const ariaMap = {
+      dark: 'Theme: Dark. Switch to Daylight mode',
+      light: 'Theme: Daylight. Switch to Night-Vision Red mode',
+      nvg: 'Theme: Night-Vision Red. Switch to Dark mode'
+    };
+    btn.textContent = labelMap[currentTheme] || 'Day';
+    btn.setAttribute('aria-label', ariaMap[currentTheme] || 'Cycle theme');
+    btn.classList.toggle('btn-theme-day', currentTheme === 'dark');
+    btn.classList.toggle('btn-theme-night', currentTheme === 'light');
+    btn.classList.toggle('btn-theme-nvg', currentTheme === 'nvg');
   }
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', isDark ? '#05070e' : '#f4f6f9');
+  const colorMap = { dark: '#05070e', light: '#f4f6f9', nvg: '#070202' };
+  if (metaTheme) metaTheme.setAttribute('content', colorMap[currentTheme] || '#05070e');
 }
 
 function getActiveProfile() {
@@ -575,14 +617,17 @@ function decodeMetar(raw) {
   let windStr = 'Calm / N/A';
   let steadyKmh = null;
   let gustKmh = null;
+  let windDirDeg = null;
   if (windTok) {
     if (windTok === '00000KT') {
       steadyKmh = 0;
       gustKmh = 0;
+      windDirDeg = 0;
       windStr = 'Calm (0 km/h)';
     } else {
       const m = windTok.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/);
       const dir = m[1] === 'VRB' ? 'Variable' : `${m[1]}°`;
+      if (m[1] !== 'VRB') windDirDeg = Number(m[1]);
       const spdKt = Number(m[2]);
       const gstKt = m[3] ? Number(m[3]) : spdKt;
       steadyKmh = Math.round(spdKt * 1.852);
@@ -612,19 +657,22 @@ function decodeMetar(raw) {
   const hasIcingWx = wxToks.some((w) => /FZ|PL|IC/.test(w));
   const tempTok = tokens.find((t) => /^M?\d{2}\/M?\d{2}$/.test(t));
   let tempStr = 'N/A';
+  let tempC = null;
   let spreadRisk = false;
   if (tempTok) {
     const [rawT, rawD] = tempTok.split('/');
     const parseC = (s) => (s.startsWith('M') ? -Number(s.slice(1)) : Number(s));
     const tC = parseC(rawT);
     const dC = parseC(rawD);
+    tempC = tC;
     const spread = tC - dC;
     spreadRisk = spread <= 3;
     tempStr = `${tC} / ${dC} °C (Spread ${spread} °C${spreadRisk ? ' • Fog/Icing Risk' : ''})`;
   }
   const altTok = tokens.find((t) => /^A\d{4}$/.test(t));
-  const altStr = altTok ? `${(Number(altTok.slice(1)) / 100).toFixed(2)} inHg` : 'N/A';
-  return { station, timeTok, windStr, steadyKmh, gustKmh, visTok, clouds: cloudStr, wxDecoded, hasIcingWx, tempStr, spreadRisk, altStr };
+  const altInHg = altTok ? Number((Number(altTok.slice(1)) / 100).toFixed(2)) : null;
+  const altStr = altInHg !== null ? `${altInHg.toFixed(2)} inHg` : 'N/A';
+  return { station, timeTok, windStr, windDirDeg, steadyKmh, gustKmh, visTok, clouds: cloudStr, wxDecoded, hasIcingWx, tempStr, tempC, spreadRisk, altStr, altInHg };
 }
 
 function updateGoNoGoBadge() {
@@ -844,7 +892,33 @@ function renderSiteCalculator() {
   document.getElementById('wind-load-text').textContent = `${windPct}% (${gustWind} / ${maxWind} km/h)`;
   const windBar = document.getElementById('wind-load-bar');
   windBar.style.width = `${Math.min(100, windPct)}%`;
-  windBar.className = `progress-fill ${windPct > 100 ? 'danger' : windPct >= 75 ? 'warn' : 'ok'}`;
+  const windStatusCls = windPct > 100 ? 'danger' : windPct >= 75 ? 'warn' : 'ok';
+  windBar.className = `progress-fill ${windStatusCls}`;
+
+  // Update SVG Wind Arc Gauge & Compass Rose
+  const gaugeArc = document.getElementById('wind-gauge-arc');
+  const gaugePct = document.getElementById('wind-gauge-pct');
+  const gaugeSub = document.getElementById('wind-gauge-sub');
+  if (gaugeArc && gaugePct && gaugeSub) {
+    const clamped = Math.min(100, Math.max(0, windPct));
+    gaugeArc.setAttribute('stroke-dashoffset', String(Math.round(176 - (clamped / 100) * 176)));
+    gaugeArc.setAttribute('class', `gauge-fill ${windStatusCls === 'ok' ? '' : windStatusCls}`);
+    gaugePct.textContent = `${windPct}%`;
+    gaugeSub.textContent = `${gustWind} / ${maxWind} km/h`;
+  }
+  const dirEl = document.getElementById('calc-wind-dir');
+  const windDir = dirEl ? Math.max(0, Math.min(360, Number(dirEl.value) || 0)) : 290;
+  const arrow = document.getElementById('wind-compass-arrow');
+  const degLabel = document.getElementById('wind-compass-deg');
+  if (arrow) arrow.setAttribute('transform', `rotate(${windDir} 48 48)`);
+  if (degLabel) degLabel.textContent = `From ${String(windDir).padStart(3, '0')}°`;
+
+  // Update Cockpit Telemetry Wind cell
+  const telemWind = document.getElementById('telem-wind');
+  if (telemWind) {
+    telemWind.textContent = `${windPct}% • ${gustWind} km/h`;
+    telemWind.className = `telem-v ${windStatusCls}`;
+  }
 
   const blockers = [];
   const cautions = [];
@@ -1296,20 +1370,28 @@ function buildAndPrintSurvey() {
   const alt = document.getElementById('calc-altitude').value;
   const metar = document.getElementById('metar-input').value.trim() || 'None entered';
 
+  const riskTotal = Object.values(riskScores).reduce((s, v) => s + (Number(v) || 1), 0);
+  const riskLevel = riskTotal >= 12 ? 'HIGH' : riskTotal >= 8 ? 'MODERATE' : 'LOW';
+  const daText = document.getElementById('perf-da-val') ? document.getElementById('perf-da-val').textContent : 'N/A';
+  const lipoText = document.getElementById('perf-lipo-val') ? document.getElementById('perf-lipo-val').textContent : 'N/A';
+
   document.getElementById('print-sheet').innerHTML = `
     <h1>RPAS Site Survey &amp; Pre-Flight Record (CAR 901.27)</h1>
-    <p style="margin:0 0 12px; font-size:12px; color:#475569;">Generated ${new Date().toLocaleString()} • RPAS Ops</p>
-    <h2>1. Mission &amp; Aircraft Details</h2>
+    <p style="margin:0 0 12px; font-size:12px; color:#475569;">Generated ${new Date().toLocaleString()} • RPAS.OPS</p>
+    <h2>1. Pilot, Mission &amp; Aircraft Details</h2>
     <table>
+      <tr><th>Pilot-in-Command</th><td>${escapeHtml(pilotProfile.name || 'Not recorded')}${pilotProfile.cert ? ` • TC Cert: ${escapeHtml(pilotProfile.cert)}` : ''}${pilotProfile.roca ? ` • ROC-A: ${escapeHtml(pilotProfile.roca)}` : ''}</td></tr>
+      <tr><th>Pilot Phone / Insurance</th><td>${escapeHtml(pilotProfile.phone || 'Not recorded')}${pilotProfile.insurance ? ` • Policy: ${escapeHtml(pilotProfile.insurance)}` : ''}</td></tr>
       <tr><th>Site / Location</th><td>${escapeHtml(siteName)} (${escapeHtml(coords)})</td></tr>
       <tr><th>Aircraft &amp; Reg #</th><td>${escapeHtml(prof ? `${prof.name} (${prof.reg})` : 'N/A')}</td></tr>
       <tr><th>Weight Class / Mode</th><td>${escapeHtml(WEIGHT_CLASSES[selectedWeightClass].label)} • ${selectedWeightClass === 'micro' ? 'Microdrone (<250g)' : escapeHtml(OPERATION_MODES[selectedMode].name)}</td></tr>
       <tr><th>ATC / Tower Contact</th><td>${escapeHtml(atcPhone || 'Not recorded')}</td></tr>
     </table>
-    <h2>2. Weather &amp; Site Assessment</h2>
+    <h2>2. Weather, Performance &amp; Risk Assessment</h2>
     <table>
-      <tr><th>Site Verdict</th><td><strong>${escapeHtml(verdict)}</strong></td></tr>
-      <tr><th>Wind Load</th><td>${escapeHtml(windText)} • Planned Altitude: ${escapeHtml(alt)} ft AGL</td></tr>
+      <tr><th>Site Verdict</th><td><strong>${escapeHtml(verdict)}</strong> • Risk Matrix: <strong>${riskLevel} (${riskTotal}/15)</strong></td></tr>
+      <tr><th>Wind Load &amp; Altitude</th><td>${escapeHtml(windText)} • Planned Altitude: ${escapeHtml(alt)} ft AGL</td></tr>
+      <tr><th>Density Alt / LiPo</th><td>DA: ${escapeHtml(daText)} • LiPo: ${escapeHtml(lipoText)}</td></tr>
       <tr><th>Raw METAR</th><td>${escapeHtml(metar)}</td></tr>
     </table>
     <h2>3. Pre-Flight Checklist Verification</h2>
@@ -1349,9 +1431,12 @@ function render() {
 
 // 4. EVENTS
 document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  const order = ['dark', 'light', 'nvg'];
+  currentTheme = order[(order.indexOf(currentTheme) + 1) % order.length];
   saveState();
   applyTheme();
+  const names = { dark: 'Dark Tactical', light: 'High-Contrast Daylight', nvg: 'Night-Vision Red (CAR 901.39)' };
+  showToast(`Theme: ${names[currentTheme]}`);
 });
 
 document.querySelectorAll('.print-survey-btn').forEach((btn) => btn.addEventListener('click', buildAndPrintSurvey));
@@ -1461,8 +1546,16 @@ function fetchLiveWeatherForCoords(lat, lng) {
       const dir = cur.wind_direction_10m;
       document.getElementById('calc-steady-wind').value = steady;
       document.getElementById('calc-gust-wind').value = gusts;
+      const dirEl = document.getElementById('calc-wind-dir');
+      if (dirEl && dir !== undefined && dir !== null) dirEl.value = Math.round(Number(dir));
+      const tempEl = document.getElementById('perf-temp');
+      if (tempEl && temp !== undefined && temp !== null) {
+        tempEl.value = Math.round(Number(temp));
+        perfState.temp = Number(tempEl.value);
+      }
       captureSiteInputsToState();
       renderSiteCalculator();
+      if (typeof renderPerformanceCalc === 'function') renderPerformanceCalc();
       status.textContent = `Live weather applied: ${steady} km/h (gusts ${gusts} km/h) from ${dir}°, ${temp} °C.`;
     })
     .catch(() => {
@@ -1557,6 +1650,19 @@ function runMetarDecode() {
     document.getElementById('calc-gust-wind').value = res.gustKmh;
     updated = true;
   }
+  if (res.windDirDeg !== null) {
+    const dirEl = document.getElementById('calc-wind-dir');
+    if (dirEl) dirEl.value = res.windDirDeg;
+    updated = true;
+  }
+  if (res.tempC !== null) {
+    const tempEl = document.getElementById('perf-temp');
+    if (tempEl) { tempEl.value = res.tempC; perfState.temp = res.tempC; }
+  }
+  if (res.altInHg !== null) {
+    const altEl = document.getElementById('perf-altim');
+    if (altEl) { altEl.value = res.altInHg.toFixed(2); perfState.altim = res.altInHg; }
+  }
   if (res.hasIcingWx) {
     document.getElementById('calc-icing').checked = true;
     updated = true;
@@ -1566,6 +1672,7 @@ function runMetarDecode() {
     captureSiteInputsToState();
     renderSiteCalculator();
   }
+  if (typeof renderPerformanceCalc === 'function') renderPerformanceCalc();
 }
 
 document.getElementById('metar-decode-btn').addEventListener('click', runMetarDecode);
@@ -1613,6 +1720,7 @@ document.getElementById('site-name-input').addEventListener('input', captureSite
 document.getElementById('site-coords-input').addEventListener('input', () => {
   captureSiteInputsToState();
   renderSolar();
+  if (typeof renderMissionMap === 'function') renderMissionMap();
 });
 
 document.querySelectorAll('.site-input').forEach((el) => {
@@ -1877,7 +1985,7 @@ document.getElementById('export-csv-btn').addEventListener('click', () => {
 // JSON Backup / Restore / Clear
 document.getElementById('export-json-btn').addEventListener('click', () => {
   const payload = {
-    version: 20,
+    version: 21,
     exportedAt: new Date().toISOString(),
     theme: currentTheme,
     weightClass: selectedWeightClass,
@@ -1886,10 +1994,14 @@ document.getElementById('export-json-btn').addEventListener('click', () => {
     customChecks,
     reviewChecked: Array.from(reviewCheckedIds),
     batteries,
+    maintenanceLogs,
     examHistory,
     logs: flightLogs,
     atcPhone,
     recencyDate,
+    pilotProfile,
+    riskScores,
+    perfState,
     siteState,
     profiles: aircraftProfiles,
     activeProfileId
@@ -1915,17 +2027,21 @@ document.getElementById('import-json-input').addEventListener('change', (e) => {
     try {
       const parsed = JSON.parse(String(reader.result));
       if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
-      if (parsed.theme === 'light' || parsed.theme === 'dark') currentTheme = parsed.theme;
+      if (['dark', 'light', 'nvg'].includes(parsed.theme)) currentTheme = parsed.theme;
       if (WEIGHT_CLASSES[parsed.weightClass]) selectedWeightClass = parsed.weightClass;
       if (OPERATION_MODES[parsed.mode]) selectedMode = parsed.mode;
       checkedIds = new Set(Array.isArray(parsed.checked) ? parsed.checked : []);
       if (Array.isArray(parsed.customChecks)) customChecks = parsed.customChecks;
       if (Array.isArray(parsed.reviewChecked)) reviewCheckedIds = new Set(parsed.reviewChecked);
       if (Array.isArray(parsed.batteries)) batteries = parsed.batteries;
+      if (Array.isArray(parsed.maintenanceLogs)) maintenanceLogs = parsed.maintenanceLogs;
       if (Array.isArray(parsed.examHistory)) examHistory = parsed.examHistory;
       if (Array.isArray(parsed.logs)) flightLogs = parsed.logs;
       if (typeof parsed.atcPhone === 'string') atcPhone = parsed.atcPhone;
       if (typeof parsed.recencyDate === 'string') recencyDate = parsed.recencyDate;
+      if (parsed.pilotProfile && typeof parsed.pilotProfile === 'object') pilotProfile = { ...defaultPilotProfile(), ...parsed.pilotProfile };
+      if (parsed.riskScores && typeof parsed.riskScores === 'object') riskScores = { ...defaultRiskScores(), ...parsed.riskScores };
+      if (parsed.perfState && typeof parsed.perfState === 'object') perfState = { ...defaultPerfState(), ...parsed.perfState };
       if (parsed.siteState && typeof parsed.siteState === 'object') {
         siteState = { ...defaultSiteState(), ...parsed.siteState };
         hydrateSiteInputsFromState();
@@ -1956,10 +2072,14 @@ document.getElementById('clear-confirm-yes').addEventListener('click', () => {
   customChecks = [];
   reviewCheckedIds = new Set();
   batteries = [];
+  maintenanceLogs = [];
   examHistory = [];
   flightLogs = [];
   atcPhone = '';
   recencyDate = '';
+  pilotProfile = defaultPilotProfile();
+  riskScores = defaultRiskScores();
+  perfState = defaultPerfState();
   siteState = fresh.siteState;
   flightAccumulatedMs = 0;
   flightStartedAt = null;
@@ -2118,6 +2238,8 @@ function renderSolar() {
   const res = calcSunTimes(lat, lng, new Date());
   document.getElementById('solar-sun-times').textContent = `${res.sunrise} / ${res.sunset}`;
   document.getElementById('solar-twilight').textContent = `Ends ${res.twilightEnd} local`;
+  const telemTw = document.getElementById('telem-twilight');
+  if (telemTw) telemTw.textContent = `Ends ${res.twilightEnd}`;
 }
 
 function renderBatteries() {
@@ -2157,6 +2279,11 @@ document.getElementById('kp-fetch-btn').addEventListener('click', () => {
       const status = kp >= 5 ? 'Storm (GPS Risk)' : kp >= 4 ? 'Active' : 'Nominal';
       el.textContent = `Kp ${kp.toFixed(1)} • ${status}`;
       el.style.color = kp >= 5 ? 'var(--danger)' : kp >= 4 ? 'var(--warn)' : 'var(--ok)';
+      const telemKp = document.getElementById('telem-kp');
+      if (telemKp) {
+        telemKp.textContent = `Kp ${kp.toFixed(1)} • ${kp >= 5 ? 'Storm' : kp >= 4 ? 'Active' : 'OK'}`;
+        telemKp.className = `telem-v ${kp >= 5 ? 'danger' : kp >= 4 ? 'warn' : 'ok'}`;
+      }
     })
     .catch(() => {
       el.textContent = 'Offline (Check NOAA)';
@@ -2309,13 +2436,19 @@ function buildClearanceTemplate(route) {
   const coords = document.getElementById('site-coords-input').value.trim() || '[Lat, Lng]';
   const alt = document.getElementById('calc-altitude').value || '250';
   const today = new Date().toISOString().slice(0, 10);
+  const pilotLine = [
+    pilotProfile.name || '[Your Name]',
+    pilotProfile.phone || '[Phone]',
+    pilotProfile.cert ? `TC Cert: ${pilotProfile.cert}` : '[TC Certificate #]',
+    pilotProfile.roca ? `ROC-A: ${pilotProfile.roca}` : ''
+  ].filter(Boolean).join(' | ');
   return [
     `Subject: RPAS Flight Authorization / Coordination Request — ${site} (${today})`,
     `Authority: ${route.authority}`,
     `Aircraft: ${prof ? `${prof.name} (Reg: ${prof.reg || 'Micro'}, Decl: ${prof.decl || 'N/A'})` : 'RPAS'}`,
     `Location: ${site} | Coordinates: ${coords}`,
     `Planned Altitude: Up to ${alt} ft AGL | Mode: ${selectedWeightClass === 'micro' ? 'Microdrone (<250 g)' : OPERATION_MODES[selectedMode].name}`,
-    `Pilot Contact: [Your Name / Phone / TC Certificate #]`
+    `Pilot Contact: ${pilotLine}`
   ].join('\n');
 }
 
@@ -2388,7 +2521,444 @@ document.getElementById('clearance-body').addEventListener('click', (e) => {
   }
 });
 
+// === v21 PRO EFB MODULES: RISK MATRIX, MISSION MAP, LIVE METAR, PERFORMANCE, PILOT & MAINTENANCE ===
+const RISK_FACTORS = [
+  { key: 'airspace', label: 'Airspace Complexity', opts: ['Class G', 'Near Aero', 'Controlled'] },
+  { key: 'weather', label: 'Weather & Wind Margin', opts: ['Calm', 'Moderate', 'Near Limit'] },
+  { key: 'obstacles', label: 'Obstacles & Terrain', opts: ['Clear', 'Trees/Wires', 'Dense Urban'] },
+  { key: 'bystanders', label: 'Bystanders / Ground', opts: ['Sparse', 'Nearby', 'Near/Over'] },
+  { key: 'imsafe', label: 'Pilot Fitness (IMSAFE)', opts: ['100% Fit', 'Mild Fatigue', 'Impaired'] }
+];
+
+function renderRiskMatrix() {
+  const listEl = document.getElementById('risk-matrix-list');
+  const badge = document.getElementById('risk-badge');
+  const note = document.getElementById('risk-summary-note');
+  const telemRisk = document.getElementById('telem-risk');
+  if (!listEl) return;
+
+  listEl.innerHTML = RISK_FACTORS.map((f) => {
+    const val = Number(riskScores[f.key]) || 1;
+    return `
+      <div class="risk-row">
+        <span style="font-size:12.5px; font-weight:600;">${f.label}</span>
+        <div class="risk-btns" role="group" aria-label="${f.label}">
+          ${f.opts.map((opt, idx) => {
+            const lvl = idx + 1;
+            return `<button type="button" data-risk-key="${f.key}" data-risk-val="${lvl}" aria-pressed="${val === lvl}" class="risk-lvl-btn ${val === lvl ? `active-${lvl}` : ''}">${opt}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const total = RISK_FACTORS.reduce((s, f) => s + (Number(riskScores[f.key]) || 1), 0);
+  let level = 'LOW';
+  let cls = 'ok';
+  let summary = 'Low operational risk. Standard CARs Part IX procedures apply.';
+  if (total >= 12) {
+    level = 'HIGH';
+    cls = 'danger';
+    summary = 'High operational risk — apply mitigations (VO, tighter ceiling, alternate site) or defer launch.';
+  } else if (total >= 8) {
+    level = 'MOD';
+    cls = 'warn';
+    summary = 'Moderate risk — brief mitigations, confirm emergency landing zone, and monitor margins closely.';
+  }
+  if (badge) {
+    badge.textContent = `${level} • ${total}/15`;
+    badge.className = `pill pill-${cls}`;
+  }
+  if (note) note.textContent = summary;
+  if (telemRisk) {
+    telemRisk.textContent = `${level} (${total}/15)`;
+    telemRisk.className = `telem-v ${cls}`;
+  }
+}
+
+document.getElementById('risk-matrix-list')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.risk-lvl-btn');
+  if (!btn) return;
+  const key = btn.getAttribute('data-risk-key');
+  const val = Number(btn.getAttribute('data-risk-val')) || 1;
+  riskScores[key] = val;
+  saveState();
+  renderRiskMatrix();
+});
+
+// Interactive Tactical Mission Map (Zero-Dependency OSM Slippy Tiles + SVG Separation Rings)
+let mapZoom = 15;
+
+function parseMapCoords() {
+  const raw = document.getElementById('site-coords-input')?.value.trim() || '';
+  const parts = raw.split(',').map((s) => Number(s.trim()));
+  if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1]) && Math.abs(parts[0]) <= 85 && Math.abs(parts[1]) <= 180) {
+    return { lat: parts[0], lng: parts[1] };
+  }
+  return { lat: 49.1747, lng: -123.1516 };
+}
+
+function latLngToWorldPx(lat, lng, z) {
+  const scale = 256 * Math.pow(2, z);
+  const x = ((lng + 180) / 360) * scale;
+  const sinLat = Math.sin((lat * Math.PI) / 180);
+  const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+  return { x, y };
+}
+
+function worldPxToLatLng(x, y, z) {
+  const scale = 256 * Math.pow(2, z);
+  const lng = (x / scale) * 360 - 180;
+  const n = Math.PI - (2 * Math.PI * y) / scale;
+  const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  return { lat, lng };
+}
+
+function getActiveBufferMeters() {
+  if (selectedWeightClass === 'medium') return { m: 152.4, label: '152.4 m (500 ft)' };
+  if (selectedWeightClass === 'micro') return { m: 30, label: '30 m (Advisory)' };
+  if (selectedMode === 'over') return { m: 5, label: '5 m (922.06)' };
+  if (selectedMode === 'near') return { m: 5, label: '5 m min (922.05)' };
+  return { m: 30, label: '30 m (100 ft)' };
+}
+
+function renderMissionMap() {
+  const wrap = document.getElementById('mission-map-wrap');
+  const tilesEl = document.getElementById('mission-map-tiles');
+  const svg = document.getElementById('mission-map-overlay');
+  if (!wrap || !tilesEl || !svg) return;
+
+  const { lat, lng } = parseMapCoords();
+  const w = wrap.clientWidth || 600;
+  const h = wrap.clientHeight || 260;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+  const world = latLngToWorldPx(lat, lng, mapZoom);
+  const centerTileX = Math.floor(world.x / 256);
+  const centerTileY = Math.floor(world.y / 256);
+  const offsetX = world.x - centerTileX * 256;
+  const offsetY = world.y - centerTileY * 256;
+  const maxTile = Math.pow(2, mapZoom);
+
+  // Render 5x3 OSM tiles around center when online
+  const tileHtml = [];
+  if (navigator.onLine) {
+    for (let dx = -2; dx <= 2; dx += 1) {
+      for (let dy = -1; dy <= 1; dy += 1) {
+        const tx = ((centerTileX + dx) % maxTile + maxTile) % maxTile;
+        const ty = centerTileY + dy;
+        if (ty < 0 || ty >= maxTile) continue;
+        const left = Math.round(w / 2 - offsetX + dx * 256);
+        const top = Math.round(h / 2 - offsetY + dy * 256);
+        tileHtml.push(`<img src="https://tile.openstreetmap.org/${mapZoom}/${tx}/${ty}.png" alt="" width="256" height="256" loading="lazy" style="position:absolute;left:${left}px;top:${top}px;width:256px;height:256px;max-width:none;opacity:0.9;" onerror="this.style.display='none'" />`);
+      }
+    }
+  }
+  tilesEl.innerHTML = tileHtml.join('');
+
+  const mPerPx = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, mapZoom);
+  const buf = getActiveBufferMeters();
+  const bufR = Math.max(8, buf.m / mPerPx);
+  const refMeters = mapZoom <= 12 ? 1852 : mapZoom <= 14 ? 500 : 100;
+  const refLabel = mapZoom <= 12 ? '1 NM (Heliport)' : `${refMeters} m`;
+  const refR = refMeters / mPerPx;
+  const cx = w / 2;
+  const cy = h / 2;
+
+  svg.innerHTML = `
+    <line x1="${cx}" y1="0" x2="${cx}" y2="${h}" stroke="var(--accent)" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="4 4"/>
+    <line x1="0" y1="${cy}" x2="${w}" y2="${cy}" stroke="var(--accent)" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="4 4"/>
+    <circle cx="${cx}" cy="${cy}" r="${refR.toFixed(1)}" fill="none" stroke="var(--warn)" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="${cx.toFixed(1)}" y="${Math.max(14, cy - refR - 5).toFixed(1)}" fill="var(--warn)" font-size="10" font-weight="700" text-anchor="middle">${refLabel}</text>
+    <circle cx="${cx}" cy="${cy}" r="${bufR.toFixed(1)}" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="2"/>
+    <circle cx="${cx}" cy="${cy}" r="5" fill="var(--danger)" stroke="#ffffff" stroke-width="1.5"/>
+  `;
+
+  const zoomLbl = document.getElementById('map-zoom-label');
+  const coordsLbl = document.getElementById('map-hud-coords');
+  const ringLbl = document.getElementById('map-hud-ring');
+  if (zoomLbl) zoomLbl.textContent = `Z${mapZoom}`;
+  if (coordsLbl) coordsLbl.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  if (ringLbl) ringLbl.textContent = `Buffer: ${buf.label}`;
+}
+
+document.getElementById('mission-map-wrap')?.addEventListener('click', (e) => {
+  if (e.target.closest('.map-controls')) return;
+  const wrap = document.getElementById('mission-map-wrap');
+  const rect = wrap.getBoundingClientRect();
+  const dx = e.clientX - rect.left - rect.width / 2;
+  const dy = e.clientY - rect.top - rect.height / 2;
+  const { lat, lng } = parseMapCoords();
+  const world = latLngToWorldPx(lat, lng, mapZoom);
+  const next = worldPxToLatLng(world.x + dx, world.y + dy, mapZoom);
+  document.getElementById('site-coords-input').value = `${next.lat.toFixed(5)}, ${next.lng.toFixed(5)}`;
+  captureSiteInputsToState();
+  renderSolar();
+  renderMissionMap();
+  showToast(`Launch pin set: ${next.lat.toFixed(4)}, ${next.lng.toFixed(4)}`);
+});
+
+document.getElementById('map-zoom-in')?.addEventListener('click', () => {
+  mapZoom = Math.min(17, mapZoom + 1);
+  renderMissionMap();
+});
+document.getElementById('map-zoom-out')?.addEventListener('click', () => {
+  mapZoom = Math.max(11, mapZoom - 1);
+  renderMissionMap();
+});
+document.getElementById('map-center-gps')?.addEventListener('click', () => {
+  document.getElementById('gps-btn')?.click();
+});
+
+// Live ICAO METAR Fetch
+document.getElementById('metar-fetch-btn')?.addEventListener('click', () => {
+  const icao = (document.getElementById('metar-icao-input')?.value || '').trim().toUpperCase();
+  const statusEl = document.getElementById('metar-fetch-status');
+  if (!/^[A-Z]{4}$/.test(icao)) {
+    if (statusEl) {
+      statusEl.textContent = 'Enter a valid 4-letter Canadian ICAO code (e.g., CYVR, CYYZ, CYUL, CYYC).';
+      statusEl.classList.remove('hidden');
+    }
+    return;
+  }
+  if (statusEl) {
+    statusEl.textContent = `Fetching live METAR for ${icao}...`;
+    statusEl.classList.remove('hidden');
+  }
+  fetch(`https://aviationweather.gov/api/data/metar?ids=${encodeURIComponent(icao)}&format=raw`)
+    .then((r) => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
+    .then((raw) => {
+      const cleaned = raw.trim().split('\n')[0];
+      if (!cleaned || cleaned.length < 10) throw new Error('Empty METAR');
+      document.getElementById('metar-input').value = cleaned;
+      runMetarDecode();
+      if (statusEl) statusEl.textContent = `Live METAR loaded for ${icao}.`;
+    })
+    .catch(() => {
+      if (statusEl) statusEl.textContent = `Could not fetch ${icao} live (offline or CORS blocked) — paste raw METAR below or use a sample.`;
+    });
+});
+
+// Density Altitude & Cold-LiPo Performance Calculator
+function hydratePerfInputs() {
+  const elev = document.getElementById('perf-elev');
+  const temp = document.getElementById('perf-temp');
+  const altim = document.getElementById('perf-altim');
+  if (elev) elev.value = perfState.elev;
+  if (temp) temp.value = perfState.temp;
+  if (altim) altim.value = perfState.altim;
+}
+
+function renderPerformanceCalc() {
+  const elev = Number(document.getElementById('perf-elev')?.value) || 0;
+  const temp = Number(document.getElementById('perf-temp')?.value) || 0;
+  const altim = Number(document.getElementById('perf-altim')?.value) || 29.92;
+  perfState = { elev, temp, altim };
+
+  const pressureAlt = elev + (29.92 - altim) * 1000;
+  const isaTemp = 15 - (elev / 1000) * 1.98;
+  const densityAlt = Math.round(pressureAlt + 120 * (temp - isaTemp));
+
+  let thrustLabel = 'Nominal';
+  let thrustColor = 'var(--ok)';
+  if (densityAlt >= 6000) { thrustLabel = 'High DA (-15%+ thrust)'; thrustColor = 'var(--danger)'; }
+  else if (densityAlt >= 3000) { thrustLabel = 'Reduced (-5 to -10%)'; thrustColor = 'var(--warn)'; }
+
+  let lipoLabel = '100% (Nominal)';
+  let lipoColor = 'var(--ok)';
+  let note = 'Air density and battery temperatures are within nominal operating range.';
+  if (temp <= -10) {
+    lipoLabel = '~65% (Severe Cold)';
+    lipoColor = 'var(--danger)';
+    note = 'Extreme cold: pre-warm LiPo packs to ≥ 20 °C before launch and hover 30s to check voltage sag.';
+  } else if (temp <= 0) {
+    lipoLabel = '~80% (Cold Derate)';
+    lipoColor = 'var(--warn)';
+    note = 'Freezing temperatures increase LiPo internal resistance. Pre-warm packs and land at ≥ 30% battery.';
+  } else if (temp <= 10) {
+    lipoLabel = '~90% (Cool)';
+    lipoColor = 'var(--accent)';
+    note = 'Cool ambient air: expect ~10% shorter flight endurance; monitor battery voltage under climb.';
+  } else if (temp >= 35) {
+    lipoLabel = '~90% (Heat Stress)';
+    lipoColor = 'var(--warn)';
+    note = 'High ambient heat & density altitude: watch motor/battery temps and avoid full-throttle sustained climbs.';
+  }
+
+  const daEl = document.getElementById('perf-da-val');
+  const thEl = document.getElementById('perf-thrust-val');
+  const lpEl = document.getElementById('perf-lipo-val');
+  const ntEl = document.getElementById('perf-note');
+  if (daEl) daEl.textContent = `${densityAlt.toLocaleString()} ft`;
+  if (thEl) { thEl.textContent = thrustLabel; thEl.style.color = thrustColor; }
+  if (lpEl) { lpEl.textContent = lipoLabel; lpEl.style.color = lipoColor; }
+  if (ntEl) ntEl.textContent = note;
+}
+
+document.querySelectorAll('.perf-input').forEach((el) => {
+  el.addEventListener('input', () => {
+    renderPerformanceCalc();
+    saveState();
+  });
+});
+
+// Fleet & Crew Hub Tabs, Pilot Credentials & CAR 901.48 Maintenance Log
+document.getElementById('fleet-tabs')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.fleet-tab-btn');
+  if (!btn) return;
+  const target = btn.getAttribute('data-fleet-tab');
+  document.querySelectorAll('.fleet-tab-btn').forEach((b) => {
+    const active = b === btn;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+  document.querySelectorAll('.fleet-panel').forEach((p) => {
+    p.classList.toggle('hidden', p.id !== 'fleet-panel-' + target);
+  });
+});
+
+function renderPilotInputs() {
+  const map = {
+    'pilot-name-input': pilotProfile.name,
+    'pilot-cert-input': pilotProfile.cert,
+    'pilot-roca-input': pilotProfile.roca,
+    'pilot-phone-input': pilotProfile.phone,
+    'pilot-ins-input': pilotProfile.insurance
+  };
+  Object.entries(map).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && el.value !== (val || '')) el.value = val || '';
+  });
+}
+
+document.querySelectorAll('.pilot-input').forEach((el) => {
+  el.addEventListener('input', () => {
+    pilotProfile = {
+      name: document.getElementById('pilot-name-input')?.value.trim() || '',
+      cert: document.getElementById('pilot-cert-input')?.value.trim() || '',
+      roca: document.getElementById('pilot-roca-input')?.value.trim() || '',
+      phone: document.getElementById('pilot-phone-input')?.value.trim() || '',
+      insurance: document.getElementById('pilot-ins-input')?.value.trim() || ''
+    };
+    saveState();
+  });
+});
+
+function renderMaintenance() {
+  const acSel = document.getElementById('maint-aircraft');
+  const dateEl = document.getElementById('maint-date');
+  const listEl = document.getElementById('maint-list');
+  if (acSel) {
+    const prev = acSel.value;
+    acSel.innerHTML = aircraftProfiles
+      .map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} (${escapeHtml(p.reg || 'Micro')})</option>`)
+      .join('');
+    if (prev && aircraftProfiles.some((p) => p.name === prev)) acSel.value = prev;
+  }
+  if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+  if (!listEl) return;
+
+  if (maintenanceLogs.length === 0) {
+    listEl.innerHTML = '<div style="font-size:12px; color:var(--text-faint); text-align:center; padding:12px;">No CAR 901.48 maintenance records logged yet.</div>';
+    return;
+  }
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  listEl.innerHTML = maintenanceLogs
+    .map((m) => {
+      const overdue = m.due && m.due < todayStr;
+      return `
+        <div class="subcard row-start">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:2px;">
+              <span class="mono">${escapeHtml(m.date)}</span>
+              <strong style="font-size:13px;">${escapeHtml(m.type)}</strong>
+              ${m.due ? `<span class="pill ${overdue ? 'pill-danger' : 'pill-ok'}" style="padding:1px 7px; font-size:10.5px;">${overdue ? 'Overdue' : 'Due'} ${escapeHtml(m.due)}</span>` : ''}
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted);">
+              ${escapeHtml(m.aircraft)}${m.notes ? ` • ${escapeHtml(m.notes)}` : ''}
+            </div>
+          </div>
+          <button type="button" data-maint-del="${m.id}" class="maint-del-btn btn btn-danger" style="padding:4px 8px; font-size:11px;">✕</button>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+document.getElementById('maint-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  maintenanceLogs.unshift({
+    id: 'maint-' + Date.now(),
+    aircraft: document.getElementById('maint-aircraft').value,
+    type: document.getElementById('maint-type').value,
+    date: document.getElementById('maint-date').value,
+    due: document.getElementById('maint-due').value,
+    notes: document.getElementById('maint-notes').value.trim()
+  });
+  saveState();
+  e.target.reset();
+  document.getElementById('maint-date').value = new Date().toISOString().slice(0, 10);
+  renderMaintenance();
+  showToast('Maintenance record logged (CAR 901.48).');
+});
+
+document.getElementById('maint-list')?.addEventListener('click', (e) => {
+  const del = e.target.closest('.maint-del-btn');
+  if (!del) return;
+  const id = del.getAttribute('data-maint-del');
+  maintenanceLogs = maintenanceLogs.filter((m) => m.id !== id);
+  saveState();
+  renderMaintenance();
+});
+
+// Telemetry Navigation, Online/Offline Indicator & PWA Install Prompt
+document.querySelectorAll('[data-telem-nav]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeTab = btn.getAttribute('data-telem-nav');
+    render();
+  });
+});
+
+function updateNetStatus() {
+  const el = document.getElementById('telem-net');
+  if (!el) return;
+  const online = navigator.onLine;
+  el.innerHTML = `<span class="net-dot ${online ? '' : 'offline'}" aria-hidden="true"></span>${online ? 'Online' : 'Offline Ready'}`;
+}
+window.addEventListener('online', () => { updateNetStatus(); renderMissionMap(); });
+window.addEventListener('offline', () => { updateNetStatus(); renderMissionMap(); });
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('pwa-install-btn')?.classList.remove('hidden');
+});
+document.getElementById('pwa-install-btn')?.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById('pwa-install-btn')?.classList.add('hidden');
+});
+
+const prevRenderV21 = render;
+render = function () {
+  prevRenderV21();
+  renderRiskMatrix();
+  renderMissionMap();
+  renderPerformanceCalc();
+  renderPilotInputs();
+  renderMaintenance();
+  updateNetStatus();
+};
+
 hydrateSiteInputsFromState();
+hydratePerfInputs();
 syncActiveProfileToForms();
 renderFlightTimerDisplay();
 if (flightStartedAt !== null) startFlightTimerLoop();

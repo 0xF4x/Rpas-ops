@@ -705,3 +705,284 @@ input[type="tel"] {
 }
 .exam-review-item.ok { border-color: var(--ok-border); }
 .exam-review-item.wrong { border-color: var(--danger-border); }
+
+/* === PRO EFB v21: NVG RED THEME, 2-COL COCKPIT, TELEMETRY, INSTRUMENTS & MAP === */
+html[data-theme="nvg"] {
+  --bg: #070202;
+  --bg-glow: radial-gradient(ellipse 75% 40% at 50% -12%, rgba(220, 38, 38, 0.16), transparent);
+  --surface: rgba(24, 8, 8, 0.88);
+  --surface-solid: #160707;
+  --surface-2: rgba(255, 80, 80, 0.05);
+  --border: rgba(239, 68, 68, 0.22);
+  --border-strong: rgba(239, 68, 68, 0.42);
+  --text: #fca5a5;
+  --text-muted: #dc7676;
+  --text-faint: #a84d4d;
+  --accent: #ef4444;
+  --accent-solid: #dc2626;
+  --accent-text: #160404;
+  --accent-soft: rgba(239, 68, 68, 0.18);
+  --ok: #f87171;
+  --ok-soft: rgba(248, 113, 113, 0.14);
+  --ok-border: rgba(248, 113, 113, 0.45);
+  --warn: #fb923c;
+  --warn-soft: rgba(251, 146, 60, 0.15);
+  --warn-border: rgba(251, 146, 60, 0.45);
+  --danger: #ff3b3b;
+  --danger-soft: rgba(255, 59, 59, 0.2);
+  --danger-border: rgba(255, 59, 59, 0.55);
+  --shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.85);
+}
+html[data-theme="nvg"] .btn-theme-nvg {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.6);
+}
+html[data-theme="nvg"] .tab-btn.active.tab-complete {
+  background: #dc2626;
+  color: #160404;
+  border-color: #f87171;
+  box-shadow: 0 2px 12px rgba(239, 68, 68, 0.4);
+}
+html[data-theme="nvg"] .tabs {
+  background: rgba(16, 4, 4, 0.94);
+}
+
+/* Responsive Wide-Screen Cockpit Container & 2-Column Grids */
+@media (min-width: 960px) {
+  .container { max-width: 1120px; padding: 22px 24px 56px; }
+  .efb-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .efb-grid-even {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .efb-col { display: flex; flex-direction: column; gap: 16px; }
+  .efb-span-2 { grid-column: 1 / -1; }
+}
+@media (max-width: 959px) {
+  .efb-grid, .efb-grid-even, .efb-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+/* Cockpit Telemetry Strip */
+.telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 680px) {
+  .telemetry-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .telemetry-strip .telem-cell:last-child {
+    grid-column: 1 / -1;
+  }
+}
+.telem-cell {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+button.telem-cell:hover { border-color: var(--accent); }
+.telem-k {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.telem-v {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.telem-v.ok { color: var(--ok); }
+.telem-v.warn { color: var(--warn); }
+.telem-v.danger { color: var(--danger); }
+
+/* SVG Icon helpers */
+.ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.tab-ico .ico { width: 15px; height: 15px; display: block; }
+
+/* Wind Instruments (Arc Gauge + Compass Rose) */
+.instruments-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 520px) {
+  .instruments-row { grid-template-columns: 1fr; }
+}
+.instrument-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.instrument-svg { display: block; overflow: visible; }
+.gauge-track { fill: none; stroke: var(--border-strong); stroke-width: 10; stroke-linecap: round; }
+.gauge-fill { fill: none; stroke: var(--ok); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease; }
+.gauge-fill.warn { stroke: var(--warn); }
+.gauge-fill.danger { stroke: var(--danger); }
+
+/* Risk Matrix */
+.risk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.risk-btns { display: inline-flex; gap: 4px; }
+.risk-lvl-btn {
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.risk-lvl-btn.active-1 { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+.risk-lvl-btn.active-2 { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+.risk-lvl-btn.active-3 { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+
+/* Interactive Tactical Mission Map */
+.mission-map-wrap {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  cursor: crosshair;
+  user-select: none;
+}
+.mission-map-tiles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: saturate(0.75) contrast(1.05);
+}
+html[data-theme="dark"] .mission-map-tiles {
+  filter: invert(0.92) hue-rotate(180deg) saturate(0.55) brightness(0.85) contrast(1.05);
+}
+html[data-theme="nvg"] .mission-map-tiles {
+  filter: grayscale(1) invert(0.95) sepia(1) hue-rotate(310deg) saturate(3) brightness(0.45);
+}
+.mission-map-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.map-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.map-ctrl-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.map-ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+.map-hud-bar {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+.map-hud-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(5, 7, 14, 0.82);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+}
+html[data-theme="light"] .map-hud-pill {
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.15);
+}
+html[data-theme="nvg"] .map-hud-pill {
+  background: rgba(16, 4, 4, 0.9);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+/* Modal wide variant for Fleet & Crew Hub */
+.modal-panel-wide { max-width: 640px; }
+
+/* Connectivity dot */
+.net-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ok);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.net-dot.offline { background: var(--warn); }

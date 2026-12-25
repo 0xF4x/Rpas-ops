@@ -49,12 +49,13 @@
           </div>
         </div>
         <div class="brand-actions">
-          <button id="theme-toggle-btn" type="button" class="btn btn-theme-day" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Day / Night Mode" style="padding: 6px 11px; border-radius: 999px; font-size: 13px;">☀</button>
+          <button id="pwa-install-btn" type="button" class="hidden btn btn-primary" style="padding: 6px 11px; border-radius: 999px; font-size: 11.5px;">Install App</button>
+          <button id="theme-toggle-btn" type="button" class="btn btn-theme-day" aria-label="Cycle theme (Dark, Daylight, Night-Vision Red)" title="Cycle Theme: Dark / Daylight / Night-Vision Red" style="padding: 6px 11px; border-radius: 999px; font-size: 12px;">Day</button>
           <button id="emergency-open-btn" type="button" class="btn-emergency" aria-label="Open In-Flight Emergency Procedures" style="padding: 6px 12px; border-radius: 999px;">SOS</button>
         </div>
       </div>
 
-      <!-- Unified Cockpit Strip: Go/No-Go Hero + Quick Tools + Active Aircraft -->
+      <!-- Unified Cockpit Strip: Go/No-Go Hero + Quick Tools + Active Aircraft + Live Telemetry -->
       <div class="cockpit-strip">
         <div class="cockpit-top">
           <button id="status-badge" type="button" class="pill pill-warn status-badge-btn" role="status" aria-live="polite" title="Click to inspect flight readiness">NO-GO • Checks Incomplete</button>
@@ -69,87 +70,138 @@
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span id="recency-pill" class="pill pill-warn" style="padding:4px 9px; font-size:11px;">Recency: Set Date</span>
-            <button id="profiles-open-btn" type="button" class="quick-pill-btn" aria-haspopup="dialog">Fleet</button>
+            <button id="profiles-open-btn" type="button" class="quick-pill-btn" aria-haspopup="dialog">Fleet &amp; Crew</button>
+          </div>
+        </div>
+        <div class="telemetry-strip" aria-label="Live cockpit telemetry">
+          <button type="button" data-telem-nav="site" class="telem-cell">
+            <span class="telem-k">Wind Load</span>
+            <span id="telem-wind" class="telem-v ok">58% • 22 km/h</span>
+          </button>
+          <button type="button" data-telem-nav="site" class="telem-cell">
+            <span class="telem-k">Civil Twilight</span>
+            <span id="telem-twilight" class="telem-v">--:--</span>
+          </button>
+          <button type="button" data-telem-nav="checklist" class="telem-cell">
+            <span class="telem-k">Risk Score</span>
+            <span id="telem-risk" class="telem-v ok">LOW (5/15)</span>
+          </button>
+          <button type="button" data-telem-nav="site" class="telem-cell">
+            <span class="telem-k">Kp Index</span>
+            <span id="telem-kp" class="telem-v">Tap Check</span>
+          </button>
+          <div class="telem-cell">
+            <span class="telem-k">EFB Link</span>
+            <span id="telem-net" class="telem-v"><span class="net-dot" aria-hidden="true"></span>Online</span>
           </div>
         </div>
       </div>
 
       <!-- Primary Navigation (Top Segmented Bar on Desktop, Sticky Thumb-Bar on Mobile) -->
       <nav class="tabs" role="tablist" aria-label="Primary sections">
-        <button id="tab-checklist" type="button" role="tab" aria-selected="true" aria-controls="view-checklist" data-tab="checklist" class="tab-btn active"><span class="tab-ico" aria-hidden="true">✓</span><span>Checklist</span></button>
-        <button id="tab-site" type="button" role="tab" aria-selected="false" aria-controls="view-site" data-tab="site" class="tab-btn"><span class="tab-ico" aria-hidden="true">◎</span><span>Site &amp; Wind</span></button>
-        <button id="tab-logbook" type="button" role="tab" aria-selected="false" aria-controls="view-logbook" data-tab="logbook" class="tab-btn"><span class="tab-ico" aria-hidden="true">☰</span><span>Logbook</span></button>
-        <button id="tab-quiz" type="button" role="tab" aria-selected="false" aria-controls="view-quiz" data-tab="quiz" class="tab-btn"><span class="tab-ico" aria-hidden="true">★</span><span>Exam</span></button>
+        <button id="tab-checklist" type="button" role="tab" aria-selected="true" aria-controls="view-checklist" data-tab="checklist" class="tab-btn active">
+          <span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <span>Checklist</span>
+        </button>
+        <button id="tab-site" type="button" role="tab" aria-selected="false" aria-controls="view-site" data-tab="site" class="tab-btn">
+          <span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+          <span>Site &amp; Wind</span>
+        </button>
+        <button id="tab-logbook" type="button" role="tab" aria-selected="false" aria-controls="view-logbook" data-tab="logbook" class="tab-btn">
+          <span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span>Logbook</span>
+        </button>
+        <button id="tab-quiz" type="button" role="tab" aria-selected="false" aria-controls="view-quiz" data-tab="quiz" class="tab-btn">
+          <span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+          <span>Exam</span>
+        </button>
       </nav>
     </header>
 
     <!-- VIEW 1: CHECKLIST -->
-    <div id="view-checklist" role="tabpanel" aria-labelledby="tab-checklist" class="stack">
-      <details class="card weight-override">
-        <summary>
-          <span><strong style="color:var(--text);">Weight Class:</strong> <span id="weight-class-note" class="mono">250 g–25 kg</span></span>
-          <span class="override-hint">Auto from aircraft • Override ▾</span>
-        </summary>
-        <div id="weight-buttons" class="grid-3"></div>
-      </details>
+    <div id="view-checklist" role="tabpanel" aria-labelledby="tab-checklist" class="efb-grid">
+      <div class="efb-col">
+        <details class="card weight-override">
+          <summary>
+            <span><strong style="color:var(--text);">Weight Class:</strong> <span id="weight-class-note" class="mono">250 g–25 kg</span></span>
+            <span class="override-hint">Auto from aircraft • Override ▾</span>
+          </summary>
+          <div id="weight-buttons" class="grid-3"></div>
+        </details>
 
-      <section id="operation-mode-section" class="card">
-        <div class="row" style="margin-bottom: 12px;">
-          <span class="label-caps">Operation Mode</span>
-          <span id="mode-standard" class="mono">RPAS Std 922.04</span>
-        </div>
-        <div id="mode-buttons" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;"></div>
-        <div id="mode-limits" class="grid-3" style="padding-top:12px; border-top:1px solid var(--border);"></div>
-      </section>
-
-      <!-- Flight Readiness + Live Flight Timer -->
-      <section class="card stack-sm">
-        <div class="row">
-          <div>
-            <span class="label-caps">Flight Readiness</span>
-            <div id="progress-text" style="font-size: 18px; font-weight: 700; margin-top: 2px;">0 / 6 Checks Complete</div>
+        <section id="operation-mode-section" class="card">
+          <div class="row" style="margin-bottom: 12px;">
+            <span class="label-caps">Operation Mode</span>
+            <span id="mode-standard" class="mono">RPAS Std 922.04</span>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="print-survey-btn-1" type="button" class="print-survey-btn btn">Print / PDF Survey</button>
-            <button id="reset-btn" type="button" class="btn">Reset</button>
-          </div>
-        </div>
-        <div class="progress-track">
-          <div id="progress-bar" class="progress-fill" style="width: 0%;"></div>
-        </div>
+          <div id="mode-buttons" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;"></div>
+          <div id="mode-limits" class="grid-3" style="padding-top:12px; border-top:1px solid var(--border);"></div>
+        </section>
 
-        <div class="subcard row" style="margin-top: 4px;">
-          <div>
-            <span class="label-caps" style="display:block;">Flight Timer</span>
-            <span id="flight-timer-display" class="mono" style="font-size: 18px; font-weight: 700;">00:00</span>
+        <!-- Flight Readiness + Live Flight Timer -->
+        <section class="card stack-sm">
+          <div class="row">
+            <div>
+              <span class="label-caps">Flight Readiness</span>
+              <div id="progress-text" style="font-size: 18px; font-weight: 700; margin-top: 2px;">0 / 6 Checks Complete</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="print-survey-btn-1" type="button" class="print-survey-btn btn">Print / PDF Survey</button>
+              <button id="reset-btn" type="button" class="btn">Reset</button>
+            </div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="timer-toggle-btn" type="button" class="btn btn-primary">Start Flight</button>
-            <button id="timer-reset-btn" type="button" class="btn">Reset</button>
-            <button id="timer-log-btn" type="button" class="btn btn-ok">Log This Flight</button>
+          <div class="progress-track">
+            <div id="progress-bar" class="progress-fill" style="width: 0%;"></div>
           </div>
-        </div>
-      </section>
 
-      <div id="checklist-container" class="stack"></div>
+          <div class="subcard row" style="margin-top: 4px;">
+            <div>
+              <span class="label-caps" style="display:block;">Flight Timer</span>
+              <span id="flight-timer-display" class="mono" style="font-size: 18px; font-weight: 700;">00:00</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="timer-toggle-btn" type="button" class="btn btn-primary">Start Flight</button>
+              <button id="timer-reset-btn" type="button" class="btn">Reset</button>
+              <button id="timer-log-btn" type="button" class="btn btn-ok">Log This Flight</button>
+            </div>
+          </div>
+        </section>
 
-      <!-- Custom Gear Checks -->
-      <section class="card stack-sm">
-        <div class="row">
-          <h2>Custom Gear &amp; Mission Checks</h2>
-          <span class="mono">Saved Locally</span>
-        </div>
-        <form id="custom-check-form" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input id="custom-check-label" type="text" required placeholder="e.g., ND16 filter installed &amp; strobe charged" style="flex:1; min-width:200px;" />
-          <button type="submit" class="btn btn-primary">+ Add Check</button>
-        </form>
-        <div id="custom-checks-list" class="stack-sm"></div>
-      </section>
+        <div id="checklist-container" class="stack"></div>
+      </div>
+
+      <div class="efb-col">
+        <!-- Pre-Flight Risk Assessment Matrix (IMSAFE / Operational SORA-lite) -->
+        <section id="risk-matrix-card" class="card stack-sm">
+          <div class="row">
+            <div>
+              <h2>Pre-Flight Risk Matrix</h2>
+              <span style="font-size:11.5px; color:var(--text-muted);">5-factor operational &amp; IMSAFE assessment (printed on PDF)</span>
+            </div>
+            <span id="risk-badge" class="pill pill-ok">LOW • 5/15</span>
+          </div>
+          <div id="risk-matrix-list" class="stack-sm"></div>
+          <p id="risk-summary-note" style="margin:0; font-size:11.5px; color:var(--text-muted);">Standard operating procedures apply. Maintain VLOS and monitor conditions.</p>
+        </section>
+
+        <!-- Custom Gear Checks -->
+        <section class="card stack-sm">
+          <div class="row">
+            <h2>Custom Gear &amp; Mission Checks</h2>
+            <span class="mono">Saved Locally</span>
+          </div>
+          <form id="custom-check-form" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="custom-check-label" type="text" required placeholder="e.g., ND16 filter installed &amp; strobe charged" style="flex:1; min-width:200px;" />
+            <button type="submit" class="btn btn-primary">+ Add Check</button>
+          </form>
+          <div id="custom-checks-list" class="stack-sm"></div>
+        </section>
+      </div>
     </div>
 
     <!-- VIEW 2: SITE & WIND -->
-    <div id="view-site" role="tabpanel" aria-labelledby="tab-site" class="hidden stack">
-      <section class="card">
+    <div id="view-site" role="tabpanel" aria-labelledby="tab-site" class="hidden efb-grid-even">
+      <section class="card efb-span-2">
         <div class="row" style="margin-bottom: 8px;">
           <span class="label-caps">Site &amp; Weather Verdict</span>
           <div style="display:flex; align-items:center; gap:8px;">
@@ -163,251 +215,352 @@
         <ul id="site-warnings" style="margin:10px 0 0; padding-left:18px; font-size:12px; display:flex; flex-direction:column; gap:4px;"></ul>
       </section>
 
-      <!-- Official Canadian Airspace Map Launcher, GPS & Live Weather -->
-      <section class="card stack-sm">
-        <div class="row">
-          <h2>Canadian Airspace, GPS &amp; Live Weather</h2>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="gps-btn" type="button" class="btn">Get My GPS</button>
-            <button id="live-wx-btn" type="button" class="btn btn-primary">Fetch Live Wind</button>
+      <div class="efb-col">
+        <!-- Interactive Tactical Mission Map & Separation Rings -->
+        <section class="card stack-sm">
+          <div class="row">
+            <div>
+              <h2>Tactical Mission Map</h2>
+              <span style="font-size:11.5px; color:var(--text-muted);">Tap map to pin launch site • Scale-accurate separation rings</span>
+            </div>
+            <span id="map-zoom-label" class="mono">Z15</span>
           </div>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label for="site-name-input" class="field-label">Site Name (for PDF Survey &amp; Log)</label>
-            <input id="site-name-input" type="text" placeholder="e.g., Richmond Oval — Riverfront" />
-          </div>
-          <div>
-            <label for="site-coords-input" class="field-label">Coordinates (Lat, Lng)</label>
-            <div style="display:flex; gap:6px;">
-              <input id="site-coords-input" type="text" placeholder="49.1747, -123.1516" />
-              <button id="copy-coords-btn" type="button" class="btn" style="white-space:nowrap;">Copy</button>
+          <div id="mission-map-wrap" class="mission-map-wrap" aria-label="Interactive tactical mission map — click to set launch coordinates">
+            <div id="mission-map-tiles" class="mission-map-tiles"></div>
+            <svg id="mission-map-overlay" class="mission-map-overlay" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"></svg>
+            <div class="map-controls">
+              <button id="map-zoom-in" type="button" class="map-ctrl-btn" aria-label="Zoom in">+</button>
+              <button id="map-zoom-out" type="button" class="map-ctrl-btn" aria-label="Zoom out">−</button>
+              <button id="map-center-gps" type="button" class="map-ctrl-btn" aria-label="Center on my GPS" title="Center on GPS">◎</button>
+            </div>
+            <div class="map-hud-bar">
+              <span id="map-hud-coords" class="map-hud-pill">49.1747, -123.1516</span>
+              <span id="map-hud-ring" class="map-hud-pill">Buffer: 30 m</span>
             </div>
           </div>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <a href="https://map.navdrone.ca/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open NAV Drone Viewer</a>
-          <a href="https://portal.navdrone.ca/" target="_blank" rel="noopener noreferrer" class="btn">NAV Drone Auth Portal</a>
-          <a href="https://nrc.canada.ca/en/drone-tool/" target="_blank" rel="noopener noreferrer" class="btn">NRC Airspace Map</a>
-          <button id="site-clearance-btn" type="button" class="btn btn-ok">Who Do I Contact?</button>
-        </div>
-        <p id="gps-status" class="hidden" role="status" aria-live="polite" style="margin:0; font-size:11.5px; color:var(--text-muted);"></p>
-      </section>
+        </section>
 
-      <!-- Collapsible Solar, Civil Twilight & Kp Index -->
-      <details class="card card-details">
-        <summary>
-          <div>
-            <h2>Solar, Civil Twilight &amp; Kp Index</h2>
-            <span style="font-size:11.5px; color:var(--text-muted);">Sunrise/sunset, CAR 901.39 strobe cutoff &amp; GPS geomagnetic check</span>
+        <!-- Official Canadian Airspace Map Launcher, GPS & Live Weather -->
+        <section class="card stack-sm">
+          <div class="row">
+            <h2>Canadian Airspace, GPS &amp; Live Weather</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="gps-btn" type="button" class="btn">Get My GPS</button>
+              <button id="live-wx-btn" type="button" class="btn btn-primary">Fetch Live Wind</button>
+            </div>
           </div>
-        </summary>
-        <div class="stack-sm" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="solar-calc-btn" type="button" class="btn">Update Solar</button>
-            <button id="kp-fetch-btn" type="button" class="btn btn-primary">Check Kp Index</button>
+          <div class="grid-2">
+            <div>
+              <label for="site-name-input" class="field-label">Site Name (for PDF Survey &amp; Log)</label>
+              <input id="site-name-input" type="text" placeholder="e.g., Richmond Oval — Riverfront" />
+            </div>
+            <div>
+              <label for="site-coords-input" class="field-label">Coordinates (Lat, Lng)</label>
+              <div style="display:flex; gap:6px;">
+                <input id="site-coords-input" type="text" placeholder="49.1747, -123.1516" />
+                <button id="copy-coords-btn" type="button" class="btn" style="white-space:nowrap;">Copy</button>
+              </div>
+            </div>
           </div>
-          <div id="solar-grid" class="grid-3" style="font-size:12px;">
-            <div class="subcard"><span class="label-caps" style="display:block;">Sunrise / Sunset</span><strong id="solar-sun-times">--:-- / --:--</strong></div>
-            <div class="subcard"><span class="label-caps" style="display:block;">Civil Twilight (CAR 901.39)</span><strong id="solar-twilight">--:--</strong></div>
-            <div class="subcard"><span class="label-caps" style="display:block;">Kp Geomagnetic (GPS)</span><strong id="kp-value">Tap Check Kp</strong></div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="https://map.navdrone.ca/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open NAV Drone Viewer</a>
+            <a href="https://portal.navdrone.ca/" target="_blank" rel="noopener noreferrer" class="btn">NAV Drone Auth Portal</a>
+            <a href="https://nrc.canada.ca/en/drone-tool/" target="_blank" rel="noopener noreferrer" class="btn">NRC Airspace Map</a>
+            <button id="site-clearance-btn" type="button" class="btn btn-ok">Who Do I Contact?</button>
           </div>
-          <p id="solar-note" style="margin:0; font-size:11.5px; color:var(--text-muted);">Calculated offline from site coordinates (defaults to Vancouver/Richmond if blank). Night strobes required after civil twilight.</p>
-        </div>
-      </details>
+          <p id="gps-status" class="hidden" role="status" aria-live="polite" style="margin:0; font-size:11.5px; color:var(--text-muted);"></p>
+        </section>
 
-      <!-- Collapsible Offline METAR Decoder -->
-      <details class="card card-details">
-        <summary>
-          <div>
-            <h2>METAR Decoder (Offline-Ready)</h2>
-            <span style="font-size:11.5px; color:var(--text-muted);">Paste raw METAR to decode &amp; auto-fill wind/gusts in km/h</span>
+        <!-- Collapsible Solar, Civil Twilight & Kp Index -->
+        <details class="card card-details" open>
+          <summary>
+            <div>
+              <h2>Solar, Civil Twilight &amp; Kp Index</h2>
+              <span style="font-size:11.5px; color:var(--text-muted);">Sunrise/sunset, CAR 901.39 strobe cutoff &amp; GPS geomagnetic check</span>
+            </div>
+          </summary>
+          <div class="stack-sm" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="solar-calc-btn" type="button" class="btn">Update Solar</button>
+              <button id="kp-fetch-btn" type="button" class="btn btn-primary">Check Kp Index</button>
+            </div>
+            <div id="solar-grid" class="grid-3" style="font-size:12px;">
+              <div class="subcard"><span class="label-caps" style="display:block;">Sunrise / Sunset</span><strong id="solar-sun-times">--:-- / --:--</strong></div>
+              <div class="subcard"><span class="label-caps" style="display:block;">Civil Twilight (CAR 901.39)</span><strong id="solar-twilight">--:--</strong></div>
+              <div class="subcard"><span class="label-caps" style="display:block;">Kp Geomagnetic (GPS)</span><strong id="kp-value">Tap Check Kp</strong></div>
+            </div>
+            <p id="solar-note" style="margin:0; font-size:11.5px; color:var(--text-muted);">Calculated offline from site coordinates (defaults to Vancouver/Richmond if blank). Night strobes required after civil twilight.</p>
           </div>
-        </summary>
-        <div class="stack-sm" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-          <div style="display:flex; gap:6px;">
-            <button id="metar-sample-cyvr" type="button" class="btn" style="padding:4px 9px; font-size:11px;">Sample CYVR</button>
-            <button id="metar-sample-cyyz" type="button" class="btn" style="padding:4px 9px; font-size:11px;">Sample CYYZ</button>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input
-              id="metar-input"
-              type="text"
-              style="flex:1; min-width:220px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;"
-              placeholder="Paste raw METAR (e.g., METAR CYVR 201800Z 29012G20KT 15SM FEW035 09/05 A3004)"
-            />
-            <button id="metar-decode-btn" type="button" class="btn btn-primary">Decode &amp; Apply Wind</button>
-          </div>
-          <div id="metar-output" class="hidden grid-3" style="font-size:12px;"></div>
-        </div>
-      </details>
+        </details>
+      </div>
 
-      <section class="card stack-sm">
-        <div class="row">
-          <h2>Wind &amp; Weather Parameters</h2>
-          <span id="site-aircraft-tag" class="mono"></span>
-        </div>
-        <div class="grid-3">
-          <div>
-            <label for="calc-max-wind" class="field-label">Rated Max Wind (km/h)</label>
-            <input id="calc-max-wind" type="number" min="1" max="120" value="38" class="site-input" />
+      <div class="efb-col">
+        <section class="card stack-sm">
+          <div class="row">
+            <h2>Wind &amp; Weather Instruments</h2>
+            <span id="site-aircraft-tag" class="mono"></span>
+          </div>
+          <div class="instruments-row">
+            <div class="instrument-box">
+              <span class="label-caps">Gust Load Gauge</span>
+              <svg class="instrument-svg" width="144" height="84" viewBox="0 0 144 84" aria-hidden="true">
+                <path class="gauge-track" d="M 16 72 A 56 56 0 0 1 128 72" />
+                <path id="wind-gauge-arc" class="gauge-fill" d="M 16 72 A 56 56 0 0 1 128 72" stroke-dasharray="176" stroke-dashoffset="74" />
+                <text id="wind-gauge-pct" x="72" y="64" text-anchor="middle" fill="var(--text)" font-size="20" font-weight="800">58%</text>
+                <text id="wind-gauge-sub" x="72" y="80" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">22 / 38 km/h</text>
+              </svg>
+            </div>
+            <div class="instrument-box">
+              <span class="label-caps">Wind Vector</span>
+              <svg class="instrument-svg" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+                <circle cx="48" cy="48" r="38" fill="none" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <text x="48" y="16" text-anchor="middle" fill="var(--danger)" font-size="9" font-weight="800">N</text>
+                <text x="84" y="51" text-anchor="middle" fill="var(--text-faint)" font-size="8.5" font-weight="700">E</text>
+                <text x="48" y="89" text-anchor="middle" fill="var(--text-faint)" font-size="8.5" font-weight="700">S</text>
+                <text x="12" y="51" text-anchor="middle" fill="var(--text-faint)" font-size="8.5" font-weight="700">W</text>
+                <g id="wind-compass-arrow" transform="rotate(290 48 48)">
+                  <line x1="48" y1="22" x2="48" y2="74" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+                  <polygon points="48,74 42,61 54,61" fill="var(--accent)"/>
+                  <circle cx="48" cy="22" r="3.5" fill="var(--accent)"/>
+                </g>
+                <circle cx="48" cy="48" r="3" fill="var(--surface-solid)" stroke="var(--text)" stroke-width="1.5"/>
+              </svg>
+              <span id="wind-compass-deg" class="mono">From 290°</span>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="calc-max-wind" class="field-label">Rated Max Wind (km/h)</label>
+              <input id="calc-max-wind" type="number" min="1" max="120" value="38" class="site-input" />
+            </div>
+            <div>
+              <label for="calc-wind-dir" class="field-label">Wind Direction (° True)</label>
+              <input id="calc-wind-dir" type="number" min="0" max="360" value="290" class="site-input" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="calc-steady-wind" class="field-label">Steady Wind (km/h)</label>
+              <input id="calc-steady-wind" type="number" min="0" max="120" value="14" class="site-input" />
+            </div>
+            <div>
+              <label for="calc-gust-wind" class="field-label">Wind Gusts (km/h)</label>
+              <input id="calc-gust-wind" type="number" min="0" max="150" value="22" class="site-input" />
+            </div>
           </div>
           <div>
-            <label for="calc-steady-wind" class="field-label">Steady Wind (km/h)</label>
-            <input id="calc-steady-wind" type="number" min="0" max="120" value="14" class="site-input" />
+            <div class="row" style="font-size:12px; margin-bottom:6px;">
+              <span style="color:var(--text-muted);">Gust Wind Load vs. Rated Limit</span>
+              <span id="wind-load-text" class="mono">58% (22 / 38 km/h)</span>
+            </div>
+            <div class="progress-track">
+              <div id="wind-load-bar" class="progress-fill ok" style="width: 58%;"></div>
+            </div>
           </div>
-          <div>
-            <label for="calc-gust-wind" class="field-label">Wind Gusts (km/h)</label>
-            <input id="calc-gust-wind" type="number" min="0" max="150" value="22" class="site-input" />
-          </div>
-        </div>
-        <div>
-          <div class="row" style="font-size:12px; margin-bottom:6px;">
-            <span style="color:var(--text-muted);">Gust Wind Load vs. Rated Limit</span>
-            <span id="wind-load-text" class="mono">58% (22 / 38 km/h)</span>
-          </div>
-          <div class="progress-track">
-            <div id="wind-load-bar" class="progress-fill ok" style="width: 58%;"></div>
-          </div>
-        </div>
-        <label class="checkbox-row">
-          <input id="calc-icing" type="checkbox" class="site-input" />
-          <span>Icing or expected icing conditions present</span>
-        </label>
-      </section>
+          <label class="checkbox-row">
+            <input id="calc-icing" type="checkbox" class="site-input" />
+            <span>Icing or expected icing conditions present</span>
+          </label>
+        </section>
 
-      <section class="card stack-sm">
-        <h2>Altitude &amp; Aerodrome Proximity (CARs 901.25 &amp; 901.47)</h2>
-        <div class="grid-3">
-          <div>
-            <label for="calc-altitude" class="field-label">Planned Altitude (ft AGL)</label>
-            <input id="calc-altitude" type="number" min="0" max="2000" value="250" class="site-input" />
+        <!-- Collapsible Live ICAO METAR & Offline Decoder -->
+        <details class="card card-details">
+          <summary>
+            <div>
+              <h2>Live ICAO METAR &amp; Offline Decoder</h2>
+              <span style="font-size:11.5px; color:var(--text-muted);">Fetch live Canadian METAR by ICAO or paste raw offline</span>
+            </div>
+          </summary>
+          <div class="stack-sm" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <input id="metar-icao-input" type="text" maxlength="4" placeholder="CYVR" aria-label="4-letter ICAO airport code" style="width:88px; text-transform:uppercase; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;" />
+              <button id="metar-fetch-btn" type="button" class="btn btn-primary">Fetch Live METAR</button>
+              <button id="metar-sample-cyvr" type="button" class="btn" style="padding:4px 9px; font-size:11px;">Sample CYVR</button>
+              <button id="metar-sample-cyyz" type="button" class="btn" style="padding:4px 9px; font-size:11px;">Sample CYYZ</button>
+            </div>
+            <p id="metar-fetch-status" class="hidden" role="status" aria-live="polite" style="margin:0; font-size:11.5px; color:var(--text-muted);"></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input
+                id="metar-input"
+                type="text"
+                style="flex:1; min-width:220px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;"
+                placeholder="Paste raw METAR (e.g., METAR CYVR 201800Z 29012G20KT 15SM FEW035 09/05 A3004)"
+              />
+              <button id="metar-decode-btn" type="button" class="btn btn-primary">Decode &amp; Apply</button>
+            </div>
+            <div id="metar-output" class="hidden grid-3" style="font-size:12px;"></div>
           </div>
-          <div>
-            <label for="calc-airport-km" class="field-label">Nearest Airport (km)</label>
-            <input id="calc-airport-km" type="number" min="0" max="100" step="0.1" value="6.5" class="site-input" />
+        </details>
+
+        <!-- Collapsible Density Altitude & Cold-LiPo Calculator -->
+        <details class="card card-details">
+          <summary>
+            <div>
+              <h2>Density Altitude &amp; Cold-LiPo Performance</h2>
+              <span style="font-size:11.5px; color:var(--text-muted);">Rotor thrust efficiency &amp; cold-weather battery endurance derating</span>
+            </div>
+          </summary>
+          <div class="stack-sm" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+            <div class="grid-3">
+              <div>
+                <label for="perf-elev" class="field-label">Field Elev (ft ASL)</label>
+                <input id="perf-elev" type="number" min="-500" max="14000" value="15" class="perf-input" />
+              </div>
+              <div>
+                <label for="perf-temp" class="field-label">Ambient Temp (°C)</label>
+                <input id="perf-temp" type="number" min="-40" max="50" value="10" class="perf-input" />
+              </div>
+              <div>
+                <label for="perf-altim" class="field-label">Altimeter (inHg)</label>
+                <input id="perf-altim" type="number" min="28.00" max="31.50" step="0.01" value="29.92" class="perf-input" />
+              </div>
+            </div>
+            <div class="grid-3" style="font-size:12px;">
+              <div class="subcard"><span class="label-caps" style="display:block;">Density Altitude</span><strong id="perf-da-val">0 ft</strong></div>
+              <div class="subcard"><span class="label-caps" style="display:block;">Rotor Thrust</span><strong id="perf-thrust-val">Nominal</strong></div>
+              <div class="subcard"><span class="label-caps" style="display:block;">LiPo Endurance</span><strong id="perf-lipo-val">100% (Nominal)</strong></div>
+            </div>
+            <p id="perf-note" style="margin:0; font-size:11.5px; color:var(--text-muted);">Auto-syncs temperature and altimeter when you decode a METAR.</p>
           </div>
-          <div>
-            <label for="calc-heliport-km" class="field-label">Nearest Heliport (km)</label>
-            <input id="calc-heliport-km" type="number" min="0" max="100" step="0.1" value="2.5" class="site-input" />
+        </details>
+
+        <section class="card stack-sm">
+          <h2>Altitude &amp; Aerodrome Proximity (CARs 901.25 &amp; 901.47)</h2>
+          <div class="grid-3">
+            <div>
+              <label for="calc-altitude" class="field-label">Planned Altitude (ft AGL)</label>
+              <input id="calc-altitude" type="number" min="0" max="2000" value="250" class="site-input" />
+            </div>
+            <div>
+              <label for="calc-airport-km" class="field-label">Nearest Airport (km)</label>
+              <input id="calc-airport-km" type="number" min="0" max="100" step="0.1" value="6.5" class="site-input" />
+            </div>
+            <div>
+              <label for="calc-heliport-km" class="field-label">Nearest Heliport (km)</label>
+              <input id="calc-heliport-km" type="number" min="0" max="100" step="0.1" value="2.5" class="site-input" />
+            </div>
           </div>
-        </div>
-        <label class="checkbox-row">
-          <input id="calc-structure" type="checkbox" class="site-input" />
-          <span>Operating within 61 m (200 ft) horizontally of a structure (+100 ft / 30 m above structure)</span>
-        </label>
-        <label class="checkbox-row">
-          <input id="calc-military" type="checkbox" class="site-input" />
-          <span>Within 5.6 km (3 NM) of a military aerodrome (requires DND permission)</span>
-        </label>
-      </section>
+          <label class="checkbox-row">
+            <input id="calc-structure" type="checkbox" class="site-input" />
+            <span>Operating within 61 m (200 ft) horizontally of a structure (+100 ft / 30 m above structure)</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="calc-military" type="checkbox" class="site-input" />
+            <span>Within 5.6 km (3 NM) of a military aerodrome (requires DND permission)</span>
+          </label>
+        </section>
+      </div>
     </div>
 
     <!-- VIEW 3: LOGBOOK -->
-    <div id="view-logbook" role="tabpanel" aria-labelledby="tab-logbook" class="hidden stack">
-      <section id="log-form-card" class="card">
-        <div class="row" style="margin-bottom: 12px;">
-          <h2 id="log-form-heading">Log Completed Flight</h2>
-          <span id="log-edit-badge" class="hidden pill pill-warn" style="padding:2px 9px; font-size:11px;">Editing Entry</span>
-        </div>
-        <form id="log-form" class="stack-sm">
+    <div id="view-logbook" role="tabpanel" aria-labelledby="tab-logbook" class="hidden efb-grid">
+      <div class="efb-col">
+        <section id="log-form-card" class="card">
+          <div class="row" style="margin-bottom: 12px;">
+            <h2 id="log-form-heading">Log Completed Flight</h2>
+            <span id="log-edit-badge" class="hidden pill pill-warn" style="padding:2px 9px; font-size:11px;">Editing Entry</span>
+          </div>
+          <form id="log-form" class="stack-sm">
+            <div class="grid-2">
+              <div>
+                <label for="log-date" class="field-label">Date</label>
+                <input id="log-date" type="date" required />
+              </div>
+              <div>
+                <label for="log-duration" class="field-label">Duration (minutes)</label>
+                <input id="log-duration" type="number" min="1" max="600" required placeholder="25" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label for="log-site" class="field-label">Location / Site</label>
+                <input id="log-site" type="text" required placeholder="e.g., Richmond Oval (Class C)" />
+              </div>
+              <div>
+                <label for="log-aircraft" class="field-label">Aircraft / Reg #</label>
+                <input id="log-aircraft" type="text" required placeholder="e.g., Mini 4K (Exempt)" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label for="log-mode" class="field-label">Operation Mode</label>
+                <select id="log-mode"></select>
+              </div>
+              <div>
+                <label for="log-battery" class="field-label">Battery Used (auto +1 cycle)</label>
+                <select id="log-battery"><option value="">None / Not tracked</option></select>
+              </div>
+            </div>
+            <div>
+              <label for="log-notes" class="field-label">Notes (Auth #, wind, etc.)</label>
+              <input id="log-notes" type="text" placeholder="Optional mission notes" />
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px; flex-wrap:wrap;">
+              <button id="log-cancel-edit-btn" type="button" class="hidden btn">Cancel Edit</button>
+              <button id="log-submit-btn" type="submit" class="btn btn-primary">Add Flight to Logbook</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Data Backup & Reset -->
+        <section class="card stack-sm">
+          <div class="row">
+            <div>
+              <h2>Backup &amp; Local Data</h2>
+              <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">
+                Everything stays in your browser. Export a JSON backup before switching devices.
+              </p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="export-json-btn" type="button" class="btn">Export JSON Backup</button>
+            <button id="import-json-btn" type="button" class="btn">Import JSON Backup</button>
+            <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+            <button id="clear-data-btn" type="button" class="btn btn-danger">Clear All Local Data</button>
+          </div>
+          <div id="clear-confirm-box" class="hidden subcard row" style="border-color: var(--danger-border);">
+            <span style="font-size:12px; color:var(--danger);">Erase all saved logs, profiles, and settings?</span>
+            <div style="display:flex; gap:6px;">
+              <button id="clear-confirm-yes" type="button" class="btn btn-danger">Yes, Erase</button>
+              <button id="clear-confirm-no" type="button" class="btn">Cancel</button>
+            </div>
+          </div>
+          <p id="backup-status" class="hidden" role="status" aria-live="polite" style="margin:0; font-size:12px; color:var(--ok);"></p>
+        </section>
+      </div>
+
+      <div class="efb-col">
+        <!-- Logbook Summary, Hours by Aircraft & Filters -->
+        <section class="card stack-sm">
+          <div class="row">
+            <div>
+              <span class="label-caps">Logged Experience</span>
+              <div id="log-summary" style="font-size:18px; font-weight:700; margin-top:2px;">0 Flights • 0 min</div>
+            </div>
+            <button id="export-csv-btn" type="button" class="btn">Export CSV</button>
+          </div>
+          <div id="log-aircraft-stats" class="hidden" style="display:flex; flex-wrap:wrap; gap:6px; padding-top:6px; border-top:1px solid var(--border);"></div>
+          <div style="padding-top:6px; border-top:1px solid var(--border);">
+            <label for="log-search-input" class="field-label">Search Flights</label>
+            <div class="search-wrap">
+              <input id="log-search-input" type="text" placeholder="Search by site, aircraft, notes, or date (YYYY-MM-DD)..." aria-label="Search logged flights" />
+              <button id="log-search-clear" type="button" class="hidden search-clear-btn" aria-label="Clear search">✕</button>
+            </div>
+          </div>
           <div class="grid-2">
             <div>
-              <label for="log-date" class="field-label">Date</label>
-              <input id="log-date" type="date" required />
+              <label for="log-filter-aircraft" class="field-label">Filter by Aircraft</label>
+              <select id="log-filter-aircraft"><option value="all">All Aircraft</option></select>
             </div>
             <div>
-              <label for="log-duration" class="field-label">Duration (minutes)</label>
-              <input id="log-duration" type="number" min="1" max="600" required placeholder="25" />
+              <label for="log-filter-mode" class="field-label">Filter by Mode</label>
+              <select id="log-filter-mode"><option value="all">All Modes</option></select>
             </div>
           </div>
-          <div class="grid-2">
-            <div>
-              <label for="log-site" class="field-label">Location / Site</label>
-              <input id="log-site" type="text" required placeholder="e.g., Richmond Oval (Class C)" />
-            </div>
-            <div>
-              <label for="log-aircraft" class="field-label">Aircraft / Reg #</label>
-              <input id="log-aircraft" type="text" required placeholder="e.g., Mini 4K (Exempt)" />
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label for="log-mode" class="field-label">Operation Mode</label>
-              <select id="log-mode"></select>
-            </div>
-            <div>
-              <label for="log-battery" class="field-label">Battery Used (auto +1 cycle)</label>
-              <select id="log-battery"><option value="">None / Not tracked</option></select>
-            </div>
-          </div>
-          <div>
-            <label for="log-notes" class="field-label">Notes (Auth #, wind, etc.)</label>
-            <input id="log-notes" type="text" placeholder="Optional mission notes" />
-          </div>
-          <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px; flex-wrap:wrap;">
-            <button id="log-cancel-edit-btn" type="button" class="hidden btn">Cancel Edit</button>
-            <button id="log-submit-btn" type="submit" class="btn btn-primary">Add Flight to Logbook</button>
-          </div>
-        </form>
-      </section>
+        </section>
 
-      <!-- Logbook Summary, Hours by Aircraft & Filters -->
-      <section class="card stack-sm">
-        <div class="row">
-          <div>
-            <span class="label-caps">Logged Experience</span>
-            <div id="log-summary" style="font-size:18px; font-weight:700; margin-top:2px;">0 Flights • 0 min</div>
-          </div>
-          <button id="export-csv-btn" type="button" class="btn">Export CSV</button>
-        </div>
-        <div id="log-aircraft-stats" class="hidden" style="display:flex; flex-wrap:wrap; gap:6px; padding-top:6px; border-top:1px solid var(--border);"></div>
-        <div style="padding-top:6px; border-top:1px solid var(--border);">
-          <label for="log-search-input" class="field-label">Search Flights</label>
-          <div class="search-wrap">
-            <input id="log-search-input" type="text" placeholder="Search by site, aircraft, notes, or date (YYYY-MM-DD)..." aria-label="Search logged flights" />
-            <button id="log-search-clear" type="button" class="hidden search-clear-btn" aria-label="Clear search">✕</button>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label for="log-filter-aircraft" class="field-label">Filter by Aircraft</label>
-            <select id="log-filter-aircraft"><option value="all">All Aircraft</option></select>
-          </div>
-          <div>
-            <label for="log-filter-mode" class="field-label">Filter by Mode</label>
-            <select id="log-filter-mode"><option value="all">All Modes</option></select>
-          </div>
-        </div>
-      </section>
-
-      <div id="log-list" class="stack-sm"></div>
-
-      <!-- Data Backup & Reset -->
-      <section class="card stack-sm">
-        <div class="row">
-          <div>
-            <h2>Backup &amp; Local Data</h2>
-            <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">
-              Everything stays in your browser. Export a JSON backup before switching devices.
-            </p>
-          </div>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button id="export-json-btn" type="button" class="btn">Export JSON Backup</button>
-          <button id="import-json-btn" type="button" class="btn">Import JSON Backup</button>
-          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
-          <button id="clear-data-btn" type="button" class="btn btn-danger">Clear All Local Data</button>
-        </div>
-        <div id="clear-confirm-box" class="hidden subcard row" style="border-color: var(--danger-border);">
-          <span style="font-size:12px; color:var(--danger);">Erase all saved logs, profiles, and settings?</span>
-          <div style="display:flex; gap:6px;">
-            <button id="clear-confirm-yes" type="button" class="btn btn-danger">Yes, Erase</button>
-            <button id="clear-confirm-no" type="button" class="btn">Cancel</button>
-          </div>
-        </div>
-        <p id="backup-status" class="hidden" role="status" aria-live="polite" style="margin:0; font-size:12px; color:var(--ok);"></p>
-      </section>
+        <div id="log-list" class="stack-sm"></div>
+      </div>
     </div>
 
     <!-- VIEW 4: EXAM & FLIGHT REVIEW PREP -->
@@ -528,79 +681,164 @@
     </div>
   </div>
 
-  <!-- AIRCRAFT PROFILES & RECENCY MODAL -->
+  <!-- FLEET, PILOT & MAINTENANCE HUB MODAL -->
   <div id="profiles-modal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profiles-modal-title">
-    <div class="modal-panel">
-      <div class="row" style="margin-bottom: 14px;">
+    <div class="modal-panel modal-panel-wide">
+      <div class="row" style="margin-bottom: 12px;">
         <div>
-          <span class="label-caps" style="color: var(--accent);">Fleet &amp; Pilot Currency</span>
-          <h2 id="profiles-modal-title" style="font-size: 18px; margin-top: 2px;">Aircraft Profiles &amp; Recency</h2>
+          <span class="label-caps" style="color: var(--accent);">Fleet, Crew &amp; Maintenance</span>
+          <h2 id="profiles-modal-title" style="font-size: 18px; margin-top: 2px;">Fleet &amp; Crew Hub</h2>
         </div>
         <button id="profiles-close-btn" type="button" class="btn">Close</button>
       </div>
 
-      <div class="subcard stack-sm" style="margin-bottom: 14px;">
-        <div class="row">
-          <span class="label-caps">24-Month Recency (CAR 901.65)</span>
-          <span id="recency-modal-status" class="mono">Not set</span>
-        </div>
-        <div>
-          <label for="recency-date-input" class="field-label">Last Exam, Flight Review, or Recurrent Training Date</label>
-          <input id="recency-date-input" type="date" />
-        </div>
+      <div id="fleet-tabs" role="tablist" aria-label="Fleet and Crew sections" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+        <button type="button" role="tab" aria-selected="true" data-fleet-tab="aircraft" class="fleet-tab-btn mode-pill active">Aircraft</button>
+        <button type="button" role="tab" aria-selected="false" data-fleet-tab="pilot" class="fleet-tab-btn mode-pill">Pilot &amp; Docs</button>
+        <button type="button" role="tab" aria-selected="false" data-fleet-tab="batteries" class="fleet-tab-btn mode-pill">Batteries</button>
+        <button type="button" role="tab" aria-selected="false" data-fleet-tab="maintenance" class="fleet-tab-btn mode-pill">Maintenance (901.48)</button>
       </div>
 
-      <div class="subcard stack-sm" style="margin-bottom: 14px;">
-        <span class="label-caps">One-Click Canadian Drone Presets</span>
-        <div id="preset-buttons" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-      </div>
-
-      <form id="profile-form" class="subcard stack-sm" style="margin-bottom: 14px;">
-        <span class="label-caps">Add Custom Aircraft</span>
-        <div class="grid-2">
-          <div>
-            <label for="prof-name" class="field-label">Drone Model</label>
-            <input id="prof-name" type="text" required placeholder="e.g., DJI Mini 4K" />
-          </div>
-          <div>
-            <label for="prof-class" class="field-label">Weight Class</label>
-            <select id="prof-class">
-              <option value="micro">Micro (&lt; 250 g)</option>
-              <option value="small" selected>Small (250 g–25 kg)</option>
-              <option value="medium">Medium (&gt; 25–150 kg)</option>
-            </select>
-          </div>
+      <!-- TAB 1: AIRCRAFT -->
+      <div id="fleet-panel-aircraft" class="fleet-panel stack-sm">
+        <div class="subcard stack-sm">
+          <span class="label-caps">One-Click Canadian Drone Presets</span>
+          <div id="preset-buttons" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
         </div>
-        <div class="grid-3">
-          <div>
-            <label for="prof-reg" class="field-label">TC Registration #</label>
-            <input id="prof-reg" type="text" placeholder="N/A for Micro" />
-          </div>
-          <div>
-            <label for="prof-wind" class="field-label">Max Wind (km/h)</label>
-            <input id="prof-wind" type="number" min="1" max="120" required placeholder="38" />
-          </div>
-          <div>
-            <label for="prof-decl" class="field-label">Declarations</label>
-            <input id="prof-decl" type="text" placeholder="e.g., 922.04" />
-          </div>
-        </div>
-        <div style="display:flex; justify-content:flex-end;">
-          <button type="submit" class="btn btn-primary">Save Aircraft Profile</button>
-        </div>
-      </form>
 
-      <div id="profiles-list" class="stack-sm" style="margin-bottom:14px;"></div>
-
-      <!-- Battery Inventory Manager -->
-      <div class="subcard stack-sm">
-        <span class="label-caps">Battery Inventory Manager</span>
-        <form id="battery-form" style="display:flex; gap:6px; flex-wrap:wrap;">
-          <input id="bat-label" type="text" required placeholder="e.g., Mini 4K Bat #1" style="flex:1; min-width:140px;" />
-          <input id="bat-cycles" type="number" min="0" max="999" value="0" style="width:76px;" title="Cycles" />
-          <button type="submit" class="btn btn-primary">+ Add</button>
+        <form id="profile-form" class="subcard stack-sm">
+          <span class="label-caps">Add Custom Aircraft</span>
+          <div class="grid-2">
+            <div>
+              <label for="prof-name" class="field-label">Drone Model</label>
+              <input id="prof-name" type="text" required placeholder="e.g., DJI Mini 4K" />
+            </div>
+            <div>
+              <label for="prof-class" class="field-label">Weight Class</label>
+              <select id="prof-class">
+                <option value="micro">Micro (&lt; 250 g)</option>
+                <option value="small" selected>Small (250 g–25 kg)</option>
+                <option value="medium">Medium (&gt; 25–150 kg)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="prof-reg" class="field-label">TC Registration #</label>
+              <input id="prof-reg" type="text" placeholder="N/A for Micro" />
+            </div>
+            <div>
+              <label for="prof-wind" class="field-label">Max Wind (km/h)</label>
+              <input id="prof-wind" type="number" min="1" max="120" required placeholder="38" />
+            </div>
+            <div>
+              <label for="prof-decl" class="field-label">Declarations</label>
+              <input id="prof-decl" type="text" placeholder="e.g., 922.04" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">Save Aircraft Profile</button>
+          </div>
         </form>
-        <div id="battery-list" class="stack-sm"></div>
+
+        <div id="profiles-list" class="stack-sm"></div>
+      </div>
+
+      <!-- TAB 2: PILOT & DOCS -->
+      <div id="fleet-panel-pilot" class="fleet-panel hidden stack-sm">
+        <div class="subcard stack-sm">
+          <div class="row">
+            <span class="label-caps">24-Month Recency (CAR 901.65)</span>
+            <span id="recency-modal-status" class="mono">Not set</span>
+          </div>
+          <div>
+            <label for="recency-date-input" class="field-label">Last Exam, Flight Review, or Recurrent Training Date</label>
+            <input id="recency-date-input" type="date" />
+          </div>
+        </div>
+
+        <div class="subcard stack-sm">
+          <span class="label-caps">Pilot Credentials &amp; Document Wallet (Auto-Fills PDF &amp; Clearance)</span>
+          <div class="grid-2">
+            <div>
+              <label for="pilot-name-input" class="field-label">Pilot-in-Command Name</label>
+              <input id="pilot-name-input" type="text" class="pilot-input" placeholder="e.g., Alex Tremblay" />
+            </div>
+            <div>
+              <label for="pilot-cert-input" class="field-label">TC Pilot Certificate #</label>
+              <input id="pilot-cert-input" type="text" class="pilot-input" placeholder="e.g., PC-1234567890" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="pilot-roca-input" class="field-label">ROC-A # (VHF Radio)</label>
+              <input id="pilot-roca-input" type="text" class="pilot-input" placeholder="Optional" />
+            </div>
+            <div>
+              <label for="pilot-phone-input" class="field-label">Pilot Mobile Phone</label>
+              <input id="pilot-phone-input" type="tel" class="pilot-input" placeholder="e.g., 604-555-0199" />
+            </div>
+            <div>
+              <label for="pilot-ins-input" class="field-label">Liability Insurance #</label>
+              <input id="pilot-ins-input" type="text" class="pilot-input" placeholder="Policy # / Carrier" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BATTERIES -->
+      <div id="fleet-panel-batteries" class="fleet-panel hidden stack-sm">
+        <div class="subcard stack-sm">
+          <span class="label-caps">Battery Inventory Manager</span>
+          <form id="battery-form" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input id="bat-label" type="text" required placeholder="e.g., Mini 4K Bat #1" style="flex:1; min-width:140px;" />
+            <input id="bat-cycles" type="number" min="0" max="999" value="0" style="width:76px;" title="Cycles" />
+            <button type="submit" class="btn btn-primary">+ Add</button>
+          </form>
+          <div id="battery-list" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: MAINTENANCE (CAR 901.48) -->
+      <div id="fleet-panel-maintenance" class="fleet-panel hidden stack-sm">
+        <form id="maint-form" class="subcard stack-sm">
+          <span class="label-caps">Log Maintenance / Inspection (CAR 901.48)</span>
+          <div class="grid-2">
+            <div>
+              <label for="maint-aircraft" class="field-label">Aircraft</label>
+              <select id="maint-aircraft"></select>
+            </div>
+            <div>
+              <label for="maint-type" class="field-label">Action / Inspection</label>
+              <select id="maint-type">
+                <option value="Propeller Replacement">Propeller Replacement</option>
+                <option value="Firmware Update">Firmware Update</option>
+                <option value="Compass / IMU Calibration">Compass / IMU Calibration</option>
+                <option value="Airframe & Gimbal Inspection">Airframe &amp; Gimbal Inspection</option>
+                <option value="Battery Health / Firmware Check">Battery Health / Firmware Check</option>
+                <option value="Other Maintenance">Other Maintenance</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="maint-date" class="field-label">Completed Date</label>
+              <input id="maint-date" type="date" required />
+            </div>
+            <div>
+              <label for="maint-due" class="field-label">Next Due Date (Optional)</label>
+              <input id="maint-due" type="date" />
+            </div>
+          </div>
+          <div>
+            <label for="maint-notes" class="field-label">Notes / Serial / Firmware Version</label>
+            <input id="maint-notes" type="text" placeholder="e.g., Installed fresh OEM props, v01.00.0900" />
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">+ Log Maintenance</button>
+          </div>
+        </form>
+        <div id="maint-list" class="stack-sm"></div>
       </div>
     </div>
   </div>
