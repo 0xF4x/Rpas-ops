@@ -280,6 +280,8 @@ function loadState() {
   }
 }
 
+let storageWarned = false;
+
 function saveState() {
   try {
     localStorage.setItem(
@@ -306,7 +308,12 @@ function saveState() {
         activeProfileId
       })
     );
-  } catch {}
+  } catch {
+    if (!storageWarned && typeof showToast === 'function') {
+      storageWarned = true;
+      showToast('Warning: Browser storage unavailable or full — export a JSON backup.');
+    }
+  }
 }
 
 const initial = loadState();
@@ -388,13 +395,13 @@ function captureSiteInputsToState() {
   siteState = {
     siteName: document.getElementById('site-name-input').value,
     siteCoords: document.getElementById('site-coords-input').value,
-    steadyWind: Number(document.getElementById('calc-steady-wind').value) || 0,
-    gustWind: Number(document.getElementById('calc-gust-wind').value) || 0,
+    steadyWind: Math.max(0, Number(document.getElementById('calc-steady-wind').value) || 0),
+    gustWind: Math.max(0, Number(document.getElementById('calc-gust-wind').value) || 0),
     windDir: dirEl ? Math.max(0, Math.min(360, Number(dirEl.value) || 0)) : 290,
     icing: document.getElementById('calc-icing').checked,
-    altitude: Number(document.getElementById('calc-altitude').value) || 0,
-    airportKm: Number(document.getElementById('calc-airport-km').value) || 0,
-    heliportKm: Number(document.getElementById('calc-heliport-km').value) || 0,
+    altitude: Math.max(0, Number(document.getElementById('calc-altitude').value) || 0),
+    airportKm: Math.max(0, Number(document.getElementById('calc-airport-km').value) || 0),
+    heliportKm: Math.max(0, Number(document.getElementById('calc-heliport-km').value) || 0),
     nearStructure: document.getElementById('calc-structure').checked,
     nearMilitary: document.getElementById('calc-military').checked
   };
@@ -491,6 +498,7 @@ let quizScore = 0;
 let selectedOption = null;
 let quizSubmitted = false;
 let examSecondsLeft = 60 * 60;
+let examEndAt = null;
 let examTimerId = null;
 
 function shuffleIndices(count) {
@@ -538,12 +546,13 @@ function startQuizSession(format) {
 
   if (format === 'exam') {
     examSecondsLeft = 60 * 60;
+    examEndAt = Date.now() + examSecondsLeft * 1000;
     examTimerId = setInterval(() => {
-      examSecondsLeft -= 1;
+      examSecondsLeft = Math.max(0, Math.ceil((examEndAt - Date.now()) / 1000));
       const timerEl = document.getElementById('quiz-timer');
-      if (timerEl) timerEl.textContent = formatTimer(Math.max(0, examSecondsLeft));
+      if (timerEl) timerEl.textContent = formatTimer(examSecondsLeft);
       if (examSecondsLeft <= 0) gradePracticeExam();
-    }, 1000);
+    }, 500);
   }
   renderQuiz();
 }
@@ -597,7 +606,17 @@ function syncActiveProfileToForms() {
 }
 
 function escapeHtml(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeId(raw, prefix) {
+  const cleaned = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  return cleaned || `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
 }
 
 function showBackupStatus(msg, isError) {
@@ -616,7 +635,9 @@ function decodeMetar(raw) {
   const skipStation = new Set(['METAR', 'SPECI', 'AUTO', 'COR', 'CCA', 'CCB', 'NIL', 'CAVOK', 'NOSIG', 'TEMPO', 'BECMG']);
   const station = tokens.find((t) => /^[A-Z]{4}$/.test(t) && !skipStation.has(t)) || 'N/A';
   const timeTok = tokens.find((t) => /^\d{6}Z$/.test(t)) || 'N/A';
-  const windTok = tokens.find((t) => /^(\d{3}|VRB)\d{2,3}(G\d{2,3})?KT$/.test(t));
+  const windToks = tokens.filter((t) => /^(\d{3}|VRB)\d{2,3}(G\d{2,3})?KT$/.test(t));
+  const windTok = windToks[0];
+  const varDirTok = tokens.find((t) => /^\d{3}V\d{3}$/.test(t));
   let windStr = 'Calm / N/A';
   let steadyKmh = null;
   let gustKmh = null;
@@ -636,6 +657,20 @@ function decodeMetar(raw) {
       steadyKmh = Math.round(spdKt * 1.852);
       gustKmh = Math.round(gstKt * 1.852);
       windStr = m[3] ? `${dir} at ${spdKt}G${gstKt} kt (${steadyKmh}–${gustKmh} km/h)` : `${dir} at ${spdKt} kt (${steadyKmh} km/h)`;
+      if (varDirTok) windStr += ` [Var ${varDirTok.replace('V', '°–')}°]`;
+    }
+    // Check if a TEMPO/BECMG wind group has stronger gusts
+    let maxExtraGust = gustKmh || 0;
+    for (let i = 1; i < windToks.length; i += 1) {
+      const em = windToks[i].match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/);
+      if (em) {
+        const g = Math.round(Number(em[3] || em[2]) * 1.852);
+        if (g > maxExtraGust) maxExtraGust = g;
+      }
+    }
+    if (maxExtraGust > (gustKmh || 0)) {
+      gustKmh = maxExtraGust;
+      windStr += ` (TEMPO gusts ${maxExtraGust} km/h)`;
     }
   }
   const visMatch = body.match(/\b(P?\d+\s+\d+\/\d+SM|P?\d+(?:\/\d+)?SM)\b/);
@@ -664,7 +699,10 @@ function decodeMetar(raw) {
   let spreadRisk = false;
   if (tempTok) {
     const [rawT, rawD] = tempTok.split('/');
-    const parseC = (s) => (s.startsWith('M') ? -Number(s.slice(1)) : Number(s));
+    const parseC = (s) => {
+      const n = s.startsWith('M') ? -Number(s.slice(1)) : Number(s);
+      return Object.is(n, -0) ? 0 : n;
+    };
     const tC = parseC(rawT);
     const dC = parseC(rawD);
     tempC = tC;
@@ -720,6 +758,14 @@ function renderRecency() {
   }
 
   const base = new Date(recencyDate + 'T00:00:00');
+  if (Number.isNaN(base.getTime())) {
+    recencyIsExpired = false;
+    pill.textContent = 'Recency: Invalid Date';
+    pill.className = 'pill pill-warn';
+    modalStatus.textContent = 'Invalid date — please re-enter';
+    updateGoNoGoBadge();
+    return;
+  }
   const expiry = new Date(base);
   expiry.setMonth(expiry.getMonth() + 24);
   const daysLeft = Math.ceil((expiry - new Date()) / (1000 * 60 * 60 * 24));
@@ -745,7 +791,7 @@ function renderRecency() {
 function renderAircraftBar() {
   const select = document.getElementById('active-aircraft-select');
   select.innerHTML = aircraftProfiles
-    .map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.reg || 'Micro')}) • ${p.maxWind} km/h</option>`)
+    .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.reg || 'Micro')}) • ${p.maxWind} km/h</option>`)
     .join('');
   select.value = activeProfileId;
 }
@@ -772,8 +818,8 @@ function renderProfilesModal() {
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             
-            ${isActive ? '<span class="pill pill-ok" style="padding:3px 8px;">Active</span>' : `<button type="button" data-select-prof="${p.id}" class="select-prof-btn btn" style="padding:5px 9px;">Select</button>`}
-            ${aircraftProfiles.length > 1 ? `<button type="button" data-del-prof="${p.id}" class="del-prof-btn btn btn-danger" style="padding:5px 9px;">Delete</button>` : ''}
+            ${isActive ? '<span class="pill pill-ok" style="padding:3px 8px;">Active</span>' : `<button type="button" data-select-prof="${escapeHtml(p.id)}" class="select-prof-btn btn" style="padding:5px 9px;">Select</button>`}
+            ${aircraftProfiles.length > 1 ? `<button type="button" data-del-prof="${escapeHtml(p.id)}" class="del-prof-btn btn btn-danger" style="padding:5px 9px;">Delete</button>` : ''}
           </div>
         </div>
       `;
@@ -865,11 +911,11 @@ function renderChecklist() {
         const isChecked = checkedIds.has(item.id);
         return `
           <div class="row" style="gap:8px; flex-wrap:nowrap;">
-            <button type="button" role="checkbox" aria-checked="${isChecked}" data-item-id="${item.id}" class="checklist-item check-item ${isChecked ? 'checked' : ''}" style="flex:1;">
+            <button type="button" role="checkbox" aria-checked="${isChecked}" data-item-id="${escapeHtml(item.id)}" class="checklist-item check-item ${isChecked ? 'checked' : ''}" style="flex:1;">
               <span class="check-box" aria-hidden="true">${isChecked ? '✓' : ''}</span>
               <span class="check-title">${escapeHtml(item.label)}</span>
             </button>
-            <button type="button" data-del-custom="${item.id}" aria-label="Remove custom check ${escapeHtml(item.label)}" class="del-custom-btn btn btn-danger" style="padding:8px 10px;">✕</button>
+            <button type="button" data-del-custom="${escapeHtml(item.id)}" aria-label="Remove custom check ${escapeHtml(item.label)}" class="del-custom-btn btn btn-danger" style="padding:8px 10px;">✕</button>
           </div>
         `;
       })
@@ -972,7 +1018,9 @@ function renderLogbook() {
       ...Object.values(OPERATION_MODES).map((m) => `<option value="${m.id}">${m.name}</option>`)
     ].join('');
   }
-  modeSelect.value = selectedWeightClass === 'micro' ? 'micro' : selectedMode;
+  if (!editingLogId) {
+    modeSelect.value = selectedWeightClass === 'micro' ? 'micro' : selectedMode;
+  }
 
   const dateInput = document.getElementById('log-date');
   if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
@@ -987,7 +1035,7 @@ function renderLogbook() {
     const prevVal = batSelect.value;
     batSelect.innerHTML = [
       '<option value="">None / Not tracked</option>',
-      ...batteries.map((b) => `<option value="${b.id}">${escapeHtml(b.label)} (${b.cycles} cyc)</option>`)
+      ...batteries.map((b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.label)} (${b.cycles} cyc)</option>`)
     ].join('');
     if (batteries.some((b) => b.id === prevVal)) batSelect.value = prevVal;
   }
@@ -1072,8 +1120,8 @@ function renderLogbook() {
             </div>
           </div>
           <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button type="button" data-edit-log-id="${entry.id}" class="edit-log-btn btn" style="padding:5px 10px;">Edit</button>
-            <button type="button" data-log-id="${entry.id}" class="delete-log-btn btn btn-danger" style="padding:5px 10px;">Delete</button>
+            <button type="button" data-edit-log-id="${escapeHtml(entry.id)}" class="edit-log-btn btn" style="padding:5px 10px;">Edit</button>
+            <button type="button" data-log-id="${escapeHtml(entry.id)}" class="delete-log-btn btn btn-danger" style="padding:5px 10px;">Delete</button>
           </div>
         </article>
       `;
@@ -1489,6 +1537,7 @@ document.getElementById('timer-log-btn').addEventListener('click', () => {
     saveState();
     renderFlightTimerDisplay();
   }
+  resetLogEditState();
   document.getElementById('log-duration').value = Math.max(1, Math.ceil(totalSecs / 60));
   const siteVal = document.getElementById('site-name-input').value.trim();
   if (siteVal) document.getElementById('log-site').value = siteVal;
@@ -1973,7 +2022,12 @@ document.getElementById('export-csv-btn').addEventListener('click', () => {
     e.batteryLabel || '',
     e.notes || ''
   ]);
-  const csv = [headers, ...rows].map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const csvSafe = (cell) => {
+    let s = String(cell ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+  const csv = [headers, ...rows].map((row) => row.map(csvSafe).join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -2034,14 +2088,40 @@ document.getElementById('import-json-input').addEventListener('change', (e) => {
       if (WEIGHT_CLASSES[parsed.weightClass]) selectedWeightClass = parsed.weightClass;
       if (OPERATION_MODES[parsed.mode]) selectedMode = parsed.mode;
       checkedIds = new Set(Array.isArray(parsed.checked) ? parsed.checked : []);
-      if (Array.isArray(parsed.customChecks)) customChecks = parsed.customChecks;
-      if (Array.isArray(parsed.reviewChecked)) reviewCheckedIds = new Set(parsed.reviewChecked);
-      if (Array.isArray(parsed.batteries)) batteries = parsed.batteries;
-      if (Array.isArray(parsed.maintenanceLogs)) maintenanceLogs = parsed.maintenanceLogs;
-      if (Array.isArray(parsed.examHistory)) examHistory = parsed.examHistory;
-      if (Array.isArray(parsed.logs)) flightLogs = parsed.logs;
-      if (typeof parsed.atcPhone === 'string') atcPhone = parsed.atcPhone;
-      if (typeof parsed.recencyDate === 'string') recencyDate = parsed.recencyDate;
+      if (Array.isArray(parsed.customChecks)) {
+        customChecks = parsed.customChecks
+          .filter((c) => c && typeof c.label === 'string' && c.label.trim())
+          .map((c) => ({ id: sanitizeId(c.id, 'custom'), label: c.label.trim().slice(0, 160), detail: typeof c.detail === 'string' ? c.detail.slice(0, 300) : '' }));
+      }
+      if (Array.isArray(parsed.reviewChecked)) reviewCheckedIds = new Set(parsed.reviewChecked.filter((x) => typeof x === 'string'));
+      if (Array.isArray(parsed.batteries)) {
+        batteries = parsed.batteries
+          .filter((b) => b && typeof b.label === 'string' && b.label.trim())
+          .map((b) => ({ id: sanitizeId(b.id, 'bat'), label: b.label.trim().slice(0, 80), cycles: Math.max(0, Number(b.cycles) || 0), stored: Boolean(b.stored) }));
+      }
+      if (Array.isArray(parsed.maintenanceLogs)) {
+        maintenanceLogs = parsed.maintenanceLogs
+          .filter((m) => m && typeof m.type === 'string')
+          .map((m) => ({ id: sanitizeId(m.id, 'maint'), aircraft: String(m.aircraft || '').slice(0, 80), type: m.type.slice(0, 80), date: String(m.date || '').slice(0, 10), due: String(m.due || '').slice(0, 10), notes: String(m.notes || '').slice(0, 240) }));
+      }
+      if (Array.isArray(parsed.examHistory)) examHistory = parsed.examHistory.filter((h) => h && typeof h.pct === 'number').slice(-12);
+      if (Array.isArray(parsed.logs)) {
+        flightLogs = parsed.logs
+          .filter((l) => l && typeof l.site === 'string')
+          .map((l) => ({
+            id: sanitizeId(l.id, 'log'),
+            date: String(l.date || '').slice(0, 10),
+            duration: Math.max(1, Number(l.duration) || 1),
+            site: l.site.slice(0, 140),
+            aircraft: String(l.aircraft || '').slice(0, 100),
+            mode: String(l.mode || 'controlled'),
+            batteryId: l.batteryId ? sanitizeId(l.batteryId, 'bat') : '',
+            batteryLabel: String(l.batteryLabel || '').slice(0, 80),
+            notes: String(l.notes || '').slice(0, 300)
+          }));
+      }
+      if (typeof parsed.atcPhone === 'string') atcPhone = parsed.atcPhone.slice(0, 60);
+      if (typeof parsed.recencyDate === 'string') recencyDate = parsed.recencyDate.slice(0, 10);
       if (parsed.pilotProfile && typeof parsed.pilotProfile === 'object') pilotProfile = { ...defaultPilotProfile(), ...parsed.pilotProfile };
       if (parsed.riskScores && typeof parsed.riskScores === 'object') riskScores = { ...defaultRiskScores(), ...parsed.riskScores };
       if (parsed.perfState && typeof parsed.perfState === 'object') perfState = { ...defaultPerfState(), ...parsed.perfState };
@@ -2049,8 +2129,21 @@ document.getElementById('import-json-input').addEventListener('change', (e) => {
         siteState = { ...defaultSiteState(), ...parsed.siteState };
         hydrateSiteInputsFromState();
       }
-      if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) aircraftProfiles = parsed.profiles;
-      if (parsed.activeProfileId) activeProfileId = parsed.activeProfileId;
+      if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+        aircraftProfiles = parsed.profiles
+          .filter((p) => p && typeof p.name === 'string' && p.name.trim())
+          .map((p) => ({
+            id: sanitizeId(p.id, 'prof'),
+            name: p.name.trim().slice(0, 80),
+            weightClass: WEIGHT_CLASSES[p.weightClass] ? p.weightClass : 'small',
+            reg: String(p.reg || '').slice(0, 40),
+            maxWind: Math.max(1, Math.min(200, Number(p.maxWind) || 38)),
+            decl: String(p.decl || '').slice(0, 60),
+            cycles: Math.max(0, Number(p.cycles) || 0)
+          }));
+      }
+      if (aircraftProfiles.length === 0) aircraftProfiles = DEFAULT_PROFILES.map((p) => ({ ...p }));
+      activeProfileId = aircraftProfiles.some((p) => p.id === parsed.activeProfileId) ? parsed.activeProfileId : aircraftProfiles[0].id;
       saveState();
       syncActiveProfileToForms();
       render();
@@ -2204,7 +2297,10 @@ function renderExamHistory() {
 
 function calcSunTimes(lat, lng, date) {
   const rad = Math.PI / 180;
-  const dayOfYear = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+  // Use UTC midnight to avoid DST off-by-1 drift
+  const dayOfYear = Math.floor(
+    (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 86400000
+  );
   const decl = -23.44 * Math.cos(rad * (360 / 365) * (dayOfYear + 10));
   const tzOffset = -date.getTimezoneOffset() / 60;
   const lstm = 15 * tzOffset;
@@ -2212,25 +2308,35 @@ function calcSunTimes(lat, lng, date) {
   const eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
   const tc = 4 * (lng - lstm) + eot;
   const solarNoon = 12 - tc / 60;
-  function hourAngle(zenithDeg) {
+  function hourAngleState(zenithDeg) {
     const cosH = (Math.cos(rad * zenithDeg) - Math.sin(rad * lat) * Math.sin(rad * decl)) / (Math.cos(rad * lat) * Math.cos(rad * decl));
-    if (cosH > 1 || cosH < -1) return null;
-    return Math.acos(cosH) / rad / 15;
+    if (cosH < -1) return { state: 'alwaysUp', ha: null };
+    if (cosH > 1) return { state: 'alwaysDown', ha: null };
+    return { state: 'normal', ha: Math.acos(cosH) / rad / 15 };
   }
   function fmt(h) {
-    if (h === null) return 'N/A';
-    let mins = Math.round(((h % 24) + 24) % 24 * 60);
+    const mins = Math.round(((h % 24) + 24) % 24 * 60);
     const hh = Math.floor(mins / 60) % 24;
     const mm = mins % 60;
     return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
   }
-  const haSun = hourAngle(90.833);
-  const haCiv = hourAngle(96);
-  return {
-    sunrise: haSun !== null ? fmt(solarNoon - haSun) : 'N/A',
-    sunset: haSun !== null ? fmt(solarNoon + haSun) : 'N/A',
-    twilightEnd: haCiv !== null ? fmt(solarNoon + haCiv) : 'N/A'
-  };
+  const sun = hourAngleState(90.833);
+  const civ = hourAngleState(96);
+  const sunrise = sun.state === 'normal' ? fmt(solarNoon - sun.ha) : sun.state === 'alwaysUp' ? '24h Sun' : 'Polar Night';
+  const sunset = sun.state === 'normal' ? fmt(solarNoon + sun.ha) : sun.state === 'alwaysUp' ? 'Midnight Sun' : 'No Sunrise';
+  const twilightLabel =
+    civ.state === 'normal'
+      ? `Ends ${fmt(solarNoon + civ.ha)} (device time)`
+      : civ.state === 'alwaysUp'
+        ? 'Continuous Twilight (24h)'
+        : 'Polar Night (Strobes 24h)';
+  const twilightShort =
+    civ.state === 'normal'
+      ? `Ends ${fmt(solarNoon + civ.ha)}`
+      : civ.state === 'alwaysUp'
+        ? '24h Twilight'
+        : 'Strobes 24h';
+  return { sunrise, sunset, twilightLabel, twilightShort };
 }
 
 function renderSolar() {
@@ -2240,9 +2346,9 @@ function renderSolar() {
   const lng = parts.length === 2 && !Number.isNaN(parts[1]) ? parts[1] : -123.1516;
   const res = calcSunTimes(lat, lng, new Date());
   document.getElementById('solar-sun-times').textContent = `${res.sunrise} / ${res.sunset}`;
-  document.getElementById('solar-twilight').textContent = `Ends ${res.twilightEnd} local`;
+  document.getElementById('solar-twilight').textContent = res.twilightLabel;
   const telemTw = document.getElementById('telem-twilight');
-  if (telemTw) telemTw.textContent = `Ends ${res.twilightEnd}`;
+  if (telemTw) telemTw.textContent = res.twilightShort;
 }
 
 function renderBatteries() {
@@ -2260,9 +2366,9 @@ function renderBatteries() {
           <span style="font-size:11px; color:${b.stored ? 'var(--ok)' : 'var(--warn)'}; margin-left:6px;">${b.stored ? 'Storage OK' : 'Charged'}</span>
         </div>
         <div style="display:flex; gap:4px;">
-          <button type="button" data-bat-cyc="${b.id}" class="bat-cyc-btn btn" style="padding:3px 7px; font-size:11px;">+1</button>
-          <button type="button" data-bat-store="${b.id}" class="bat-store-btn btn" style="padding:3px 7px; font-size:11px;">${b.stored ? 'Mark Charged' : 'Mark Stored'}</button>
-          <button type="button" data-bat-del="${b.id}" class="bat-del-btn btn btn-danger" style="padding:3px 7px; font-size:11px;">✕</button>
+          <button type="button" data-bat-cyc="${escapeHtml(b.id)}" class="bat-cyc-btn btn" style="padding:3px 7px; font-size:11px;">+1</button>
+          <button type="button" data-bat-store="${escapeHtml(b.id)}" class="bat-store-btn btn" style="padding:3px 7px; font-size:11px;">${b.stored ? 'Mark Charged' : 'Mark Stored'}</button>
+          <button type="button" data-bat-del="${escapeHtml(b.id)}" class="bat-del-btn btn btn-danger" style="padding:3px 7px; font-size:11px;">✕</button>
         </div>
       </div>
     `)
@@ -2653,11 +2759,14 @@ function renderMissionMap() {
         if (ty < 0 || ty >= maxTile) continue;
         const left = Math.round(w / 2 - offsetX + dx * 256);
         const top = Math.round(h / 2 - offsetY + dy * 256);
-        tileHtml.push(`<img src="https://tile.openstreetmap.org/${mapZoom}/${tx}/${ty}.png" alt="" width="256" height="256" loading="lazy" style="position:absolute;left:${left}px;top:${top}px;width:256px;height:256px;max-width:none;opacity:0.9;" onerror="this.style.display='none'" />`);
+        tileHtml.push(`<img src="https://tile.openstreetmap.org/${mapZoom}/${tx}/${ty}.png" alt="" width="256" height="256" loading="lazy" style="position:absolute;left:${left}px;top:${top}px;width:256px;height:256px;max-width:none;opacity:0.9;" />`);
       }
     }
   }
   tilesEl.innerHTML = tileHtml.join('');
+  tilesEl.querySelectorAll('img').forEach((img) => {
+    img.addEventListener('error', () => { img.style.display = 'none'; });
+  });
 
   const mPerPx = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, mapZoom);
   const buf = getActiveBufferMeters();
@@ -2885,7 +2994,7 @@ function renderMaintenance() {
               ${escapeHtml(m.aircraft)}${m.notes ? ` • ${escapeHtml(m.notes)}` : ''}
             </div>
           </div>
-          <button type="button" data-maint-del="${m.id}" class="maint-del-btn btn btn-danger" style="padding:4px 8px; font-size:11px;">✕</button>
+          <button type="button" data-maint-del="${escapeHtml(m.id)}" class="maint-del-btn btn btn-danger" style="padding:4px 8px; font-size:11px;">✕</button>
         </div>
       `;
     })
