@@ -6,10 +6,13 @@ const WEIGHT_CLASSES = {
 };
 
 const DRONE_PRESETS = [
+  { name: 'Draganfly Commander 3 XL (CA)', weightClass: 'small', reg: 'C-DFC3XL', maxWind: 45, decl: '922.04' },
+  { name: 'SkyRanger R70 (CA)', weightClass: 'small', reg: 'C-R70', maxWind: 65, decl: '922.04' },
+  { name: 'Skydio X10', weightClass: 'small', reg: 'C-SKYX10', maxWind: 45, decl: '922.04' },
+  { name: 'Autel EVO II Pro V3', weightClass: 'small', reg: 'C-EVO2', maxWind: 43, decl: '922.04' },
   { name: 'DJI Mini 4K', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
   { name: 'DJI Mini 4 Pro', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
   { name: 'DJI Air 3S', weightClass: 'small', reg: 'C-AIR3S', maxWind: 43, decl: '922.04' },
-  { name: 'DJI Mavic 3 Pro', weightClass: 'small', reg: 'C-MAVIC3', maxWind: 43, decl: '922.04' },
   { name: 'DJI Mavic 3 Enterprise', weightClass: 'small', reg: 'C-M3E', maxWind: 43, decl: '922.04, 922.05' },
   { name: 'DJI Matrice 350 RTK', weightClass: 'small', reg: 'C-M350', maxWind: 43, decl: '922.04, 922.05' }
 ];
@@ -563,11 +566,11 @@ function applyTheme() {
   document.documentElement.setAttribute('data-theme', currentTheme);
   const btn = document.getElementById('theme-toggle-btn');
   if (btn) {
-    const labelMap = { dark: 'Day', light: 'NVG Red', nvg: 'Dark' };
+    const labelMap = { dark: 'Day', light: 'Red', nvg: 'Dark' };
     const ariaMap = {
       dark: 'Theme: Dark. Switch to Daylight mode',
-      light: 'Theme: Daylight. Switch to Night-Vision Red mode',
-      nvg: 'Theme: Night-Vision Red. Switch to Dark mode'
+      light: 'Theme: Daylight. Switch to Red Cockpit mode',
+      nvg: 'Theme: Red Cockpit. Switch to Dark mode'
     };
     btn.textContent = labelMap[currentTheme] || 'Day';
     btn.setAttribute('aria-label', ariaMap[currentTheme] || 'Cycle theme');
@@ -1435,7 +1438,7 @@ document.getElementById('theme-toggle-btn').addEventListener('click', () => {
   currentTheme = order[(order.indexOf(currentTheme) + 1) % order.length];
   saveState();
   applyTheme();
-  const names = { dark: 'Dark Tactical', light: 'High-Contrast Daylight', nvg: 'Night-Vision Red (CAR 901.39)' };
+  const names = { dark: 'Dark', light: 'Daylight', nvg: 'Red Cockpit (Night Ops)' };
   showToast(`Theme: ${names[currentTheme]}`);
 });
 
@@ -2586,7 +2589,7 @@ document.getElementById('risk-matrix-list')?.addEventListener('click', (e) => {
   renderRiskMatrix();
 });
 
-// Interactive Tactical Mission Map (Zero-Dependency OSM Slippy Tiles + SVG Separation Rings)
+// Interactive Site & Separation Map (Zero-Dependency OSM Slippy Tiles + SVG Separation Rings)
 let mapZoom = 15;
 
 function parseMapCoords() {

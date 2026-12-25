@@ -23,7 +23,7 @@
       <div class="brand-bar">
         <div class="brand-mark">
           <svg class="brand-emblem" width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <!-- Outer tactical ring -->
+            <!-- Outer compass ring -->
             <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="10 6"/>
             <!-- Quadcopter diagonal rotor rings -->
             <circle cx="15" cy="15" r="6.5" stroke="currentColor" stroke-opacity="0.48" stroke-width="1.8"/>
@@ -50,8 +50,8 @@
         </div>
         <div class="brand-actions">
           <button id="pwa-install-btn" type="button" class="hidden btn btn-primary" style="padding: 6px 11px; border-radius: 999px; font-size: 11.5px;">Install App</button>
-          <button id="theme-toggle-btn" type="button" class="btn btn-theme-day" aria-label="Cycle theme (Dark, Daylight, Night-Vision Red)" title="Cycle Theme: Dark / Daylight / Night-Vision Red" style="padding: 6px 11px; border-radius: 999px; font-size: 12px;">Day</button>
-          <button id="emergency-open-btn" type="button" class="btn-emergency" aria-label="Open In-Flight Emergency Procedures" style="padding: 6px 12px; border-radius: 999px;">SOS</button>
+          <button id="theme-toggle-btn" type="button" class="btn btn-theme-day" aria-label="Cycle theme (Dark, Daylight, Red Cockpit)" title="Cycle Theme: Dark / Daylight / Red Cockpit" style="padding: 6px 11px; border-radius: 999px; font-size: 12px;">Day</button>
+          <button id="emergency-open-btn" type="button" class="btn-emergency" aria-label="Open In-Flight Emergency Procedures" style="padding: 6px 12px; border-radius: 999px;">Emergency</button>
         </div>
       </div>
 
@@ -91,7 +91,7 @@
             <span id="telem-kp" class="telem-v">Tap Check</span>
           </button>
           <div class="telem-cell">
-            <span class="telem-k">EFB Link</span>
+            <span class="telem-k">Network</span>
             <span id="telem-net" class="telem-v"><span class="net-dot" aria-hidden="true"></span>Online</span>
           </div>
         </div>
@@ -171,12 +171,12 @@
       </div>
 
       <div class="efb-col">
-        <!-- Pre-Flight Risk Assessment Matrix (IMSAFE / Operational SORA-lite) -->
+        <!-- Pre-Flight Risk Assessment (IMSAFE / Operational) -->
         <section id="risk-matrix-card" class="card stack-sm">
           <div class="row">
             <div>
-              <h2>Pre-Flight Risk Matrix</h2>
-              <span style="font-size:11.5px; color:var(--text-muted);">5-factor operational &amp; IMSAFE assessment (printed on PDF)</span>
+              <h2>Operational Risk Assessment</h2>
+              <span style="font-size:11.5px; color:var(--text-muted);">5-factor operational &amp; IMSAFE check (printed on Site Survey)</span>
             </div>
             <span id="risk-badge" class="pill pill-ok">LOW • 5/15</span>
           </div>
@@ -184,10 +184,10 @@
           <p id="risk-summary-note" style="margin:0; font-size:11.5px; color:var(--text-muted);">Standard operating procedures apply. Maintain VLOS and monitor conditions.</p>
         </section>
 
-        <!-- Custom Gear Checks -->
+        <!-- Custom Pre-Flight Checks -->
         <section class="card stack-sm">
           <div class="row">
-            <h2>Custom Gear &amp; Mission Checks</h2>
+            <h2>Custom Pre-Flight Checks</h2>
             <span class="mono">Saved Locally</span>
           </div>
           <form id="custom-check-form" style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -216,16 +216,16 @@
       </section>
 
       <div class="efb-col">
-        <!-- Interactive Tactical Mission Map & Separation Rings -->
+        <!-- Interactive Site & Separation Map -->
         <section class="card stack-sm">
           <div class="row">
             <div>
-              <h2>Tactical Mission Map</h2>
+              <h2>Site &amp; Separation Map</h2>
               <span style="font-size:11.5px; color:var(--text-muted);">Tap map to pin launch site • Scale-accurate separation rings</span>
             </div>
             <span id="map-zoom-label" class="mono">Z15</span>
           </div>
-          <div id="mission-map-wrap" class="mission-map-wrap" aria-label="Interactive tactical mission map — click to set launch coordinates">
+          <div id="mission-map-wrap" class="mission-map-wrap" aria-label="Interactive site and separation map — click to set launch coordinates">
             <div id="mission-map-tiles" class="mission-map-tiles"></div>
             <svg id="mission-map-overlay" class="mission-map-overlay" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"></svg>
             <div class="map-controls">
@@ -243,7 +243,7 @@
         <!-- Official Canadian Airspace Map Launcher, GPS & Live Weather -->
         <section class="card stack-sm">
           <div class="row">
-            <h2>Canadian Airspace, GPS &amp; Live Weather</h2>
+            <h2>Airspace, GPS &amp; Live Wind</h2>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button id="gps-btn" type="button" class="btn">Get My GPS</button>
               <button id="live-wx-btn" type="button" class="btn btn-primary">Fetch Live Wind</button>
@@ -297,7 +297,7 @@
       <div class="efb-col">
         <section class="card stack-sm">
           <div class="row">
-            <h2>Wind &amp; Weather Instruments</h2>
+            <h2>Wind &amp; Gust Instruments</h2>
             <span id="site-aircraft-tag" class="mono"></span>
           </div>
           <div class="instruments-row">
@@ -367,7 +367,7 @@
         <details class="card card-details">
           <summary>
             <div>
-              <h2>Live ICAO METAR &amp; Offline Decoder</h2>
+              <h2>METAR Lookup &amp; Decoder</h2>
               <span style="font-size:11.5px; color:var(--text-muted);">Fetch live Canadian METAR by ICAO or paste raw offline</span>
             </div>
           </summary>
@@ -396,8 +396,8 @@
         <details class="card card-details">
           <summary>
             <div>
-              <h2>Density Altitude &amp; Cold-LiPo Performance</h2>
-              <span style="font-size:11.5px; color:var(--text-muted);">Rotor thrust efficiency &amp; cold-weather battery endurance derating</span>
+              <h2>Density Altitude &amp; Cold Battery</h2>
+              <span style="font-size:11.5px; color:var(--text-muted);">Rotor thrust efficiency &amp; cold-weather LiPo endurance derating</span>
             </div>
           </summary>
           <div class="stack-sm" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
@@ -506,7 +506,7 @@
         <section class="card stack-sm">
           <div class="row">
             <div>
-              <h2>Backup &amp; Local Data</h2>
+              <h2>Backup &amp; Data</h2>
               <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">
                 Everything stays in your browser. Export a JSON backup before switching devices.
               </p>
@@ -534,7 +534,7 @@
         <section class="card stack-sm">
           <div class="row">
             <div>
-              <span class="label-caps">Logged Experience</span>
+              <span class="label-caps">Flight Time Summary</span>
               <div id="log-summary" style="font-size:18px; font-weight:700; margin-top:2px;">0 Flights • 0 min</div>
             </div>
             <button id="export-csv-btn" type="button" class="btn">Export CSV</button>
@@ -702,7 +702,7 @@
       <!-- TAB 1: AIRCRAFT -->
       <div id="fleet-panel-aircraft" class="fleet-panel stack-sm">
         <div class="subcard stack-sm">
-          <span class="label-caps">One-Click Canadian Drone Presets</span>
+          <span class="label-caps">Quick Drone Presets (Canadian &amp; Common RPAS)</span>
           <div id="preset-buttons" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
         </div>
 

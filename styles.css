@@ -886,7 +886,7 @@ button.telem-cell:hover { border-color: var(--accent); }
 .risk-lvl-btn.active-2 { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
 .risk-lvl-btn.active-3 { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
 
-/* Interactive Tactical Mission Map */
+/* Interactive Site & Separation Map */
 .mission-map-wrap {
   position: relative;
   width: 100%;
