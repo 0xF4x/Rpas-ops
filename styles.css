@@ -986,3 +986,36 @@ html[data-theme="nvg"] .map-hud-pill {
   vertical-align: middle;
 }
 .net-dot.offline { background: var(--warn); }
+
+/* Brand Emblem Theme Tokens & Elevation */
+:root {
+  --emblem-bg-1: #10203e;
+  --emblem-bg-2: #060b18;
+  --emblem-border: rgba(56, 189, 248, 0.34);
+  --emblem-wing-l: #f1f5f9;
+}
+html[data-theme="light"] {
+  --emblem-bg-1: #0f172a;
+  --emblem-bg-2: #1e293b;
+  --emblem-border: rgba(2, 132, 199, 0.4);
+  --emblem-wing-l: #f8fafc;
+}
+html[data-theme="nvg"] {
+  --emblem-bg-1: #260909;
+  --emblem-bg-2: #0d0303;
+  --emblem-border: rgba(239, 68, 68, 0.5);
+  --emblem-wing-l: #fca5a5;
+}
+.brand-mark { gap: 11px; }
+.brand-emblem {
+  border-radius: 11px;
+  box-shadow: 0 6px 18px -6px rgba(14, 165, 233, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.brand-emblem:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 8px 22px -6px rgba(56, 189, 248, 0.6);
+}
+html[data-theme="nvg"] .brand-emblem {
+  box-shadow: 0 6px 18px -6px rgba(239, 68, 68, 0.45);
+}
