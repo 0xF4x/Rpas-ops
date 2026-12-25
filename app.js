@@ -1,0 +1,2396 @@
+// 1. DATA
+const WEIGHT_CLASSES = {
+  micro: { id: 'micro', label: 'Micro (< 250 g)', sub: 'Mini 4K • No cert/reg', note: '< 250 g (Exempt)' },
+  small: { id: 'small', label: 'Small (250 g–25 kg)', sub: 'Standard Part IX RPAS', note: '250 g–25 kg (Part IX)' },
+  medium: { id: 'medium', label: 'Medium (> 25–150 kg)', sub: 'Advanced / Complex only', note: '> 25–150 kg (152.4 m sep)' }
+};
+
+const DRONE_PRESETS = [
+  { name: 'DJI Mini 4K', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { name: 'DJI Mini 4 Pro', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { name: 'DJI Air 3S', weightClass: 'small', reg: 'C-AIR3S', maxWind: 43, decl: '922.04' },
+  { name: 'DJI Mavic 3 Pro', weightClass: 'small', reg: 'C-MAVIC3', maxWind: 43, decl: '922.04' },
+  { name: 'DJI Mavic 3 Enterprise', weightClass: 'small', reg: 'C-M3E', maxWind: 43, decl: '922.04, 922.05' },
+  { name: 'DJI Matrice 350 RTK', weightClass: 'small', reg: 'C-M350', maxWind: 43, decl: '922.04, 922.05' }
+];
+
+const MICRO_GROUPS = [
+  {
+    title: 'Microdrone Airspace & Safety Go/No-Go (< 250 g)',
+    items: [
+      { id: 'micro-airspace', label: 'Restricted airspace & zones cleared', detail: 'Not taking off/landing in a National Park, inside Class F Restricted airspace without permission, or within an emergency perimeter.' },
+      { id: 'micro-events', label: 'No advertised event without SFOC', detail: 'Confirmed site is not an advertised public event (flying a microdrone at an advertised event requires an SFOC-RPAS).' },
+      { id: 'micro-900-06', label: 'CAR 900.06 safe separation & manned-aircraft check', detail: 'Operating safely without endangering aviation or people; staying clear of aerodromes/aircraft, below 400 ft AGL, and in direct VLOS.' },
+      { id: 'micro-hardware', label: 'Props, battery, wind & SD card checked', detail: 'Batteries charged, propellers undamaged, gimbal guard removed, and wind within microdrone limits.' }
+    ]
+  }
+];
+
+const OPERATION_MODES = {
+  controlled: {
+    id: 'controlled', name: 'Controlled Airspace', standard: 'RPAS Std 922.04',
+    airspace: 'Controlled (NAV CANADA Auth)', bystanders: '> 30 m (100 ft) horizontal', sight: 'Unaided VLOS at all times',
+    extraCheck: { id: 'mode-auth', label: 'NAV CANADA RPAS Flight Authorization active', detail: 'Authorization approved for exact airspace class, altitude ceiling, and time window; ATC contact info ready.' }
+  },
+  near: {
+    id: 'near', name: 'Near People (<30 m)', standard: 'RPAS Std 922.05',
+    airspace: 'Uncontrolled (or Auth if Controlled)', bystanders: '5 m to 30 m (16.4–100 ft)', sight: 'Unaided VLOS at all times',
+    extraCheck: { id: 'mode-near', label: '922.05 Near-People declaration & 5 m buffer verified', detail: 'Aircraft has an active 922.05 declaration and flight path maintains at least 5 m (16.4 ft) horizontal clearance.' }
+  },
+  over: {
+    id: 'over', name: 'Over People (<5 m)', standard: 'RPAS Std 922.06',
+    airspace: 'Uncontrolled (or Auth if Controlled)', bystanders: '< 5 m (16.4 ft) or directly over', sight: 'Unaided VLOS at all times',
+    extraCheck: { id: 'mode-over', label: '922.06 Over-People declaration & contingency plan ready', detail: 'Aircraft has an active 922.06 declaration; emergency landing zone clear of crowds.' }
+  },
+  sheltered: {
+    id: 'sheltered', name: 'Sheltered Ops', standard: 'CARs Part IX (Sheltered)',
+    airspace: 'Uncontrolled (or Auth if Controlled)', bystanders: '≥ 30 m (100 ft) at any altitude', sight: '≤ 30 m above / ≤ 61 m from structure',
+    extraCheck: { id: 'mode-sheltered', label: 'Sheltered geometry & 3.7 km range verified', detail: 'Flight stays ≤ 30 m (100 ft) above and ≤ 61 m (200 ft) horizontally from structure, within 3.7 km (2 NM) of pilot.' }
+  },
+  evlos: {
+    id: 'evlos', name: 'EVLOS', standard: 'CARs Part IX (EVLOS)',
+    airspace: 'Uncontrolled airspace only', bystanders: '≥ 30 m (100 ft) horizontal', sight: 'Certified VO • ≤ 3.7 km (2 NM)',
+    extraCheck: { id: 'mode-evlos', label: 'Visual Observer (VO) briefed & certified', detail: 'VO holds at least a Basic RPAS certificate, maintains direct comms with pilot, and stays within 3.7 km (2 NM) of aircraft.' }
+  }
+};
+
+const BASE_GROUPS = [
+  {
+    title: '1. Docs & Aircraft Airworthiness',
+    items: [
+      { id: 'reg-mark', label: 'Drone registered & marked', detail: 'RPAS (≥ 250 g) registered with Transport Canada and registration number visibly marked on the airframe.' },
+      { id: 'cert-decl', label: 'Advanced certificate carried', detail: 'Valid Transport Canada Advanced Operations pilot certificate and government photo ID accessible at the site.' },
+      { id: 'hardware', label: 'Airframe, props & batteries inspected', detail: 'No cracks or prop wear; flight and controller batteries charged; gimbal guard removed and micro-SD card installed.' }
+    ]
+  },
+  {
+    title: '2. Airspace, Weather & Site Survey',
+    items: [
+      { id: 'weather', label: 'Active NOTAMs & weather verified', detail: 'Checked local NOTAMs, wind speed, visibility, and confirmed no icing or expected icing conditions.' },
+      { id: 'site-sep', label: 'Launch site & emergency zone clear', detail: 'Take-off/landing pad level and free of debris, overhead wires, or uninvolved bystanders.' }
+    ]
+  }
+];
+
+const FLIGHT_REVIEW_GROUPS = [
+  {
+    title: '1. Documents to Bring (Review Day)',
+    items: [
+      { id: 'fr-exam', label: 'Passed Small Advanced Exam reference number', detail: 'Confirmation of ≥ 80% score from Transport Canada Drone Management Portal.' },
+      { id: 'fr-id', label: 'Government-issued photo ID', detail: 'Driver’s licence or passport matching your Drone Management Portal name.' },
+      { id: 'fr-reg', label: 'Aircraft registration & operating manual', detail: 'Proof of registration (marked on drone) and manufacturer operating manual accessible.' }
+    ]
+  },
+  {
+    title: '2. Ground Briefing & Site Survey',
+    items: [
+      { id: 'fr-survey', label: 'Complete verbal & written CAR 901.27 site survey', detail: 'Identify airspace class, aerodromes, obstacles, bystanders, NOTAMs, and weather.' },
+      { id: 'fr-auth', label: 'Walk through NAV CANADA authorization request', detail: 'Explain how to submit a controlled airspace request in NAV Drone and identify ATC phone numbers.' },
+      { id: 'fr-failsafe', label: 'Verify RTH altitude & lost-link settings', detail: 'Demonstrate setting RTH height above tallest nearby obstacle and checking battery limits.' }
+    ]
+  },
+  {
+    title: '3. Practical Flight & Emergency Drills',
+    items: [
+      { id: 'fr-takeoff', label: 'Controlled takeoff, hover & precision landing', detail: 'Call out "Launching", check hover stability at eye level, and land smoothly on pad.' },
+      { id: 'fr-orient', label: 'Orientation & box/figure-8 circuit in VLOS', detail: 'Maintain smooth control nose-in, side-on, and nose-out without relying solely on the screen.' },
+      { id: 'fr-lostlink', label: 'Simulated Lost C2 Link & Flyaway briefing', detail: 'Verbalize immediate actions, RTH verification, and ATC notification if entering controlled airspace.' },
+      { id: 'fr-manned', label: 'Simulated Manned Aircraft incursion', detail: 'Immediately yield right-of-way, descend safely, and land until airspace is clear.' }
+    ]
+  }
+];
+
+// 50 Transport Canada Small Advanced Exam (TP 15263E) Questions
+const QUIZ_QUESTIONS = [
+  // AIR LAW (16)
+  { domain: 'Air Law', tag: 'Air Law • Controlled Airspace (922.04)', question: 'You plan to fly a 1.8 kg drone in VLOS inside Class C controlled airspace. What is required before takeoff?', options: ['A Basic certificate and Flight Reviewer sign-off', 'An Advanced certificate, a 922.04-declared drone, and NAV CANADA RPAS Flight Authorization', 'An SFOC for all flights under 25 kg', 'No authorization if below 100 ft AGL'], correctIndex: 1, explanation: 'Controlled airspace VLOS requires an Advanced certificate, a 922.04-declared drone, and NAV CANADA RPAS Flight Authorization (CAR 901.71).' },
+  { domain: 'Air Law', tag: 'Air Law • Separation (922.05)', question: 'Your small RPAS has a 922.05 declaration (near people) but NOT 922.06 (over people). What is your minimum horizontal distance from uninvolved people?', options: ['30 m (100 ft)', '15 m (50 ft)', 'More than 5 m (16.4 ft)', '0 m — directly overhead'], correctIndex: 2, explanation: 'Under RPAS Standard 922.05 / CAR 901.69(b), you may fly < 30 m from uninvolved people, provided you stay > 5 m (16.4 ft) horizontally.' },
+  { domain: 'Air Law', tag: 'Air Law • Sheltered Ops', question: 'When flying a sheltered operation around a building without direct VLOS or a visual observer, what are the maximum structure limits?', options: ['≤ 30 m (100 ft) above and ≤ 61 m (200 ft) horizontally from the structure', '≤ 61 m (200 ft) above and ≤ 30 m (100 ft) horizontally', '≤ 122 m (400 ft) above with no horizontal limit', '≤ 15 m above and ≤ 30 m horizontally'], correctIndex: 0, explanation: 'Sheltered operations allow flight ≤ 30 m (100 ft) above a structure and ≤ 61 m (200 ft) horizontally, within 3.7 km of the pilot and ≥ 30 m from uninvolved people.' },
+  { domain: 'Air Law', tag: 'Air Law • EVLOS Ops', question: 'During an Extended Visual Line-of-Sight (EVLOS) operation with a small drone, which condition is mandatory?', options: ['May be conducted in controlled airspace with ATC permission', 'The Visual Observer (VO) must hold at least a Basic drone pilot certificate', 'Range extends up to 9.3 km (5 NM)', 'Bystander separation drops to 5 m automatically'], correctIndex: 1, explanation: 'EVLOS is restricted to uncontrolled airspace, ≥ 30 m from uninvolved people, within 3.7 km (2 NM) of pilot/station/VO, and requires a VO with at least a Basic certificate.' },
+  { domain: 'Air Law', tag: 'Air Law • Visual Observers (CAR 901.20)', question: 'Under CAR 901.20, which statement about Visual Observers (VOs) is correct?', options: ['A VO may monitor two drones simultaneously', 'A VO may perform duties while driving a slow support vehicle', 'A VO may not perform observer duties while operating a moving vehicle, vessel, or aircraft', 'A VO is exempt from timely communication in Class G'], correctIndex: 2, explanation: 'CAR 901.20 prohibits a VO from monitoring more than one RPA at a time or performing VO duties while operating a moving vehicle, vessel, or aircraft.' },
+  { domain: 'Air Law', tag: 'Air Law • Max Altitude (CAR 901.25)', question: 'Without an SFOC-RPAS and away from any buildings or structures, what is the maximum altitude a small drone may be flown under CAR 901.25?', options: ['300 ft (91 m) AGL', '400 ft (122 m) AGL', '500 ft (152 m) AGL', '1,000 ft (305 m) AGL'], correctIndex: 1, explanation: 'Under CAR 901.25(1), maximum altitude is 400 ft (122 m) AGL, or 100 ft (30 m) above a structure when within 200 ft (61 m) horizontally of it.' },
+  { domain: 'Air Law', tag: 'Air Law • Aerodromes (CAR 901.47)', question: 'Under CAR 901.47, how far must Basic operations stay from a certified airport centre, and what is required within 5.6 km (3 NM) of a military aerodrome?', options: ['1.9 km from airport; no extra permission for military', '5.6 km (3 NM) from airport; DND permission required for military aerodrome', '9.3 km from airport; NAV CANADA phone call only', '3.7 km from airport; Basic certificate is sufficient'], correctIndex: 1, explanation: 'Basic ops must remain > 5.6 km (3 NM) from a certified airport and > 1.9 km (1 NM) from a heliport. Within 5.6 km of a military aerodrome requires DND permission.' },
+  { domain: 'Air Law', tag: 'Air Law • Medium RPAS', question: 'You are flying a 32 kg medium drone in VLOS with no near-people or over-people declaration. How far must you stay horizontally from uninvolved people?', options: ['More than 30 m (100 ft)', 'More than 61 m (200 ft)', 'More than 152.4 m (500 ft)', 'More than 300 m (1,000 ft)'], correctIndex: 2, explanation: 'Medium drones (>25 kg to 150 kg) in VLOS without near/over-people declarations must stay > 152.4 m (500 ft) horizontally from uninvolved people.' },
+  { domain: 'Air Law', tag: 'Air Law • Recency (CAR 901.65)', question: 'How often must an Advanced Operations pilot complete a recency activity (flight review, exam, or recurrent training) to keep flying legally?', options: ['Every 12 months', 'Every 24 months', 'Every 36 months', 'Never — valid for life without recency'], correctIndex: 1, explanation: 'Under CAR 901.65, RPAS pilots must complete a qualifying recency activity within the 24 months preceding any flight.' },
+  { domain: 'Air Law', tag: 'Air Law • Microdrones (<250 g)', question: 'When operating a 249 g microdrone in Canada, which operation still legally requires a Special Flight Operations Certificate (SFOC-RPAS)?', options: ['Flying in uncontrolled airspace over an empty field', 'Flying at an advertised public event', 'Flying without a Basic or Advanced pilot certificate', 'Flying at 150 ft AGL in clear weather'], correctIndex: 1, explanation: 'While microdrones (< 250 g) do not require registration or a certificate, flying any drone—including a microdrone—at an advertised event requires an SFOC-RPAS.' },
+  { domain: 'Air Law', tag: 'Air Law • Minimum Age', question: 'What is the minimum age to hold a Transport Canada Pilot Certificate — Advanced Operations?', options: ['14 years old', '16 years old', '18 years old', '21 years old'], correctIndex: 1, explanation: 'Basic Operations requires age 14+, Advanced Operations requires age 16+, and Level 1 Complex requires age 18+.' },
+  { domain: 'Air Law', tag: 'Air Law • Alcohol Limit', question: 'Under CARs Part IX, what is the minimum waiting period between consuming alcohol and acting as an RPAS pilot or crew member?', options: ['4 hours', '8 hours', '12 hours', '24 hours'], correctIndex: 2, explanation: 'CARs prohibit acting as an RPAS crew member within 12 hours of consuming an alcoholic beverage or while under the influence.' },
+  { domain: 'Air Law', tag: 'Air Law • Class F Airspace', question: 'What does "CYR" indicate on a Canadian VFR Navigation Chart?', options: ['Class C Control Zone', 'Class F Special Use Restricted Airspace (entry prohibited without permission)', 'Class F Advisory Airspace for flight training', 'Civilian Youth Recreational Zone'], correctIndex: 1, explanation: 'CYR stands for Restricted airspace (Class F) — no aircraft, including microdrones, may enter without permission from the user agency.' },
+  { domain: 'Air Law', tag: 'Air Law • Class F Advisory', question: 'What does "CYA" indicate on a Canadian VNC chart?', options: ['Class F Advisory Airspace (e.g., soaring, parachuting, or flight training)', 'Controlled Yield Airspace', 'Canadian Yachting Area', 'Class A High-Level Airspace'], correctIndex: 0, explanation: 'CYA denotes Class F Advisory airspace where special non-hazardous or high-density aviation activity (like aerobatics or flight training) occurs.' },
+  { domain: 'Air Law', tag: 'Air Law • Operating Weight', question: 'How do the CARs define the "operating weight" of a remotely piloted aircraft?', options: ['Dry airframe weight excluding batteries', 'Weight of the aircraft at any point during flight, including batteries, payload, and attached equipment', 'Combined weight of the drone and the handheld controller', 'Weight listed on the retail box only'], correctIndex: 1, explanation: 'Operating weight includes the drone, batteries, SD card, props, guards, strobes, and any payload—not the ground controller.' },
+  { domain: 'Air Law', tag: 'Air Law • National Parks', question: 'Can an Advanced Operations pilot take off or land a recreational or commercial drone inside a Parks Canada National Park without a Restricted Activity Permit?', options: ['Yes, if flying a microdrone under 250 g', 'Yes, with NAV CANADA authorization alone', 'No — taking off or landing inside a National Park is prohibited without a permit from the Park Superintendent', 'Yes, if staying below 200 ft AGL'], correctIndex: 2, explanation: 'Under National Parks of Canada Aircraft Access Regulations, taking off or landing any drone (including microdrones) inside a National Park requires Superintendent authorization.' },
+
+  // METEOROLOGY (10)
+  { domain: 'Meteorology', tag: 'Meteorology • Density Altitude', question: 'Which three atmospheric variables determine Density Altitude and directly affect rotor thrust and battery performance?', options: ['Wind speed, cloud coverage, and dew point', 'Temperature, barometric pressure, and humidity', 'Visibility, precipitation, and magnetic variation', 'Wind shear, ceiling height, and latitude'], correctIndex: 1, explanation: 'Hot, high-elevation, and humid conditions create high density altitude (thin air), reducing rotor lift and climb performance.' },
+  { domain: 'Meteorology', tag: 'Meteorology • METAR Decoding', question: 'A METAR for your departure airport includes the weather code "TSRA". What does this indicate?', options: ['Light drizzle and mist', 'Thunderstorm with rain', 'Towering cumulus with freezing fog', 'Blowing snow and reduced visibility'], correctIndex: 1, explanation: 'In METAR/TAF notation, TS = Thunderstorm and RA = Rain.' },
+  { domain: 'Meteorology', tag: 'Meteorology • TAF Coverage', question: 'A Terminal Aerodrome Forecast (TAF) provides forecast wind, visibility, and weather within what radius of the aerodrome?', options: ['1 nautical mile', '3 nautical miles', '5 nautical miles', '25 nautical miles'], correctIndex: 2, explanation: 'A TAF forecasts weather expected within 5 nautical miles (NM) of the centre of the aerodrome.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Airframe Icing', question: 'Which type of icing forms when large supercooled water droplets strike propellers and spread before freezing into a hard, transparent sheet?', options: ['Rime ice', 'Hoar frost', 'Clear (glaze) ice', 'Sublimation frost'], correctIndex: 2, explanation: 'Large supercooled droplets spread and form heavy clear ice; small droplets freeze instantly into opaque, brittle rime ice.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Wind Shear', question: 'How is wind shear defined in aviation meteorology?', options: ['A gradual decrease in temperature with altitude', 'A rapid change in wind speed and/or direction over a short vertical or horizontal distance', 'Steady laminar airflow over flat water', 'Jet stream turbulence above 25,000 ft ASL only'], correctIndex: 1, explanation: 'Wind shear is a sudden change in wind speed and/or direction over a short distance, often around buildings, terrain, or inversions.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Pressure Systems', question: 'In the Northern Hemisphere, a low-pressure system is generally associated with:', options: ['Descending air, clear skies, and calm winds', 'Rising air, cloud formation, precipitation, and unstable weather', 'Clockwise surface wind flow and zero visibility', 'Uniformly stable air with no convective clouds'], correctIndex: 1, explanation: 'Low-pressure systems draw air inward and upward (counter-clockwise in the Northern Hemisphere), producing clouds, precipitation, and turbulence.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Cloud Ceiling', question: 'In a METAR, which cloud layer defines an official "ceiling"?', options: ['The lowest FEW layer', 'The lowest SCT (scattered) layer', 'The lowest BKN (broken), OVC (overcast), or VV (vertical visibility) layer', 'Any cirrus cloud above 20,000 ft'], correctIndex: 2, explanation: 'An official ceiling is the height AGL of the lowest Broken (BKN), Overcast (OVC), or obscured Vertical Visibility (VV) layer.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Dewpoint Spread', question: 'A METAR reports temperature/dewpoint as "08/07". What weather hazard is most likely to form?', options: ['Severe dry microbursts', 'Fog, mist, or low stratus clouds reducing visibility', 'Extreme high density altitude', 'Clear air turbulence'], correctIndex: 1, explanation: 'When temperature and dewpoint are within 2–3 °C of each other, the air is nearly saturated—creating high risk of fog, mist, or rapid low cloud formation.' },
+  { domain: 'Meteorology', tag: 'Meteorology • METAR Wind Units', question: 'A Canadian METAR reports wind as "27015G25KT". Roughly what is the gust speed in km/h?', options: ['25 km/h', '35 km/h', '46 km/h', '65 km/h'], correctIndex: 2, explanation: '1 knot = 1.852 km/h. 25 kt × 1.852 ≈ 46.3 km/h—exceeding the rated limit of most consumer drones.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Mechanical Turbulence', question: 'Flying on the downwind (lee) side of tall downtown buildings in strong winds exposes your RPAS primarily to:', options: ['Smooth laminar updrafts', 'Mechanical turbulence and unpredictable eddies/rotors', 'Reduced air pressure only', 'Radiation fog'], correctIndex: 1, explanation: 'Wind flowing around and over buildings creates swirling mechanical turbulence and sudden downdrafts on the lee side.' },
+
+  // NAVIGATION (8)
+  { domain: 'Navigation', tag: 'Navigation • VNC MEF', question: 'What does the Maximum Elevation Figure (MEF) printed inside a quadrant on a VFR Navigation Chart (VNC) represent?', options: ['Highest floor of Class B airspace', 'Maximum legal RPAS altitude in feet AGL', 'Highest known terrain or obstruction in that quadrant in feet ASL (with a safety buffer)', 'Minimum cloud ceiling for VFR flight'], correctIndex: 2, explanation: 'MEF shows the highest terrain or obstacle in that quadrant in feet Above Sea Level (ASL) plus a safety margin.' },
+  { domain: 'Navigation', tag: 'Navigation • Aviation Time', question: 'Which time standard is used on Canadian METARs, TAFs, NOTAMs, and NAV CANADA authorizations?', options: ['Local Standard Time (LST)', 'Pacific Daylight Time (PDT)', 'Coordinated Universal Time (UTC / Zulu)', 'Eastern Standard Time (EST)'], correctIndex: 2, explanation: 'Aviation weather, NOTAMs, and NAV CANADA authorizations all use UTC (Zulu / "Z").' },
+  { domain: 'Navigation', tag: 'Navigation • Runway Numbering', question: 'An airport runway is numbered "09". What is its approximate magnetic heading?', options: ['009°', '090°', '180°', '270°'], correctIndex: 1, explanation: 'Runway numbers represent magnetic heading rounded to the nearest 10 degrees with the trailing zero removed (09 = 090° magnetic).' },
+  { domain: 'Navigation', tag: 'Navigation • Publications (CFS)', question: 'Where do you look up runway layouts, operating hours, frequencies, and operator phone numbers for Canadian aerodromes?', options: ['Drone Management Portal', 'Canada Flight Supplement (CFS)', 'Aircraft Flight Manual (AFM)', 'CADORS database'], correctIndex: 1, explanation: 'The Canada Flight Supplement (CFS) lists official aerodrome sketches, frequencies, hours, and contact numbers.' },
+  { domain: 'Navigation', tag: 'Navigation • VTA vs VNC', question: 'Which chart provides larger-scale (1:250,000), more detailed airspace depictions around major Canadian cities like Vancouver or Toronto?', options: ['VFR Navigation Chart (VNC)', 'VFR Terminal Area Chart (VTA)', 'Low Altitude Enroute Chart (LO)', 'World Aeronautical Chart (WAC)'], correctIndex: 1, explanation: 'VTA charts are 1:250,000 scale (twice the detail of 1:500,000 VNCs) for complex terminal airspace around major cities.' },
+  { domain: 'Navigation', tag: 'Navigation • Magnetic Variation', question: 'If True North is 000° and local magnetic variation is 16° East (like Vancouver, BC), what is the Magnetic heading? ("East is least, West is best")', options: ['016° Magnetic', '344° Magnetic', '180° Magnetic', '000° Magnetic'], correctIndex: 1, explanation: 'East is least: subtract East variation from True (360° − 16° = 344° Magnetic).' },
+  { domain: 'Navigation', tag: 'Navigation • AGL vs ASL', question: 'Your launch site sits at 1,200 ft ASL and you hover your drone at 300 ft AGL. What is your drone’s altitude in ASL?', options: ['300 ft ASL', '900 ft ASL', '1,200 ft ASL', '1,500 ft ASL'], correctIndex: 3, explanation: 'ASL = Ground Elevation (1,200 ft) + Height Above Ground (300 ft) = 1,500 ft ASL.' },
+  { domain: 'Navigation', tag: 'Navigation • NOTAMs', question: 'Why must an RPAS pilot check active NOTAMs before every flight?', options: ['To check battery charging rates', 'To identify temporary airspace closures, forest fire TFRs, crane obstacles, or aerodrome changes', 'To register a new drone', 'To calculate magnetic variation'], correctIndex: 1, explanation: 'NOTAMs (Notices to Airmen/Air Missions) publish time-critical temporary hazards, airspace restrictions, and facility changes not yet on charts.' },
+
+  // FLIGHT OPS & RADIOTELEPHONY (8)
+  { domain: 'Flight Ops', tag: 'Flight Ops • Non-Towered Circuit', question: 'Unless otherwise published in the CFS, what is the standard traffic pattern flown by manned aircraft at a non-towered Canadian aerodrome?', options: ['Right-hand circuit', 'Left-hand circuit', 'Straight-in approach from 10 NM only', 'Figure-eight holding pattern'], correctIndex: 1, explanation: 'Manned aircraft fly a standard left-hand circuit unless right-hand circuits are specified in the CFS.' },
+  { domain: 'Flight Ops', tag: 'Flight Ops • Flyaway Notification', question: 'Your RPAS experiences a flyaway and is heading toward Class C controlled airspace. What is your immediate regulatory obligation?', options: ['Wait until the battery dies before reporting', 'Notify the appropriate Air Traffic Control (ATC) unit immediately', 'Turn off the remote controller to force a crash', 'Only report if the drone exceeds 400 ft AGL'], correctIndex: 1, explanation: 'CARs Part IX requires immediate notification to ATC whenever a flyaway enters or is likely to enter controlled or Class F restricted airspace.' },
+  { domain: 'Flight Ops', tag: 'Flight Ops • Emergency Perimeters', question: 'Under CAR 900.08, when may you fly an RPAS inside the security perimeter of a police or fire emergency operation?', options: ['Whenever you hold an Advanced certificate', 'Only if you are flying a microdrone under 250 g', 'Never, unless you are operating on behalf of the emergency response authority with authorization', 'Whenever you stay above 200 ft AGL'], correctIndex: 2, explanation: 'CAR 900.08 prohibits flying over or within an emergency security perimeter unless authorized as part of the response.' },
+  { domain: 'Flight Ops', tag: 'Flight Ops • TSB Reporting', question: 'When must an RPAS pilot report an occurrence to the Transportation Safety Board (TSB) of Canada?', options: ['Only if the drone weighs over 25 kg', 'Whenever an incident causes a serious injury/fatality or a collision with a manned aircraft', 'For every hard landing that breaks a propeller', 'Only during commercial operations'], correctIndex: 1, explanation: 'Serious injuries, fatalities, or collisions involving manned aircraft are mandatory TSB reportable occurrences.' },
+  { domain: 'Flight Ops', tag: 'Radiotelephony • ROC-A', question: 'Before transmitting on an aviation VHF radio frequency (such as an ATF or MF) in Canada, what qualification is required?', options: ['A Basic RPAS certificate alone', 'A Restricted Operator Certificate with Aeronautical Qualification (ROC-A)', 'A HAM radio licence only', 'No certificate is needed for drones'], correctIndex: 1, explanation: 'Transmitting on aeronautical VHF frequencies in Canada requires an ISED Restricted Operator Certificate with Aeronautical Qualification (ROC-A).' },
+  { domain: 'Flight Ops', tag: 'Radiotelephony • Phonetic Alphabet', question: 'In the ICAO phonetic alphabet, how is the Canadian registration prefix "C-FGH" pronounced over aviation radio?', options: ['Charlie – Foxtrot – Golf – Hotel', 'Canada – Frank – George – Henry', 'Charlie – Fox – Gulf – Hotel', 'Cobra – Foxtrot – Golf – House'], correctIndex: 0, explanation: 'Standard ICAO phonetics: C = Charlie, F = Foxtrot, G = Golf, H = Hotel.' },
+  { domain: 'Flight Ops', tag: 'Radiotelephony • Urgency Calls', question: 'What is the international aviation radiotelephony call for an URGENCY condition (serious safety concern, not immediate distress)?', options: ['MAYDAY, MAYDAY, MAYDAY', 'PAN-PAN, PAN-PAN, PAN-PAN', 'SECURITE, SECURITE, SECURITE', 'ROGER, WILCO'], correctIndex: 1, explanation: 'MAYDAY is for immediate life-threatening distress; PAN-PAN is for urgent safety situations.' },
+  { domain: 'Flight Ops', tag: 'Flight Ops • Night Operations', question: 'To operate a small RPAS at night under CARs Part IX, what equipment is mandatory on the aircraft?', options: ['A thermal camera', 'Position/anti-collision lights visible from a distance sufficient to maintain VLOS and allow other aircraft to see it', 'A Mode C transponder', 'An audible siren'], correctIndex: 1, explanation: 'CAR 901.39 requires night-capable lights that allow the pilot to maintain VLOS and detect aircraft orientation.' },
+
+  // SYSTEMS, HUMAN FACTORS & THEORY (8)
+  { domain: 'Systems & Theory', tag: 'RPAS Systems • Cold LiPo Batteries', question: 'How do freezing ambient temperatures affect Lithium-Polymer (LiPo) RPAS flight batteries?', options: ['Internal resistance decreases, extending flight time', 'Chemical reaction slows, increasing internal resistance and causing rapid voltage sag under load', 'Cold air doubles safe discharge current', 'Capacity is unaffected with carbon-fibre props'], correctIndex: 1, explanation: 'Cold slows LiPo chemistry, raising internal resistance and risking sudden voltage drop under throttle—always pre-warm batteries.' },
+  { domain: 'Systems & Theory', tag: 'Human Factors • IMSAFE', question: 'In the aviation IMSAFE pre-flight self-assessment checklist, what does the "E" stand for?', options: ['Equipment', 'Emotion / Eating', 'Elevation', 'Endurance'], correctIndex: 1, explanation: 'IMSAFE stands for Illness, Medication, Stress, Alcohol, Fatigue, and Emotion / Eating.' },
+  { domain: 'Systems & Theory', tag: 'Theory of Flight • Load Factor', question: 'During a steep, level banked turn at 60° bank angle, what happens to load factor (G-load) and stall speed?', options: ['Load factor stays 1.0 G and stall speed drops', 'Load factor doubles to 2.0 G, increasing power demand and stall speed', 'Load factor drops to 0.5 G', 'Load factor only changes during vertical climbs'], correctIndex: 1, explanation: 'At a 60° level bank, load factor is 2.0 G—requiring twice the lift and increasing stall speed and motor draw.' },
+  { domain: 'Systems & Theory', tag: 'RPAS Systems • Compass Interference', question: 'Taking off from a reinforced concrete rooftop or steel bridge deck primarily threatens which RPAS sensor?', options: ['Barometric altimeter', 'Magnetometer (compass), risking erratic yaw or toilet-bowling', 'Optical flow camera', 'Battery thermistor'], correctIndex: 1, explanation: 'Ferrous rebar and steel distort local magnetic fields, causing compass errors and unstable flight.' },
+  { domain: 'Systems & Theory', tag: 'RPAS Systems • GNSS Dilution', question: 'What does a high HDOP (Horizontal Dilution of Precision) or low satellite count indicate during pre-flight?', options: ['Stronger GPS accuracy', 'Poor satellite geometry and degraded horizontal position accuracy', 'Higher wind resistance', 'A fully charged flight battery'], correctIndex: 1, explanation: 'Lower HDOP means better satellite geometry; high HDOP means degraded GPS positioning accuracy.' },
+  { domain: 'Systems & Theory', tag: 'RPAS Systems • C2 Link Frequency', question: 'Compared to 5.8 GHz, how does a 2.4 GHz command-and-control (C2) radio link generally behave?', options: ['Shorter range and worse obstacle penetration', 'Longer range and better obstacle penetration, though more prone to Wi-Fi congestion in urban areas', 'Works only underground', 'Requires no line-of-sight at all'], correctIndex: 1, explanation: 'Lower frequencies (2.4 GHz) travel farther and penetrate light foliage better than 5.8 GHz, but share spectrum with urban Wi-Fi.' },
+  { domain: 'Systems & Theory', tag: 'Human Factors • Tunnel Vision', question: 'Fixating on the controller camera feed while losing awareness of approaching manned aircraft or bystanders is an example of:', options: ['Positive transfer', 'Loss of situational awareness / cognitive tunnelling', 'Effective crew resource management', 'Spatial orientation'], correctIndex: 1, explanation: 'Screen fixation degrades situational awareness—pilots must keep primary focus on the aircraft and surrounding airspace in VLOS.' },
+  { domain: 'Systems & Theory', tag: 'Theory of Flight • Multi-Rotor Yaw', question: 'How does a standard quadcopter generate yaw (rotation around its vertical axis)?', options: ['By tilting the camera gimbal left or right', 'By varying the speed (torque) between clockwise and counter-clockwise spinning motor pairs', 'By reversing all four propellers simultaneously', 'By shifting the battery pack'], correctIndex: 1, explanation: 'Quadcopters yaw by increasing torque on one diagonal pair (e.g., CW motors) while decreasing torque on the opposite (CCW) pair.' }
+];
+
+const EMERGENCY_PROCEDURES = [
+  { title: 'Flyaway / Controlled Airspace Entry', steps: ['Trigger Return-to-Home (RTH) or switch to manual ATTI/Sport mode to regain directional control.', 'Note last known heading, altitude, speed, and remaining battery endurance.', 'Notify Air Traffic Control immediately if the flyaway is likely to enter controlled airspace.'] },
+  { title: 'Lost C2 (Command & Control) Link', steps: ['Check controller antennas and move to an unobstructed line-of-sight position.', 'Maintain unaided visual contact and verify the configured failsafe (RTH, Hover, or Land) engages.', 'Clear the landing zone of bystanders before automatic touchdown.'] },
+  { title: 'Manned Aircraft Encounter', steps: ['Give way immediately — manned aircraft always have right-of-way under CARs Part IX.', 'Descend rapidly to a safe altitude or steer clear of the aircraft flight path.', 'Land and hold on the ground until airspace is completely clear.'] },
+  { title: 'Critical Battery / Propulsion Fault', steps: ['Abort the mission immediately and descend toward the nearest clear emergency landing zone.', 'Call out loudly to warn nearby people to clear the landing area.', 'Power down and inspect airframe/batteries before any further flight.'] }
+];
+
+const DEFAULT_PROFILES = [
+  { id: 'default-micro', name: 'DJI Mini 4K', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone', cycles: 0 },
+  { id: 'default-small', name: 'DJI Mavic 3 Enterprise', weightClass: 'small', reg: 'C-SAMPLE', maxWind: 43, decl: '922.04, 922.05', cycles: 0 }
+];
+
+// 2. STATE + LOCALSTORAGE
+const STORAGE_KEY = 'rpas_advanced_companion_v14';
+
+function defaultSiteState() {
+  return {
+    siteName: '',
+    siteCoords: '',
+    steadyWind: 14,
+    gustWind: 22,
+    icing: false,
+    altitude: 250,
+    airportKm: 6.5,
+    heliportKm: 2.5,
+    nearStructure: false,
+    nearMilitary: false
+  };
+}
+
+function defaultState() {
+  return {
+    theme: 'dark',
+    weightClass: 'small',
+    mode: 'controlled',
+    checked: [],
+    customChecks: [],
+    reviewChecked: [],
+    batteries: [],
+    examHistory: [],
+    logs: [],
+    atcPhone: '',
+    recencyDate: '',
+    siteState: defaultSiteState(),
+    flightTimer: { accumulatedMs: 0, startedAt: null },
+    profiles: DEFAULT_PROFILES.map((p) => ({ ...p })),
+    activeProfileId: DEFAULT_PROFILES[1].id
+  };
+}
+
+function loadState() {
+  try {
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ||
+      localStorage.getItem('rpas_advanced_companion_v13') ||
+      localStorage.getItem('rpas_advanced_companion_v12') ||
+      localStorage.getItem('rpas_advanced_companion_v10');
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const profiles =
+      Array.isArray(parsed.profiles) && parsed.profiles.length > 0
+        ? parsed.profiles.map((p) => ({ ...p, weightClass: p.weightClass || 'small', cycles: Number(p.cycles) || 0 }))
+        : DEFAULT_PROFILES.map((p) => ({ ...p }));
+    const activeId = profiles.some((p) => p.id === parsed.activeProfileId) ? parsed.activeProfileId : profiles[0].id;
+    const savedSite = parsed.siteState && typeof parsed.siteState === 'object' ? { ...defaultSiteState(), ...parsed.siteState } : defaultSiteState();
+    const savedTimer = parsed.flightTimer && typeof parsed.flightTimer === 'object'
+      ? { accumulatedMs: Math.max(0, Number(parsed.flightTimer.accumulatedMs) || 0), startedAt: typeof parsed.flightTimer.startedAt === 'number' ? parsed.flightTimer.startedAt : null }
+      : { accumulatedMs: 0, startedAt: null };
+    return {
+      theme: parsed.theme === 'light' ? 'light' : 'dark',
+      weightClass: WEIGHT_CLASSES[parsed.weightClass] ? parsed.weightClass : 'small',
+      mode: OPERATION_MODES[parsed.mode] ? parsed.mode : 'controlled',
+      checked: Array.isArray(parsed.checked) ? parsed.checked : [],
+      customChecks: Array.isArray(parsed.customChecks) ? parsed.customChecks : [],
+      reviewChecked: Array.isArray(parsed.reviewChecked) ? parsed.reviewChecked : [],
+      batteries: Array.isArray(parsed.batteries) ? parsed.batteries : [],
+      examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+      logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+      atcPhone: typeof parsed.atcPhone === 'string' ? parsed.atcPhone : '',
+      recencyDate: typeof parsed.recencyDate === 'string' ? parsed.recencyDate : '',
+      siteState: savedSite,
+      flightTimer: savedTimer,
+      profiles,
+      activeProfileId: activeId
+    };
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        theme: currentTheme,
+        weightClass: selectedWeightClass,
+        mode: selectedMode,
+        checked: Array.from(checkedIds),
+        customChecks,
+        reviewChecked: Array.from(reviewCheckedIds),
+        batteries,
+        examHistory,
+        logs: flightLogs,
+        atcPhone,
+        recencyDate,
+        siteState,
+        flightTimer: { accumulatedMs: flightAccumulatedMs, startedAt: flightStartedAt },
+        profiles: aircraftProfiles,
+        activeProfileId
+      })
+    );
+  } catch {}
+}
+
+const initial = loadState();
+let currentTheme = initial.theme;
+let activeTab = 'checklist';
+let selectedWeightClass = initial.weightClass;
+let selectedMode = initial.mode;
+let checkedIds = new Set(initial.checked);
+let customChecks = initial.customChecks;
+let reviewCheckedIds = new Set(initial.reviewChecked);
+let batteries = initial.batteries;
+let examHistory = initial.examHistory;
+let flightLogs = initial.logs;
+let atcPhone = initial.atcPhone;
+let recencyDate = initial.recencyDate;
+let siteState = initial.siteState;
+let aircraftProfiles = initial.profiles;
+let activeProfileId = initial.activeProfileId;
+
+// Unified Go/No-Go tracking
+let checklistAllComplete = false;
+let siteHasHardBlocker = false;
+let recencyIsExpired = false;
+
+// Filters, Search, Edit & Drift-free Flight Timer
+let logFilterAircraft = 'all';
+let logFilterMode = 'all';
+let logSearchQuery = '';
+let editingLogId = null;
+let lastDeletedLog = null;
+let toastTimerId = null;
+let flightAccumulatedMs = initial.flightTimer.accumulatedMs;
+let flightStartedAt = initial.flightTimer.startedAt;
+let flightTimerId = null;
+let examSubmitConfirmOpen = false;
+let quickAnswers = {};
+
+function getFlightElapsedSeconds() {
+  const runningMs = flightStartedAt !== null ? Math.max(0, Date.now() - flightStartedAt) : 0;
+  return Math.floor((flightAccumulatedMs + runningMs) / 1000);
+}
+
+function renderFlightTimerDisplay() {
+  const el = document.getElementById('flight-timer-display');
+  const btn = document.getElementById('timer-toggle-btn');
+  if (el) el.textContent = formatTimer(getFlightElapsedSeconds());
+  if (btn) {
+    if (flightStartedAt !== null) btn.textContent = 'Pause Flight';
+    else btn.textContent = flightAccumulatedMs > 0 ? 'Resume Flight' : 'Start Flight';
+  }
+}
+
+function startFlightTimerLoop() {
+  if (flightTimerId !== null) clearInterval(flightTimerId);
+  flightTimerId = setInterval(renderFlightTimerDisplay, 500);
+}
+
+function hydrateSiteInputsFromState() {
+  document.getElementById('site-name-input').value = siteState.siteName || '';
+  document.getElementById('site-coords-input').value = siteState.siteCoords || '';
+  document.getElementById('calc-steady-wind').value = siteState.steadyWind;
+  document.getElementById('calc-gust-wind').value = siteState.gustWind;
+  document.getElementById('calc-icing').checked = Boolean(siteState.icing);
+  document.getElementById('calc-altitude').value = siteState.altitude;
+  document.getElementById('calc-airport-km').value = siteState.airportKm;
+  document.getElementById('calc-heliport-km').value = siteState.heliportKm;
+  document.getElementById('calc-structure').checked = Boolean(siteState.nearStructure);
+  document.getElementById('calc-military').checked = Boolean(siteState.nearMilitary);
+}
+
+function captureSiteInputsToState() {
+  siteState = {
+    siteName: document.getElementById('site-name-input').value,
+    siteCoords: document.getElementById('site-coords-input').value,
+    steadyWind: Number(document.getElementById('calc-steady-wind').value) || 0,
+    gustWind: Number(document.getElementById('calc-gust-wind').value) || 0,
+    icing: document.getElementById('calc-icing').checked,
+    altitude: Number(document.getElementById('calc-altitude').value) || 0,
+    airportKm: Number(document.getElementById('calc-airport-km').value) || 0,
+    heliportKm: Number(document.getElementById('calc-heliport-km').value) || 0,
+    nearStructure: document.getElementById('calc-structure').checked,
+    nearMilitary: document.getElementById('calc-military').checked
+  };
+  saveState();
+}
+
+function showToast(message, actionLabel, actionFn) {
+  const region = document.getElementById('toast-region');
+  const msgEl = document.getElementById('toast-message');
+  const actBtn = document.getElementById('toast-action-btn');
+  if (!region || !msgEl || !actBtn) return;
+  if (toastTimerId !== null) {
+    clearTimeout(toastTimerId);
+    toastTimerId = null;
+  }
+  msgEl.textContent = message;
+  if (actionLabel && typeof actionFn === 'function') {
+    actBtn.textContent = actionLabel;
+    actBtn.classList.remove('hidden');
+    actBtn.onclick = () => {
+      actionFn();
+      region.classList.add('hidden');
+    };
+  } else {
+    actBtn.classList.add('hidden');
+    actBtn.onclick = null;
+  }
+  region.classList.remove('hidden');
+  toastTimerId = setTimeout(() => {
+    region.classList.add('hidden');
+    toastTimerId = null;
+  }, actionLabel ? 6000 : 3000);
+}
+
+// Accessible Modal Manager (focus trap + restore + scroll lock)
+let activeModalEl = null;
+let lastModalTrigger = null;
+const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function openModal(modalEl) {
+  if (!modalEl) return;
+  if (activeModalEl && activeModalEl !== modalEl) activeModalEl.classList.add('hidden');
+  lastModalTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  activeModalEl = modalEl;
+  modalEl.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  const focusables = modalEl.querySelectorAll(FOCUSABLE_SEL);
+  if (focusables.length > 0) focusables[0].focus();
+}
+
+function closeModal(modalEl) {
+  const target = modalEl || activeModalEl;
+  if (!target) return;
+  target.classList.add('hidden');
+  if (activeModalEl === target) activeModalEl = null;
+  document.body.classList.remove('modal-open');
+  if (lastModalTrigger && document.contains(lastModalTrigger)) {
+    lastModalTrigger.focus();
+  }
+  lastModalTrigger = null;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!activeModalEl) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    closeModal(activeModalEl);
+    return;
+  }
+  if (e.key === 'Tab') {
+    const focusables = Array.from(activeModalEl.querySelectorAll(FOCUSABLE_SEL)).filter((el) => el.offsetParent !== null);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+// Quiz State
+let quizFormat = 'quick'; // 'quick' | 'exam' | 'review'
+let activeQuestionList = [];
+let missedIndices = [];
+let examAnswers = {};
+let flaggedIndices = new Set();
+let isReviewMode = false;
+let quizIndex = 0;
+let quizScore = 0;
+let selectedOption = null;
+let quizSubmitted = false;
+let examSecondsLeft = 60 * 60;
+let examTimerId = null;
+
+function shuffleIndices(count) {
+  const arr = QUIZ_QUESTIONS.map((_, i) => i);
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr.slice(0, count);
+}
+
+function stopExamTimer() {
+  if (examTimerId !== null) {
+    clearInterval(examTimerId);
+    examTimerId = null;
+  }
+}
+
+function formatTimer(secs) {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function startQuizSession(format) {
+  stopExamTimer();
+  quizFormat = format;
+  if (format === 'review') {
+    renderQuiz();
+    return;
+  }
+  isReviewMode = false;
+  missedIndices = [];
+  examAnswers = {};
+  quickAnswers = {};
+  flaggedIndices = new Set();
+  examSubmitConfirmOpen = false;
+  quizIndex = 0;
+  quizScore = 0;
+  selectedOption = null;
+  quizSubmitted = false;
+  activeQuestionList = shuffleIndices(format === 'exam' ? 50 : 10);
+
+  if (format === 'exam') {
+    examSecondsLeft = 60 * 60;
+    examTimerId = setInterval(() => {
+      examSecondsLeft -= 1;
+      const timerEl = document.getElementById('quiz-timer');
+      if (timerEl) timerEl.textContent = formatTimer(Math.max(0, examSecondsLeft));
+      if (examSecondsLeft <= 0) gradePracticeExam();
+    }, 1000);
+  }
+  renderQuiz();
+}
+
+function gradePracticeExam() {
+  stopExamTimer();
+  quizScore = 0;
+  missedIndices = [];
+  activeQuestionList.forEach((realIdx, i) => {
+    if (examAnswers[i] === QUIZ_QUESTIONS[realIdx].correctIndex) quizScore += 1;
+    else missedIndices.push(realIdx);
+  });
+  quizSubmitted = true;
+  quizIndex = activeQuestionList.length;
+  recordExamAttempt('Full 50', quizScore, activeQuestionList.length);
+  renderQuiz();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  const isDark = currentTheme === 'dark';
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) {
+    btn.textContent = isDark ? '☀' : '☾';
+    btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.setAttribute('aria-pressed', String(!isDark));
+    btn.classList.toggle('btn-theme-day', isDark);
+    btn.classList.toggle('btn-theme-night', !isDark);
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', isDark ? '#05070e' : '#f4f6f9');
+}
+
+function getActiveProfile() {
+  return aircraftProfiles.find((p) => p.id === activeProfileId) || aircraftProfiles[0];
+}
+
+function syncActiveProfileToForms() {
+  const prof = getActiveProfile();
+  if (!prof) return;
+  selectedWeightClass = prof.weightClass || 'small';
+  document.getElementById('calc-max-wind').value = prof.maxWind;
+  const logAircraft = document.getElementById('log-aircraft');
+  if (logAircraft) logAircraft.value = `${prof.name} (${prof.reg || 'Micro'})`;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function showBackupStatus(msg, isError) {
+  const el = document.getElementById('backup-status');
+  el.textContent = msg;
+  el.style.color = isError ? 'var(--danger)' : 'var(--ok)';
+  el.classList.remove('hidden');
+}
+
+function decodeMetar(raw) {
+  const text = raw.trim().toUpperCase();
+  if (!text) return null;
+  const rmkIdx = text.indexOf(' RMK ');
+  const body = rmkIdx !== -1 ? text.slice(0, rmkIdx) : text;
+  const tokens = body.split(/\s+/);
+  const skipStation = new Set(['METAR', 'SPECI', 'AUTO', 'COR', 'CCA', 'CCB', 'NIL', 'CAVOK', 'NOSIG', 'TEMPO', 'BECMG']);
+  const station = tokens.find((t) => /^[A-Z]{4}$/.test(t) && !skipStation.has(t)) || 'N/A';
+  const timeTok = tokens.find((t) => /^\d{6}Z$/.test(t)) || 'N/A';
+  const windTok = tokens.find((t) => /^(\d{3}|VRB)\d{2,3}(G\d{2,3})?KT$/.test(t));
+  let windStr = 'Calm / N/A';
+  let steadyKmh = null;
+  let gustKmh = null;
+  if (windTok) {
+    if (windTok === '00000KT') {
+      steadyKmh = 0;
+      gustKmh = 0;
+      windStr = 'Calm (0 km/h)';
+    } else {
+      const m = windTok.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/);
+      const dir = m[1] === 'VRB' ? 'Variable' : `${m[1]}°`;
+      const spdKt = Number(m[2]);
+      const gstKt = m[3] ? Number(m[3]) : spdKt;
+      steadyKmh = Math.round(spdKt * 1.852);
+      gustKmh = Math.round(gstKt * 1.852);
+      windStr = m[3] ? `${dir} at ${spdKt}G${gstKt} kt (${steadyKmh}–${gustKmh} km/h)` : `${dir} at ${spdKt} kt (${steadyKmh} km/h)`;
+    }
+  }
+  const visMatch = body.match(/\b(P?\d+\s+\d+\/\d+SM|P?\d+(?:\/\d+)?SM)\b/);
+  const visTok = visMatch ? visMatch[1] : 'N/A';
+  const clouds = tokens.filter((t) => /^(FEW|SCT|BKN|OVC|VV)\d{3}/.test(t) || t === 'SKC' || t === 'CLR' || t === 'CAVOK');
+  let ceilingFt = null;
+  for (const c of clouds) {
+    const cm = c.match(/^(BKN|OVC|VV)(\d{3})/);
+    if (cm) {
+      ceilingFt = Number(cm[2]) * 100;
+      break;
+    }
+  }
+  const cloudStr = clouds.length
+    ? `${clouds.join(' ')}${ceilingFt !== null ? ` (Ceiling ${ceilingFt.toLocaleString()} ft AGL)` : ''}`
+    : 'Clear / N/A';
+  const wxMap = { TS: 'Thunderstorm', RA: 'Rain', SN: 'Snow', DZ: 'Drizzle', FZ: 'Freezing', BR: 'Mist', FG: 'Fog', SH: 'Showers', PL: 'Ice Pellets', GR: 'Hail', IC: 'Ice Crystals' };
+  const wxToks = tokens.filter((t) => /^[-+]?(VC)?(TS|SH|FZ)?(RA|SN|DZ|BR|FG|GR|PL|IC)+$/.test(t));
+  const wxDecoded = wxToks.length
+    ? wxToks.map((w) => w.replace(/(TS|SH|FZ|RA|SN|DZ|BR|FG|PL|GR|IC)/g, (k) => (wxMap[k] ? wxMap[k] + ' ' : k)).trim()).join(', ')
+    : 'None reported';
+  const hasIcingWx = wxToks.some((w) => /FZ|PL|IC/.test(w));
+  const tempTok = tokens.find((t) => /^M?\d{2}\/M?\d{2}$/.test(t));
+  let tempStr = 'N/A';
+  let spreadRisk = false;
+  if (tempTok) {
+    const [rawT, rawD] = tempTok.split('/');
+    const parseC = (s) => (s.startsWith('M') ? -Number(s.slice(1)) : Number(s));
+    const tC = parseC(rawT);
+    const dC = parseC(rawD);
+    const spread = tC - dC;
+    spreadRisk = spread <= 3;
+    tempStr = `${tC} / ${dC} °C (Spread ${spread} °C${spreadRisk ? ' • Fog/Icing Risk' : ''})`;
+  }
+  const altTok = tokens.find((t) => /^A\d{4}$/.test(t));
+  const altStr = altTok ? `${(Number(altTok.slice(1)) / 100).toFixed(2)} inHg` : 'N/A';
+  return { station, timeTok, windStr, steadyKmh, gustKmh, visTok, clouds: cloudStr, wxDecoded, hasIcingWx, tempStr, spreadRisk, altStr };
+}
+
+function updateGoNoGoBadge() {
+  const badge = document.getElementById('status-badge');
+  if (!badge) return;
+  if (siteHasHardBlocker) {
+    badge.textContent = 'NO-GO • Weather / Limit';
+    badge.className = 'pill pill-danger status-badge-btn';
+    badge.dataset.blockerTarget = 'site';
+    badge.title = 'Hard weather or altitude limit exceeded — click to view Site & Wind';
+  } else if (recencyIsExpired && selectedWeightClass !== 'micro') {
+    badge.textContent = 'NO-GO • Recency Expired';
+    badge.className = 'pill pill-danger status-badge-btn';
+    badge.dataset.blockerTarget = 'recency';
+    badge.title = 'CAR 901.65 24-month recency expired — click to update in Fleet';
+  } else if (!checklistAllComplete) {
+    badge.textContent = 'NO-GO • Checks Incomplete';
+    badge.className = 'pill pill-warn status-badge-btn';
+    badge.dataset.blockerTarget = 'checklist';
+    badge.title = 'Complete remaining pre-flight checks';
+  } else {
+    badge.textContent = 'CLEARED FOR FLIGHT';
+    badge.className = 'pill pill-ok status-badge-btn';
+    badge.dataset.blockerTarget = 'checklist';
+    badge.title = 'All checks, site limits, and recency verified';
+  }
+}
+
+// 3. RENDER
+function renderRecency() {
+  const pill = document.getElementById('recency-pill');
+  const modalStatus = document.getElementById('recency-modal-status');
+  document.getElementById('recency-date-input').value = recencyDate;
+
+  if (!recencyDate) {
+    recencyIsExpired = false;
+    pill.textContent = 'Recency: Set Date';
+    pill.className = 'pill pill-warn';
+    modalStatus.textContent = 'Not set';
+    updateGoNoGoBadge();
+    return;
+  }
+
+  const base = new Date(recencyDate + 'T00:00:00');
+  const expiry = new Date(base);
+  expiry.setMonth(expiry.getMonth() + 24);
+  const daysLeft = Math.ceil((expiry - new Date()) / (1000 * 60 * 60 * 24));
+  const expStr = expiry.toISOString().slice(0, 10);
+
+  recencyIsExpired = daysLeft < 0;
+  if (daysLeft < 0) {
+    pill.textContent = 'Recency Expired';
+    pill.className = 'pill pill-danger';
+    modalStatus.textContent = `Expired (${expStr})`;
+  } else if (daysLeft <= 60) {
+    pill.textContent = `Recency: ${daysLeft}d left`;
+    pill.className = 'pill pill-warn';
+    modalStatus.textContent = `Expires ${expStr} (${daysLeft}d)`;
+  } else {
+    pill.textContent = `Recency OK (${daysLeft}d)`;
+    pill.className = 'pill pill-ok';
+    modalStatus.textContent = `Valid until ${expStr}`;
+  }
+  updateGoNoGoBadge();
+}
+
+function renderAircraftBar() {
+  const select = document.getElementById('active-aircraft-select');
+  select.innerHTML = aircraftProfiles
+    .map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.reg || 'Micro')}) • ${p.maxWind} km/h</option>`)
+    .join('');
+  select.value = activeProfileId;
+}
+
+function renderProfilesModal() {
+  document.getElementById('preset-buttons').innerHTML = DRONE_PRESETS.map(
+    (pr, idx) => `<button type="button" data-preset-idx="${idx}" class="preset-btn btn" style="padding:5px 9px; font-size:11px;">+ ${escapeHtml(pr.name)}</button>`
+  ).join('');
+
+  document.getElementById('profiles-list').innerHTML = aircraftProfiles
+    .map((p) => {
+      const isActive = p.id === activeProfileId;
+      const wcLabel = WEIGHT_CLASSES[p.weightClass] ? WEIGHT_CLASSES[p.weightClass].label : 'Small';
+      return `
+        <div class="subcard row">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:13px;">${escapeHtml(p.name)}</strong>
+              <span class="mono">${escapeHtml(p.reg || 'Micro')}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
+              ${wcLabel} • Max Wind: ${p.maxWind} km/h${p.decl ? ` • ${escapeHtml(p.decl)}` : ''}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            
+            ${isActive ? '<span class="pill pill-ok" style="padding:3px 8px;">Active</span>' : `<button type="button" data-select-prof="${p.id}" class="select-prof-btn btn" style="padding:5px 9px;">Select</button>`}
+            ${aircraftProfiles.length > 1 ? `<button type="button" data-del-prof="${p.id}" class="del-prof-btn btn btn-danger" style="padding:5px 9px;">Delete</button>` : ''}
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function getActiveGroups() {
+  if (selectedWeightClass === 'micro') return MICRO_GROUPS;
+  const mode = OPERATION_MODES[selectedMode];
+  return [BASE_GROUPS[0], { title: BASE_GROUPS[1].title, items: [mode.extraCheck, ...BASE_GROUPS[1].items] }];
+}
+
+function renderChecklist() {
+  const wc = WEIGHT_CLASSES[selectedWeightClass];
+  document.getElementById('weight-class-note').textContent = wc.note;
+  document.getElementById('weight-buttons').innerHTML = Object.values(WEIGHT_CLASSES)
+    .map((w) => `<button type="button" data-weight-id="${w.id}" aria-pressed="${w.id === selectedWeightClass}" class="weight-btn seg-btn ${w.id === selectedWeightClass ? 'active' : ''}"><span style="display:block; font-size:12.5px; font-weight:600;">${w.label}</span><span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">${w.sub}</span></button>`)
+    .join('');
+
+  const opModeSection = document.getElementById('operation-mode-section');
+  if (selectedWeightClass === 'micro') {
+    opModeSection.classList.add('hidden');
+  } else {
+    opModeSection.classList.remove('hidden');
+    const mode = OPERATION_MODES[selectedMode];
+    document.getElementById('mode-standard').textContent = mode.standard;
+    document.getElementById('mode-buttons').innerHTML = Object.values(OPERATION_MODES)
+      .map((m) => `<button type="button" data-mode-id="${m.id}" aria-pressed="${m.id === selectedMode}" class="mode-btn mode-pill ${m.id === selectedMode ? 'active' : ''}">${m.name}</button>`)
+      .join('');
+    const bystanderText = selectedWeightClass === 'medium' && mode.id === 'controlled' ? '> 152.4 m (500 ft) without decl.' : mode.bystanders;
+    document.getElementById('mode-limits').innerHTML = `
+      <div class="subcard"><span class="label-caps" style="display:block;">Airspace</span><strong style="font-size:12px;">${mode.airspace}</strong></div>
+      <div class="subcard"><span class="label-caps" style="display:block;">Bystander Limit</span><strong style="font-size:12px;">${bystanderText}</strong></div>
+      <div class="subcard"><span class="label-caps" style="display:block;">Sight / Range</span><strong style="font-size:12px;">${mode.sight}</strong></div>
+    `;
+  }
+
+  const groups = getActiveGroups();
+  const allItems = [...groups.flatMap((g) => g.items), ...customChecks];
+  const totalItems = allItems.length;
+  const completedCount = allItems.filter((item) => checkedIds.has(item.id)).length;
+  const percent = totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0;
+  const allComplete = totalItems > 0 && completedCount === totalItems;
+  checklistAllComplete = allComplete;
+
+  document.getElementById('progress-text').textContent = `${completedCount} / ${totalItems} Checks Complete`;
+  const bar = document.getElementById('progress-bar');
+  bar.style.width = `${percent}%`;
+  bar.className = `progress-fill ${allComplete ? 'ok' : ''}`;
+
+  updateGoNoGoBadge();
+
+  const checklistTab = document.getElementById('tab-checklist');
+  if (checklistTab) checklistTab.classList.toggle('tab-complete', allComplete);
+
+  document.getElementById('checklist-container').innerHTML = groups
+    .map(
+      (group) => `
+        <section class="card">
+          <h2 style="margin-bottom:12px;">${group.title}</h2>
+          <div class="stack-sm">
+            ${group.items
+              .map((item) => {
+                const isChecked = checkedIds.has(item.id);
+                return `
+                  <button type="button" role="checkbox" aria-checked="${isChecked}" data-item-id="${item.id}" class="checklist-item check-item ${isChecked ? 'checked' : ''}">
+                    <span class="check-box" aria-hidden="true">${isChecked ? '✓' : ''}</span>
+                    <span>
+                      <span class="check-title">${item.label}</span>
+                      <span class="check-detail">${item.detail}</span>
+                    </span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </section>
+      `
+    )
+    .join('');
+
+  const customList = document.getElementById('custom-checks-list');
+  if (customChecks.length === 0) {
+    customList.innerHTML = '<div style="font-size:12px; color:var(--text-faint);">No custom checks yet. Add gear items like ND filters, strobe light, or landing pad.</div>';
+  } else {
+    customList.innerHTML = customChecks
+      .map((item) => {
+        const isChecked = checkedIds.has(item.id);
+        return `
+          <div class="row" style="gap:8px; flex-wrap:nowrap;">
+            <button type="button" role="checkbox" aria-checked="${isChecked}" data-item-id="${item.id}" class="checklist-item check-item ${isChecked ? 'checked' : ''}" style="flex:1;">
+              <span class="check-box" aria-hidden="true">${isChecked ? '✓' : ''}</span>
+              <span class="check-title">${escapeHtml(item.label)}</span>
+            </button>
+            <button type="button" data-del-custom="${item.id}" aria-label="Remove custom check ${escapeHtml(item.label)}" class="del-custom-btn btn btn-danger" style="padding:8px 10px;">✕</button>
+          </div>
+        `;
+      })
+      .join('');
+  }
+}
+
+function renderSiteCalculator() {
+  const prof = getActiveProfile();
+  document.getElementById('site-aircraft-tag').textContent = prof ? `${prof.name} (${prof.reg || 'Micro'})` : '';
+
+  const maxWind = Math.max(1, Number(document.getElementById('calc-max-wind').value) || 1);
+  const steadyWind = Math.max(0, Number(document.getElementById('calc-steady-wind').value) || 0);
+  const gustWind = Math.max(steadyWind, Number(document.getElementById('calc-gust-wind').value) || 0);
+  const icing = document.getElementById('calc-icing').checked;
+  const altitude = Math.max(0, Number(document.getElementById('calc-altitude').value) || 0);
+  const airportKm = Math.max(0, Number(document.getElementById('calc-airport-km').value) || 0);
+  const heliportKm = Math.max(0, Number(document.getElementById('calc-heliport-km').value) || 0);
+  const nearStructure = document.getElementById('calc-structure').checked;
+  const nearMilitary = document.getElementById('calc-military').checked;
+
+  const windPct = Math.round((gustWind / maxWind) * 100);
+  document.getElementById('wind-load-text').textContent = `${windPct}% (${gustWind} / ${maxWind} km/h)`;
+  const windBar = document.getElementById('wind-load-bar');
+  windBar.style.width = `${Math.min(100, windPct)}%`;
+  windBar.className = `progress-fill ${windPct > 100 ? 'danger' : windPct >= 75 ? 'warn' : 'ok'}`;
+
+  const blockers = [];
+  const cautions = [];
+  if (icing) blockers.push('Icing or expected icing conditions present — do not launch.');
+  if (gustWind > maxWind) blockers.push(`Gusts (${gustWind} km/h) exceed aircraft rated limit (${maxWind} km/h).`);
+  else if (windPct >= 75) cautions.push(`Gusts are at ${windPct}% of rated limit — expect reduced battery endurance.`);
+
+  if (selectedWeightClass === 'micro') {
+    if (altitude > 400) cautions.push(`Planned altitude (${altitude} ft AGL) is above Transport Canada's 400 ft recommended ceiling for microdrones.`);
+    if (airportKm < 5.6 || heliportKm < 1.9 || nearMilitary) cautions.push('Microdrone (< 250 g): 5.6 km/1.9 km Part IX rules do not apply, but CAR 900.06 prohibits endangering aviation safety.');
+  } else {
+    if (altitude > 400 && !nearStructure) blockers.push(`Planned altitude (${altitude} ft AGL) exceeds the 400 ft (122 m) CAR 901.25 limit without an SFOC.`);
+    else if (altitude > 400 && nearStructure) cautions.push('Above 400 ft AGL: ensure aircraft stays ≤ 100 ft (30 m) above the structure and ≤ 200 ft (61 m) horizontally.');
+    if (airportKm < 5.6) cautions.push(`Within 5.6 km (3 NM) of a certified airport (${airportKm} km) — requires Advanced privileges + established procedure / ATC auth.`);
+    if (heliportKm < 1.9) cautions.push(`Within 1.9 km (1 NM) of a certified heliport (${heliportKm} km) — requires Advanced privileges + established procedure.`);
+    if (nearMilitary) cautions.push('Within 5.6 km (3 NM) of a military aerodrome — requires Department of National Defence (DND) permission.');
+  }
+
+  siteHasHardBlocker = blockers.length > 0;
+  const badge = document.getElementById('site-verdict-badge');
+  const summary = document.getElementById('site-verdict-summary');
+  if (blockers.length > 0) {
+    badge.textContent = 'NO-GO • Limit Exceeded';
+    badge.className = 'pill pill-danger';
+    summary.textContent = 'One or more hard weather or regulatory limits are exceeded.';
+  } else if (cautions.length > 0) {
+    badge.textContent = 'CAUTION • Verify Auth';
+    badge.className = 'pill pill-warn';
+    summary.textContent = 'Within hard limits, but additional authorization or margin monitoring is required.';
+  } else {
+    badge.textContent = 'GO • Within Limits';
+    badge.className = 'pill pill-ok';
+    summary.textContent = 'Wind load is within aircraft limits and planned flight meets applicable Transport Canada rules.';
+  }
+
+  document.getElementById('site-warnings').innerHTML = [
+    ...blockers.map((b) => `<li style="color:var(--danger);">${b}</li>`),
+    ...cautions.map((c) => `<li style="color:var(--warn);">${c}</li>`)
+  ].join('');
+  updateGoNoGoBadge();
+}
+
+function renderLogbook() {
+  const modeSelect = document.getElementById('log-mode');
+  if (modeSelect.options.length === 0) {
+    modeSelect.innerHTML = [
+      '<option value="micro">Microdrone (&lt; 250 g)</option>',
+      ...Object.values(OPERATION_MODES).map((m) => `<option value="${m.id}">${m.name}</option>`)
+    ].join('');
+  }
+  modeSelect.value = selectedWeightClass === 'micro' ? 'micro' : selectedMode;
+
+  const dateInput = document.getElementById('log-date');
+  if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+
+  const logAircraft = document.getElementById('log-aircraft');
+  const prof = getActiveProfile();
+  if (prof && !logAircraft.value) logAircraft.value = `${prof.name} (${prof.reg || 'Micro'})`;
+
+  // Populate battery selector
+  const batSelect = document.getElementById('log-battery');
+  if (batSelect) {
+    const prevVal = batSelect.value;
+    batSelect.innerHTML = [
+      '<option value="">None / Not tracked</option>',
+      ...batteries.map((b) => `<option value="${b.id}">${escapeHtml(b.label)} (${b.cycles} cyc)</option>`)
+    ].join('');
+    if (batteries.some((b) => b.id === prevVal)) batSelect.value = prevVal;
+  }
+
+  // Populate filter dropdowns
+  const uniqueAircraft = [...new Set(flightLogs.map((l) => l.aircraft))];
+  const acFilter = document.getElementById('log-filter-aircraft');
+  acFilter.innerHTML = ['<option value="all">All Aircraft</option>', ...uniqueAircraft.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`)].join('');
+  acFilter.value = uniqueAircraft.includes(logFilterAircraft) ? logFilterAircraft : 'all';
+  logFilterAircraft = acFilter.value;
+
+  const modeFilter = document.getElementById('log-filter-mode');
+  if (modeFilter.options.length <= 1) {
+    modeFilter.innerHTML = [
+      '<option value="all">All Modes</option>',
+      '<option value="micro">Microdrone (&lt; 250 g)</option>',
+      ...Object.values(OPERATION_MODES).map((m) => `<option value="${m.id}">${m.name}</option>`)
+    ].join('');
+  }
+  modeFilter.value = logFilterMode;
+
+  // Hours by aircraft breakdown
+  const byAircraft = {};
+  flightLogs.forEach((e) => {
+    byAircraft[e.aircraft] = (byAircraft[e.aircraft] || 0) + (Number(e.duration) || 0);
+  });
+  const statsEl = document.getElementById('log-aircraft-stats');
+  const acEntries = Object.entries(byAircraft);
+  if (acEntries.length > 0) {
+    statsEl.classList.remove('hidden');
+    statsEl.innerHTML = acEntries
+      .map(([ac, mins]) => {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `<span class="pill" style="background:var(--surface-2); border-color:var(--border); color:var(--text-muted);">${escapeHtml(ac)}: <strong style="color:var(--text);">${h > 0 ? `${h}h ${m}m` : `${m}m`}</strong></span>`;
+      })
+      .join('');
+  } else {
+    statsEl.classList.add('hidden');
+  }
+
+  const q = logSearchQuery.trim().toLowerCase();
+  const filtered = flightLogs.filter((e) => {
+    if (logFilterAircraft !== 'all' && e.aircraft !== logFilterAircraft) return false;
+    if (logFilterMode !== 'all' && e.mode !== logFilterMode) return false;
+    if (q) {
+      const modeLabel = e.mode === 'micro' ? 'microdrone' : OPERATION_MODES[e.mode] ? OPERATION_MODES[e.mode].name : e.mode;
+      const haystack = `${e.date} ${e.site} ${e.aircraft} ${e.notes || ''} ${modeLabel}`.toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const totalMinutes = filtered.reduce((sum, entry) => sum + (Number(entry.duration) || 0), 0);
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  const timeLabel = hours > 0 ? `${hours}h ${mins}m` : `${mins} min`;
+  document.getElementById('log-summary').textContent = `${filtered.length} ${filtered.length === 1 ? 'Flight' : 'Flights'} • ${timeLabel}`;
+  document.getElementById('export-csv-btn').disabled = flightLogs.length === 0;
+
+  const listEl = document.getElementById('log-list');
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="subcard" style="text-align:center; font-size:12.5px; color:var(--text-faint); padding:22px;">${q || logFilterAircraft !== 'all' || logFilterMode !== 'all' ? 'No flights match your current search or filters.' : 'No flights logged yet.'}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered
+    .map((entry) => {
+      const modeLabel = entry.mode === 'micro' ? 'Microdrone (< 250 g)' : OPERATION_MODES[entry.mode] ? OPERATION_MODES[entry.mode].name : entry.mode;
+      const isEditing = editingLogId === entry.id;
+      return `
+        <article class="card row-start ${isEditing ? 'editing-highlight' : ''}" style="padding:14px 16px;">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;">
+              <span class="mono">${escapeHtml(entry.date)}</span>
+              <span class="pill" style="padding:2px 8px; background:var(--surface-2); border-color:var(--border); color:var(--text-muted);">${escapeHtml(modeLabel)}</span>
+              <span style="font-size:12px; color:var(--text-muted);">${escapeHtml(entry.duration)} min</span>
+            </div>
+            <strong style="font-size:14px;">${escapeHtml(entry.site)}</strong>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+              ${escapeHtml(entry.aircraft)}${entry.batteryLabel ? ` • 🔋 ${escapeHtml(entry.batteryLabel)}` : ''}${entry.notes ? ` • ${escapeHtml(entry.notes)}` : ''}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" data-edit-log-id="${entry.id}" class="edit-log-btn btn" style="padding:5px 10px;">Edit</button>
+            <button type="button" data-log-id="${entry.id}" class="delete-log-btn btn btn-danger" style="padding:5px 10px;">Delete</button>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+}
+
+function resetLogEditState() {
+  editingLogId = null;
+  const formCard = document.getElementById('log-form-card');
+  const heading = document.getElementById('log-form-heading');
+  const badge = document.getElementById('log-edit-badge');
+  const cancelBtn = document.getElementById('log-cancel-edit-btn');
+  const submitBtn = document.getElementById('log-submit-btn');
+  if (formCard) formCard.classList.remove('editing-highlight');
+  if (heading) heading.textContent = 'Log Completed Flight';
+  if (badge) badge.classList.add('hidden');
+  if (cancelBtn) cancelBtn.classList.add('hidden');
+  if (submitBtn) submitBtn.textContent = 'Add Flight to Logbook';
+}
+
+function buildDomainBreakdownHtml() {
+  const stats = {};
+  activeQuestionList.forEach((realIdx) => {
+    const d = QUIZ_QUESTIONS[realIdx].domain;
+    if (!stats[d]) stats[d] = { total: 0, missed: 0 };
+    stats[d].total += 1;
+    if (missedIndices.includes(realIdx)) stats[d].missed += 1;
+  });
+  return Object.entries(stats)
+    .map(([domain, s]) => {
+      const right = s.total - s.missed;
+      const pct = Math.round((right / s.total) * 100);
+      const cls = pct >= 80 ? 'ok' : pct >= 60 ? 'warn' : 'danger';
+      return `
+        <div>
+          <div class="row" style="font-size:12px; margin-bottom:4px;">
+            <span>${domain}</span>
+            <span class="mono">${right}/${s.total} (${pct}%)</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill ${cls}" style="width:${pct}%;"></div></div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderFlightReviewPrep() {
+  const allItems = FLIGHT_REVIEW_GROUPS.flatMap((g) => g.items);
+  const done = allItems.filter((i) => reviewCheckedIds.has(i.id)).length;
+  const pct = Math.round((done / allItems.length) * 100);
+  document.getElementById('review-prep-progress').textContent = `${done} / ${allItems.length} Ready (${pct}%)`;
+  const bar = document.getElementById('review-prep-bar');
+  bar.style.width = `${pct}%`;
+  bar.className = `progress-fill ${done === allItems.length ? 'ok' : ''}`;
+
+  document.getElementById('review-prep-list').innerHTML = FLIGHT_REVIEW_GROUPS.map(
+    (group) => `
+      <section class="card">
+        <h2 style="margin-bottom:12px;">${group.title}</h2>
+        <div class="stack-sm">
+          ${group.items
+            .map((item) => {
+              const isChecked = reviewCheckedIds.has(item.id);
+              return `
+                <button type="button" role="checkbox" aria-checked="${isChecked}" data-review-id="${item.id}" class="review-item check-item ${isChecked ? 'checked' : ''}">
+                  <span class="check-box" aria-hidden="true">${isChecked ? '✓' : ''}</span>
+                  <span>
+                    <span class="check-title">${item.label}</span>
+                    <span class="check-detail">${item.detail}</span>
+                  </span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      </section>
+    `
+  ).join('');
+}
+
+function renderQuiz() {
+  document.getElementById('quiz-mode-quick').classList.toggle('active', quizFormat === 'quick');
+  document.getElementById('quiz-mode-exam').classList.toggle('active', quizFormat === 'exam');
+  document.getElementById('quiz-mode-review').classList.toggle('active', quizFormat === 'review');
+
+  const quizSub = document.getElementById('quiz-subview');
+  const revSub = document.getElementById('review-prep-subview');
+  if (quizFormat === 'review') {
+    quizSub.classList.add('hidden');
+    revSub.classList.remove('hidden');
+    renderFlightReviewPrep();
+    return;
+  }
+  quizSub.classList.remove('hidden');
+  revSub.classList.add('hidden');
+
+  const totalActive = activeQuestionList.length;
+  const isExam = quizFormat === 'exam' && !isReviewMode;
+  const statusLabel = document.getElementById('quiz-status-label');
+  const scoreEl = document.getElementById('quiz-score');
+  const timerEl = document.getElementById('quiz-timer');
+  const navGrid = document.getElementById('exam-nav-grid');
+
+  if (isExam) {
+    statusLabel.textContent = 'Full Mock Exam (50 Qs) • 60:00 Limit';
+    if (quizSubmitted) {
+      scoreEl.textContent = `Final Score: ${quizScore} / ${totalActive}`;
+      timerEl.classList.add('hidden');
+      navGrid.classList.add('hidden');
+    } else {
+      const answeredCount = Object.keys(examAnswers).length;
+      scoreEl.textContent = `Answered: ${answeredCount} / ${totalActive}`;
+      timerEl.textContent = formatTimer(Math.max(0, examSecondsLeft));
+      timerEl.classList.remove('hidden');
+      navGrid.classList.remove('hidden');
+      navGrid.innerHTML = activeQuestionList
+        .map((_, idx) => {
+          const cls = ['q-cell', examAnswers[idx] !== undefined ? 'answered' : '', flaggedIndices.has(idx) ? 'flagged' : '', idx === quizIndex ? 'current' : ''].filter(Boolean).join(' ');
+          return `<button type="button" data-jump-idx="${idx}" class="${cls}">${idx + 1}</button>`;
+        })
+        .join('');
+    }
+  } else {
+    statusLabel.textContent = isReviewMode ? 'Targeted Review • Instant Feedback' : 'Quick 10 • Instant Feedback';
+    scoreEl.textContent = `Score: ${quizScore} / ${totalActive}`;
+    timerEl.classList.add('hidden');
+    navGrid.classList.add('hidden');
+  }
+
+  document.getElementById('quiz-mode-pill').classList.toggle('hidden', !isReviewMode);
+
+  const card = document.getElementById('quiz-card');
+  if (quizIndex >= totalActive) {
+    const pct = totalActive > 0 ? Math.round((quizScore / totalActive) * 100) : 0;
+    const passed = pct >= 80;
+    const answerMap = quizFormat === 'exam' && !isReviewMode ? examAnswers : quickAnswers;
+    const reviewHtml = activeQuestionList
+      .map((realIdx, i) => {
+        const item = QUIZ_QUESTIONS[realIdx];
+        const chosen = answerMap[i];
+        const ok = chosen === item.correctIndex;
+        const chosenText = chosen !== undefined ? item.options[chosen] : 'Unanswered';
+        return `
+          <div class="exam-review-item ${ok ? 'ok' : 'wrong'}">
+            <div class="row" style="margin-bottom:4px;">
+              <span class="mono">Q${i + 1} • ${escapeHtml(item.domain)}</span>
+              <span style="font-weight:700; color:${ok ? 'var(--ok)' : 'var(--danger)'};">${ok ? '✓ Correct' : '✕ Missed'}</span>
+            </div>
+            <div style="font-weight:600; margin-bottom:4px;">${escapeHtml(item.question)}</div>
+            <div style="color:var(--text-muted);">Your answer: <strong style="color:${ok ? 'var(--ok)' : 'var(--danger)'};">${escapeHtml(chosenText)}</strong></div>
+            ${!ok ? `<div style="color:var(--ok);">Correct: <strong>${escapeHtml(item.options[item.correctIndex])}</strong></div>` : ''}
+            <div style="color:var(--text-muted); margin-top:4px;">${escapeHtml(item.explanation)}</div>
+          </div>
+        `;
+      })
+      .join('');
+    card.innerHTML = `
+      <div style="text-align:center; padding:8px 0 14px;">
+        <span class="pill ${passed ? 'pill-ok' : 'pill-warn'}">${passed ? 'PASS (≥ 80%)' : 'REVIEW NEEDED (< 80%)'}</span>
+        <h2 style="font-size:22px; margin:12px 0 6px;">${quizScore} / ${totalActive} Correct (${pct}%)</h2>
+        <p class="subtitle">${passed ? 'Solid grasp of TP 15263E Small Advanced Operations.' : 'Review your weak domains below and drill the missed items.'}</p>
+        <div style="margin-top:16px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+          ${missedIndices.length > 0 ? `<button id="quiz-review-missed" type="button" class="btn" style="background:var(--warn-soft); color:var(--warn); border-color:var(--warn-border);">Review Missed (${missedIndices.length})</button>` : ''}
+          <button id="quiz-finish-restart" type="button" class="btn btn-primary">New ${quizFormat === 'exam' ? '50-Q Exam' : 'Quick 10'}</button>
+        </div>
+      </div>
+      <div class="subcard stack-sm" style="margin-top:10px;">
+        <span class="label-caps">TP 15263E Domain Breakdown</span>
+        ${buildDomainBreakdownHtml()}
+      </div>
+      <details class="subcard card-details" style="margin-top:10px;">
+        <summary><span class="label-caps">Answer Key &amp; Explanations (${totalActive} Questions)</span></summary>
+        <div class="stack-sm" style="margin-top:10px;">${reviewHtml}</div>
+      </details>
+    `;
+    return;
+  }
+
+  const q = QUIZ_QUESTIONS[activeQuestionList[quizIndex]];
+
+  if (isExam) {
+    const chosen = examAnswers[quizIndex];
+    const isFlagged = flaggedIndices.has(quizIndex);
+    const unansweredCount = totalActive - Object.keys(examAnswers).length;
+    card.innerHTML = `
+      <div class="row" style="margin-bottom:10px;">
+        <span class="mono">${q.tag}</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; color:var(--text-muted);">Question ${quizIndex + 1} of ${totalActive}</span>
+          <button id="exam-flag-btn" type="button" class="btn" style="padding:4px 9px; font-size:11px; ${isFlagged ? 'background:var(--warn-soft); color:var(--warn); border-color:var(--warn-border);' : ''}">
+            ${isFlagged ? 'Flagged' : 'Flag'}
+          </button>
+        </div>
+      </div>
+      <h2 style="font-size:16px; line-height:1.4; margin-bottom:14px;">${q.question}</h2>
+      <div class="stack-sm">
+        ${q.options.map((opt, idx) => `<button type="button" data-opt-index="${idx}" class="quiz-opt ${chosen === idx ? 'selected' : ''}">${opt}</button>`).join('')}
+      </div>
+      ${
+        examSubmitConfirmOpen
+          ? `
+            <div class="subcard row" style="margin-top:14px; border-color:var(--warn-border); background:var(--warn-soft);">
+              <span style="font-size:12px; color:var(--warn); font-weight:600;">${unansweredCount} question${unansweredCount === 1 ? '' : 's'} still unanswered. Submit exam now?</span>
+              <div style="display:flex; gap:6px;">
+                <button id="exam-confirm-submit-btn" type="button" class="btn btn-primary" style="padding:5px 10px;">Confirm Submit</button>
+                <button id="exam-cancel-submit-btn" type="button" class="btn" style="padding:5px 10px;">Keep Reviewing</button>
+              </div>
+            </div>
+          `
+          : ''
+      }
+      <div class="row" style="margin-top:16px;">
+        <button id="exam-prev-btn" type="button" class="btn" ${quizIndex === 0 ? 'disabled' : ''}>Previous</button>
+        <div style="display:flex; gap:8px;">
+          ${quizIndex + 1 < totalActive ? '<button id="exam-next-btn" type="button" class="btn btn-primary">Next</button>' : ''}
+          <button id="exam-submit-btn" type="button" class="btn ${quizIndex + 1 === totalActive ? 'btn-primary' : ''}">Submit Exam</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const answered = selectedOption !== null;
+  const isCorrect = selectedOption === q.correctIndex;
+
+  card.innerHTML = `
+    <div class="row" style="margin-bottom:10px;">
+      <span class="mono">${q.tag}</span>
+      <span style="font-size:12px; color:var(--text-muted);">Question ${quizIndex + 1} of ${totalActive}</span>
+    </div>
+    <h2 style="font-size:16px; line-height:1.4; margin-bottom:14px;">${q.question}</h2>
+    <div class="stack-sm">
+      ${q.options
+        .map((opt, idx) => {
+          let cls = 'quiz-opt';
+          if (answered) {
+            if (idx === q.correctIndex) cls += ' correct';
+            else if (idx === selectedOption) cls += ' wrong';
+            else cls += ' dim';
+          }
+          return `<button type="button" data-opt-index="${idx}" ${answered ? 'disabled' : ''} class="${cls}">${opt}</button>`;
+        })
+        .join('')}
+    </div>
+    ${
+      answered
+        ? `
+          <div class="subcard" style="margin-top:14px; border-color:${isCorrect ? 'var(--ok-border)' : 'var(--warn-border)'}; background:${isCorrect ? 'var(--ok-soft)' : 'var(--warn-soft)'};">
+            <div class="label-caps" style="color:${isCorrect ? 'var(--ok)' : 'var(--warn)'}; margin-bottom:4px;">${isCorrect ? 'Correct' : 'Not Quite'}</div>
+            <div style="font-size:12.5px;">${q.explanation}</div>
+          </div>
+          <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+            <button id="quiz-next-btn" type="button" class="btn btn-primary">${quizIndex + 1 === totalActive ? 'See Results' : 'Next Question'}</button>
+          </div>
+        `
+        : ''
+    }
+  `;
+}
+
+function updateAtcCallBtn() {
+  const btn = document.getElementById('atc-call-btn');
+  if (!btn) return;
+  const digits = atcPhone.replace(/[^+\d]/g, '');
+  if (digits.replace(/\+/g, '').length >= 7) {
+    btn.href = `tel:${digits}`;
+    btn.classList.remove('hidden');
+  } else {
+    btn.href = '#';
+    btn.classList.add('hidden');
+  }
+}
+
+function renderEmergency() {
+  document.getElementById('atc-phone-input').value = atcPhone;
+  updateAtcCallBtn();
+  document.getElementById('emergency-list').innerHTML = EMERGENCY_PROCEDURES.map(
+    (proc) => `
+      <section class="subcard">
+        <div class="label-caps" style="color:var(--danger); margin-bottom:6px;">${proc.title}</div>
+        <ol style="margin:0; padding-left:18px; font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px;">
+          ${proc.steps.map((step) => `<li>${step}</li>`).join('')}
+        </ol>
+      </section>
+    `
+  ).join('');
+}
+
+function buildAndPrintSurvey() {
+  const prof = getActiveProfile();
+  const allItems = [...getActiveGroups().flatMap((g) => g.items), ...customChecks];
+  const siteName = document.getElementById('site-name-input').value.trim() || 'Unspecified Site';
+  const coords = document.getElementById('site-coords-input').value.trim() || 'Not recorded';
+  const verdict = document.getElementById('site-verdict-badge').textContent;
+  const windText = document.getElementById('wind-load-text').textContent;
+  const alt = document.getElementById('calc-altitude').value;
+  const metar = document.getElementById('metar-input').value.trim() || 'None entered';
+
+  document.getElementById('print-sheet').innerHTML = `
+    <h1>RPAS Site Survey &amp; Pre-Flight Record (CAR 901.27)</h1>
+    <p style="margin:0 0 12px; font-size:12px; color:#475569;">Generated ${new Date().toLocaleString()} • RPAS Ops</p>
+    <h2>1. Mission &amp; Aircraft Details</h2>
+    <table>
+      <tr><th>Site / Location</th><td>${escapeHtml(siteName)} (${escapeHtml(coords)})</td></tr>
+      <tr><th>Aircraft &amp; Reg #</th><td>${escapeHtml(prof ? `${prof.name} (${prof.reg})` : 'N/A')}</td></tr>
+      <tr><th>Weight Class / Mode</th><td>${escapeHtml(WEIGHT_CLASSES[selectedWeightClass].label)} • ${selectedWeightClass === 'micro' ? 'Microdrone (<250g)' : escapeHtml(OPERATION_MODES[selectedMode].name)}</td></tr>
+      <tr><th>ATC / Tower Contact</th><td>${escapeHtml(atcPhone || 'Not recorded')}</td></tr>
+    </table>
+    <h2>2. Weather &amp; Site Assessment</h2>
+    <table>
+      <tr><th>Site Verdict</th><td><strong>${escapeHtml(verdict)}</strong></td></tr>
+      <tr><th>Wind Load</th><td>${escapeHtml(windText)} • Planned Altitude: ${escapeHtml(alt)} ft AGL</td></tr>
+      <tr><th>Raw METAR</th><td>${escapeHtml(metar)}</td></tr>
+    </table>
+    <h2>3. Pre-Flight Checklist Verification</h2>
+    <table>
+      ${allItems
+        .map((item) => `<tr><th>${checkedIds.has(item.id) ? '[PASS]' : '[OPEN]'}</th><td><strong>${escapeHtml(item.label)}</strong>${item.detail ? ` — ${escapeHtml(item.detail)}` : ''}</td></tr>`)
+        .join('')}
+    </table>
+  `;
+  window.print();
+}
+
+function render() {
+  applyTheme();
+  const views = {
+    checklist: document.getElementById('view-checklist'),
+    site: document.getElementById('view-site'),
+    logbook: document.getElementById('view-logbook'),
+    quiz: document.getElementById('view-quiz')
+  };
+  Object.entries(views).forEach(([key, el]) => el.classList.toggle('hidden', key !== activeTab));
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    const isCurrent = btn.getAttribute('data-tab') === activeTab;
+    btn.classList.toggle('active', isCurrent);
+    btn.setAttribute('aria-selected', String(isCurrent));
+  });
+
+  renderRecency();
+  renderAircraftBar();
+  renderProfilesModal();
+  renderChecklist();
+  renderSiteCalculator();
+  renderLogbook();
+  renderQuiz();
+  renderEmergency();
+}
+
+// 4. EVENTS
+document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  saveState();
+  applyTheme();
+});
+
+document.querySelectorAll('.print-survey-btn').forEach((btn) => btn.addEventListener('click', buildAndPrintSurvey));
+
+// Status Badge Quick Jump
+document.getElementById('status-badge').addEventListener('click', (e) => {
+  const target = e.currentTarget.dataset.blockerTarget;
+  if (target === 'site') {
+    activeTab = 'site';
+    render();
+  } else if (target === 'recency') {
+    openModal(document.getElementById('profiles-modal'));
+  } else if (activeTab !== 'checklist') {
+    activeTab = 'checklist';
+    render();
+  }
+});
+
+// Flight Timer Bridge (timestamp-based, drift-free across screen lock & reload)
+document.getElementById('timer-toggle-btn').addEventListener('click', () => {
+  if (flightStartedAt !== null) {
+    flightAccumulatedMs += Math.max(0, Date.now() - flightStartedAt);
+    flightStartedAt = null;
+    if (flightTimerId !== null) { clearInterval(flightTimerId); flightTimerId = null; }
+  } else {
+    flightStartedAt = Date.now();
+    startFlightTimerLoop();
+  }
+  saveState();
+  renderFlightTimerDisplay();
+});
+
+document.getElementById('timer-reset-btn').addEventListener('click', () => {
+  if (flightTimerId !== null) { clearInterval(flightTimerId); flightTimerId = null; }
+  flightAccumulatedMs = 0;
+  flightStartedAt = null;
+  saveState();
+  renderFlightTimerDisplay();
+});
+
+document.getElementById('timer-log-btn').addEventListener('click', () => {
+  const totalSecs = getFlightElapsedSeconds();
+  if (flightStartedAt !== null) {
+    flightAccumulatedMs += Math.max(0, Date.now() - flightStartedAt);
+    flightStartedAt = null;
+    if (flightTimerId !== null) { clearInterval(flightTimerId); flightTimerId = null; }
+    saveState();
+    renderFlightTimerDisplay();
+  }
+  document.getElementById('log-duration').value = Math.max(1, Math.ceil(totalSecs / 60));
+  const siteVal = document.getElementById('site-name-input').value.trim();
+  if (siteVal) document.getElementById('log-site').value = siteVal;
+  syncActiveProfileToForms();
+  activeTab = 'logbook';
+  render();
+  document.getElementById('log-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// Custom Checks
+document.getElementById('custom-check-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('custom-check-label');
+  const label = input.value.trim();
+  if (!label) return;
+  customChecks.push({ id: 'custom-' + Date.now(), label, detail: '' });
+  input.value = '';
+  saveState();
+  renderChecklist();
+});
+
+document.getElementById('custom-checks-list').addEventListener('click', (e) => {
+  const del = e.target.closest('.del-custom-btn');
+  if (del) {
+    const id = del.getAttribute('data-del-custom');
+    customChecks = customChecks.filter((c) => c.id !== id);
+    checkedIds.delete(id);
+    saveState();
+    renderChecklist();
+    return;
+  }
+  const item = e.target.closest('.checklist-item');
+  if (item) {
+    const id = item.getAttribute('data-item-id');
+    if (checkedIds.has(id)) checkedIds.delete(id);
+    else checkedIds.add(id);
+    saveState();
+    renderChecklist();
+  }
+});
+
+// GPS & Live Weather Fetch (Open-Meteo HTTPS)
+function fetchLiveWeatherForCoords(lat, lng) {
+  const status = document.getElementById('gps-status');
+  status.classList.remove('hidden');
+  status.textContent = 'Fetching live surface wind from Open-Meteo...';
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kmh`)
+    .then((r) => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then((data) => {
+      const cur = data && data.current;
+      if (!cur) throw new Error('No weather data');
+      const steady = Math.round(Number(cur.wind_speed_10m) || 0);
+      const gusts = Math.max(steady, Math.round(Number(cur.wind_gusts_10m) || steady));
+      const temp = cur.temperature_2m;
+      const dir = cur.wind_direction_10m;
+      document.getElementById('calc-steady-wind').value = steady;
+      document.getElementById('calc-gust-wind').value = gusts;
+      captureSiteInputsToState();
+      renderSiteCalculator();
+      status.textContent = `Live weather applied: ${steady} km/h (gusts ${gusts} km/h) from ${dir}°, ${temp} °C.`;
+    })
+    .catch(() => {
+      status.textContent = 'Offline or live weather unavailable — enter wind manually or paste a METAR below.';
+    });
+}
+
+document.getElementById('gps-btn').addEventListener('click', () => {
+  const status = document.getElementById('gps-status');
+  status.classList.remove('hidden');
+  if (!navigator.geolocation) {
+    status.textContent = 'Geolocation not supported; enter coordinates manually.';
+    return;
+  }
+  status.textContent = 'Fetching GPS coordinates...';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude.toFixed(5);
+      const lng = pos.coords.longitude.toFixed(5);
+      document.getElementById('site-coords-input').value = `${lat}, ${lng}`;
+      captureSiteInputsToState();
+      renderSolar();
+      status.textContent = `GPS locked (±${Math.round(pos.coords.accuracy)} m).`;
+    },
+    () => {
+      status.textContent = 'Location permission denied or unavailable; enter coordinates manually.';
+    },
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
+});
+
+document.getElementById('live-wx-btn').addEventListener('click', () => {
+  const raw = document.getElementById('site-coords-input').value.trim();
+  const parts = raw.split(',').map((s) => Number(s.trim()));
+  if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+    fetchLiveWeatherForCoords(parts[0], parts[1]);
+    return;
+  }
+  const status = document.getElementById('gps-status');
+  status.classList.remove('hidden');
+  if (!navigator.geolocation) {
+    status.textContent = 'Enter Lat, Lng coordinates first (e.g., 49.1747, -123.1516) to fetch live wind.';
+    return;
+  }
+  status.textContent = 'Getting GPS for live wind...';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude.toFixed(5);
+      const lng = pos.coords.longitude.toFixed(5);
+      document.getElementById('site-coords-input').value = `${lat}, ${lng}`;
+      fetchLiveWeatherForCoords(lat, lng);
+    },
+    () => {
+      status.textContent = 'Enter Lat, Lng coordinates (e.g., 49.1747, -123.1516) and tap Fetch Live Wind again.';
+    },
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
+});
+
+document.getElementById('copy-coords-btn').addEventListener('click', () => {
+  const val = document.getElementById('site-coords-input').value.trim();
+  if (!val) return;
+  const status = document.getElementById('gps-status');
+  status.classList.remove('hidden');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).then(() => { status.textContent = 'Coordinates copied to clipboard.'; }).catch(() => { status.textContent = 'Copy ready — select from field.'; });
+  } else {
+    const input = document.getElementById('site-coords-input');
+    input.select();
+    document.execCommand('copy');
+    status.textContent = 'Coordinates copied.';
+  }
+});
+
+// METAR Decoder
+function runMetarDecode() {
+  const res = decodeMetar(document.getElementById('metar-input').value);
+  const out = document.getElementById('metar-output');
+  if (!res) { out.classList.add('hidden'); return; }
+  out.classList.remove('hidden');
+  out.innerHTML = `
+    <div class="subcard"><span class="label-caps" style="display:block;">Station / UTC</span><strong>${escapeHtml(res.station)} • ${escapeHtml(res.timeTok)}</strong></div>
+    <div class="subcard"><span class="label-caps" style="display:block;">Wind</span><strong>${escapeHtml(res.windStr)}</strong></div>
+    <div class="subcard"><span class="label-caps" style="display:block;">Visibility / Wx</span><strong style="${res.hasIcingWx ? 'color:var(--danger);' : ''}">${escapeHtml(res.visTok)} • ${escapeHtml(res.wxDecoded)}</strong></div>
+    <div class="subcard"><span class="label-caps" style="display:block;">Clouds / Ceiling</span><strong>${escapeHtml(res.clouds)}</strong></div>
+    <div class="subcard"><span class="label-caps" style="display:block;">Temp / Dewpoint</span><strong style="${res.spreadRisk ? 'color:var(--warn);' : ''}">${escapeHtml(res.tempStr)}</strong></div>
+    <div class="subcard"><span class="label-caps" style="display:block;">Altimeter</span><strong>${escapeHtml(res.altStr)}</strong></div>
+  `;
+  let updated = false;
+  if (res.steadyKmh !== null) {
+    document.getElementById('calc-steady-wind').value = res.steadyKmh;
+    document.getElementById('calc-gust-wind').value = res.gustKmh;
+    updated = true;
+  }
+  if (res.hasIcingWx) {
+    document.getElementById('calc-icing').checked = true;
+    updated = true;
+    showToast('Icing weather detected in METAR — Icing alert enabled.');
+  }
+  if (updated) {
+    captureSiteInputsToState();
+    renderSiteCalculator();
+  }
+}
+
+document.getElementById('metar-decode-btn').addEventListener('click', runMetarDecode);
+document.getElementById('metar-sample-cyvr').addEventListener('click', () => {
+  document.getElementById('metar-input').value = 'METAR CYVR 201800Z 29012G20KT 15SM FEW035 SCT080 09/05 A3004';
+  runMetarDecode();
+});
+document.getElementById('metar-sample-cyyz').addEventListener('click', () => {
+  document.getElementById('metar-input').value = 'METAR CYYZ 201800Z 24016G26KT 6SM -RA BKN022 OVC040 04/02 A2978';
+  runMetarDecode();
+});
+
+document.getElementById('active-aircraft-select').addEventListener('change', (e) => {
+  activeProfileId = e.target.value;
+  syncActiveProfileToForms();
+  saveState();
+  render();
+});
+
+document.getElementById('weight-buttons').addEventListener('click', (e) => {
+  const btn = e.target.closest('.weight-btn');
+  if (!btn) return;
+  selectedWeightClass = btn.getAttribute('data-weight-id');
+  saveState();
+  render();
+});
+
+const primaryTabs = Array.from(document.querySelectorAll('.tab-btn'));
+primaryTabs.forEach((btn, idx) => {
+  btn.addEventListener('click', () => {
+    activeTab = btn.getAttribute('data-tab');
+    render();
+  });
+  btn.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + primaryTabs.length) % primaryTabs.length;
+    activeTab = primaryTabs[nextIdx].getAttribute('data-tab');
+    render();
+    primaryTabs[nextIdx].focus();
+  });
+});
+
+document.getElementById('site-name-input').addEventListener('input', captureSiteInputsToState);
+document.getElementById('site-coords-input').addEventListener('input', () => {
+  captureSiteInputsToState();
+  renderSolar();
+});
+
+document.querySelectorAll('.site-input').forEach((el) => {
+  const handler = () => {
+    captureSiteInputsToState();
+    renderSiteCalculator();
+  };
+  el.addEventListener('input', handler);
+  el.addEventListener('change', handler);
+});
+
+document.getElementById('mode-buttons').addEventListener('click', (e) => {
+  const btn = e.target.closest('.mode-btn');
+  if (!btn) return;
+  selectedMode = btn.getAttribute('data-mode-id');
+  saveState();
+  render();
+});
+
+document.getElementById('checklist-container').addEventListener('click', (e) => {
+  const btn = e.target.closest('.checklist-item');
+  if (!btn) return;
+  const id = btn.getAttribute('data-item-id');
+  if (checkedIds.has(id)) checkedIds.delete(id);
+  else checkedIds.add(id);
+  saveState();
+  render();
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  checkedIds.clear();
+  saveState();
+  render();
+});
+
+// Exam & Flight Review Prep Events
+document.getElementById('quiz-mode-quick').addEventListener('click', () => startQuizSession('quick'));
+document.getElementById('quiz-mode-exam').addEventListener('click', () => startQuizSession('exam'));
+document.getElementById('quiz-mode-review').addEventListener('click', () => startQuizSession('review'));
+document.getElementById('quiz-reset-btn').addEventListener('click', () => startQuizSession(quizFormat));
+
+document.getElementById('review-prep-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('.review-item');
+  if (!btn) return;
+  const id = btn.getAttribute('data-review-id');
+  if (reviewCheckedIds.has(id)) reviewCheckedIds.delete(id);
+  else reviewCheckedIds.add(id);
+  saveState();
+  renderFlightReviewPrep();
+});
+
+document.getElementById('review-prep-reset').addEventListener('click', () => {
+  reviewCheckedIds.clear();
+  saveState();
+  renderFlightReviewPrep();
+});
+
+document.getElementById('exam-nav-grid').addEventListener('click', (e) => {
+  const cell = e.target.closest('.q-cell');
+  if (!cell) return;
+  quizIndex = Number(cell.getAttribute('data-jump-idx'));
+  renderQuiz();
+});
+
+document.getElementById('quiz-card').addEventListener('click', (e) => {
+  const optBtn = e.target.closest('.quiz-opt');
+  if (optBtn) {
+    const chosenIdx = Number(optBtn.getAttribute('data-opt-index'));
+    if (quizFormat === 'exam' && !isReviewMode) {
+      examAnswers[quizIndex] = chosenIdx;
+      renderQuiz();
+      return;
+    }
+    if (selectedOption === null) {
+      const realIdx = activeQuestionList[quizIndex];
+      selectedOption = chosenIdx;
+      quickAnswers[quizIndex] = chosenIdx;
+      if (selectedOption === QUIZ_QUESTIONS[realIdx].correctIndex) quizScore += 1;
+      else missedIndices.push(realIdx);
+      renderQuiz();
+    }
+    return;
+  }
+
+  if (e.target.id === 'exam-flag-btn') {
+    if (flaggedIndices.has(quizIndex)) flaggedIndices.delete(quizIndex);
+    else flaggedIndices.add(quizIndex);
+    renderQuiz();
+    return;
+  }
+  if (e.target.id === 'exam-prev-btn' && quizIndex > 0) { examSubmitConfirmOpen = false; quizIndex -= 1; renderQuiz(); return; }
+  if (e.target.id === 'exam-next-btn' && quizIndex + 1 < activeQuestionList.length) { examSubmitConfirmOpen = false; quizIndex += 1; renderQuiz(); return; }
+  if (e.target.id === 'exam-submit-btn') {
+    const unanswered = activeQuestionList.length - Object.keys(examAnswers).length;
+    if (unanswered > 0 && !examSubmitConfirmOpen) {
+      examSubmitConfirmOpen = true;
+      renderQuiz();
+      return;
+    }
+    examSubmitConfirmOpen = false;
+    gradePracticeExam();
+    return;
+  }
+  if (e.target.id === 'exam-confirm-submit-btn') { examSubmitConfirmOpen = false; gradePracticeExam(); return; }
+  if (e.target.id === 'exam-cancel-submit-btn') { examSubmitConfirmOpen = false; renderQuiz(); return; }
+  if (e.target.id === 'quiz-next-btn') { quizIndex += 1; selectedOption = null; if (quizIndex >= activeQuestionList.length && !isReviewMode) recordExamAttempt('Quick 10', quizScore, activeQuestionList.length); renderQuiz(); return; }
+  if (e.target.id === 'quiz-review-missed') {
+    stopExamTimer();
+    activeQuestionList = [...missedIndices];
+    missedIndices = [];
+    quickAnswers = {};
+    isReviewMode = true;
+    quizIndex = 0;
+    quizScore = 0;
+    selectedOption = null;
+    renderQuiz();
+    return;
+  }
+  if (e.target.id === 'quiz-finish-restart') startQuizSession(quizFormat);
+});
+
+// Logbook Search, Filters, Add/Edit & Undo-able Delete
+const logSearchInput = document.getElementById('log-search-input');
+const logSearchClear = document.getElementById('log-search-clear');
+logSearchInput.addEventListener('input', (e) => {
+  logSearchQuery = e.target.value;
+  logSearchClear.classList.toggle('hidden', logSearchQuery.length === 0);
+  renderLogbook();
+});
+logSearchClear.addEventListener('click', () => {
+  logSearchQuery = '';
+  logSearchInput.value = '';
+  logSearchClear.classList.add('hidden');
+  renderLogbook();
+  logSearchInput.focus();
+});
+
+document.getElementById('log-filter-aircraft').addEventListener('change', (e) => {
+  logFilterAircraft = e.target.value;
+  renderLogbook();
+});
+document.getElementById('log-filter-mode').addEventListener('change', (e) => {
+  logFilterMode = e.target.value;
+  renderLogbook();
+});
+
+document.getElementById('log-cancel-edit-btn').addEventListener('click', () => {
+  resetLogEditState();
+  document.getElementById('log-form').reset();
+  document.getElementById('log-date').value = new Date().toISOString().slice(0, 10);
+  syncActiveProfileToForms();
+  renderLogbook();
+});
+
+document.getElementById('log-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const batId = document.getElementById('log-battery').value;
+  const matchedBat = batId ? batteries.find((b) => b.id === batId) : null;
+  const entryData = {
+    date: document.getElementById('log-date').value,
+    duration: Number(document.getElementById('log-duration').value),
+    site: document.getElementById('log-site').value.trim(),
+    aircraft: document.getElementById('log-aircraft').value.trim(),
+    mode: document.getElementById('log-mode').value,
+    batteryId: matchedBat ? matchedBat.id : '',
+    batteryLabel: matchedBat ? matchedBat.label : '',
+    notes: document.getElementById('log-notes').value.trim()
+  };
+  if (editingLogId) {
+    const idx = flightLogs.findIndex((item) => item.id === editingLogId);
+    if (idx !== -1) {
+      flightLogs[idx] = { id: editingLogId, ...entryData };
+      showToast('Flight entry updated.');
+    }
+    resetLogEditState();
+  } else {
+    flightLogs.unshift({ id: String(Date.now()), ...entryData });
+    if (matchedBat) {
+      matchedBat.cycles = (Number(matchedBat.cycles) || 0) + 1;
+      matchedBat.stored = false;
+      renderBatteries();
+      showToast(`Flight logged • ${matchedBat.label} now at ${matchedBat.cycles} cycles.`);
+    } else {
+      showToast('Flight added to logbook.');
+    }
+  }
+  saveState();
+  e.target.reset();
+  document.getElementById('log-date').value = new Date().toISOString().slice(0, 10);
+  syncActiveProfileToForms();
+  renderLogbook();
+});
+
+document.getElementById('log-list').addEventListener('click', (e) => {
+  const editBtn = e.target.closest('.edit-log-btn');
+  if (editBtn) {
+    const id = editBtn.getAttribute('data-edit-log-id');
+    const entry = flightLogs.find((item) => item.id === id);
+    if (!entry) return;
+    editingLogId = entry.id;
+    document.getElementById('log-date').value = entry.date;
+    document.getElementById('log-duration').value = entry.duration;
+    document.getElementById('log-site').value = entry.site;
+    document.getElementById('log-aircraft').value = entry.aircraft;
+    document.getElementById('log-mode').value = entry.mode;
+    const batSel = document.getElementById('log-battery');
+    if (batSel) batSel.value = entry.batteryId && batteries.some((b) => b.id === entry.batteryId) ? entry.batteryId : '';
+    document.getElementById('log-notes').value = entry.notes || '';
+    document.getElementById('log-form-card').classList.add('editing-highlight');
+    document.getElementById('log-form-heading').textContent = 'Edit Flight Entry';
+    document.getElementById('log-edit-badge').classList.remove('hidden');
+    document.getElementById('log-cancel-edit-btn').classList.remove('hidden');
+    document.getElementById('log-submit-btn').textContent = 'Save Changes';
+    renderLogbook();
+    document.getElementById('log-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('log-site').focus();
+    return;
+  }
+  const delBtn = e.target.closest('.delete-log-btn');
+  if (!delBtn) return;
+  const id = delBtn.getAttribute('data-log-id');
+  const idx = flightLogs.findIndex((entry) => entry.id === id);
+  if (idx === -1) return;
+  const [removed] = flightLogs.splice(idx, 1);
+  lastDeletedLog = { entry: removed, index: idx };
+  if (editingLogId === id) resetLogEditState();
+  saveState();
+  renderLogbook();
+  showToast('Flight entry deleted.', 'Undo', () => {
+    if (!lastDeletedLog) return;
+    flightLogs.splice(Math.min(lastDeletedLog.index, flightLogs.length), 0, lastDeletedLog.entry);
+    lastDeletedLog = null;
+    saveState();
+    renderLogbook();
+  });
+});
+
+document.getElementById('export-csv-btn').addEventListener('click', () => {
+  if (flightLogs.length === 0) return;
+  const headers = ['Date', 'Site', 'Aircraft', 'Operation Mode', 'Duration (min)', 'Battery', 'Notes'];
+  const rows = flightLogs.map((e) => [
+    e.date,
+    e.site,
+    e.aircraft,
+    e.mode === 'micro' ? 'Microdrone (< 250 g)' : OPERATION_MODES[e.mode] ? OPERATION_MODES[e.mode].name : e.mode,
+    e.duration,
+    e.batteryLabel || '',
+    e.notes || ''
+  ]);
+  const csv = [headers, ...rows].map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rpas-flight-log-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+// JSON Backup / Restore / Clear
+document.getElementById('export-json-btn').addEventListener('click', () => {
+  const payload = {
+    version: 20,
+    exportedAt: new Date().toISOString(),
+    theme: currentTheme,
+    weightClass: selectedWeightClass,
+    mode: selectedMode,
+    checked: Array.from(checkedIds),
+    customChecks,
+    reviewChecked: Array.from(reviewCheckedIds),
+    batteries,
+    examHistory,
+    logs: flightLogs,
+    atcPhone,
+    recencyDate,
+    siteState,
+    profiles: aircraftProfiles,
+    activeProfileId
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rpas-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showBackupStatus('JSON backup downloaded (including batteries, exam history & site settings).', false);
+});
+
+document.getElementById('import-json-btn').addEventListener('click', () => document.getElementById('import-json-input').click());
+document.getElementById('import-json-input').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+      if (parsed.theme === 'light' || parsed.theme === 'dark') currentTheme = parsed.theme;
+      if (WEIGHT_CLASSES[parsed.weightClass]) selectedWeightClass = parsed.weightClass;
+      if (OPERATION_MODES[parsed.mode]) selectedMode = parsed.mode;
+      checkedIds = new Set(Array.isArray(parsed.checked) ? parsed.checked : []);
+      if (Array.isArray(parsed.customChecks)) customChecks = parsed.customChecks;
+      if (Array.isArray(parsed.reviewChecked)) reviewCheckedIds = new Set(parsed.reviewChecked);
+      if (Array.isArray(parsed.batteries)) batteries = parsed.batteries;
+      if (Array.isArray(parsed.examHistory)) examHistory = parsed.examHistory;
+      if (Array.isArray(parsed.logs)) flightLogs = parsed.logs;
+      if (typeof parsed.atcPhone === 'string') atcPhone = parsed.atcPhone;
+      if (typeof parsed.recencyDate === 'string') recencyDate = parsed.recencyDate;
+      if (parsed.siteState && typeof parsed.siteState === 'object') {
+        siteState = { ...defaultSiteState(), ...parsed.siteState };
+        hydrateSiteInputsFromState();
+      }
+      if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) aircraftProfiles = parsed.profiles;
+      if (parsed.activeProfileId) activeProfileId = parsed.activeProfileId;
+      saveState();
+      syncActiveProfileToForms();
+      render();
+      showBackupStatus('Backup restored successfully.', false);
+    } catch {
+      showBackupStatus('Could not import file: invalid JSON backup.', true);
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('clear-data-btn').addEventListener('click', () => document.getElementById('clear-confirm-box').classList.remove('hidden'));
+document.getElementById('clear-confirm-no').addEventListener('click', () => document.getElementById('clear-confirm-box').classList.add('hidden'));
+document.getElementById('clear-confirm-yes').addEventListener('click', () => {
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  const fresh = defaultState();
+  currentTheme = fresh.theme;
+  selectedWeightClass = fresh.weightClass;
+  selectedMode = fresh.mode;
+  checkedIds = new Set();
+  customChecks = [];
+  reviewCheckedIds = new Set();
+  batteries = [];
+  examHistory = [];
+  flightLogs = [];
+  atcPhone = '';
+  recencyDate = '';
+  siteState = fresh.siteState;
+  flightAccumulatedMs = 0;
+  flightStartedAt = null;
+  if (flightTimerId !== null) { clearInterval(flightTimerId); flightTimerId = null; }
+  aircraftProfiles = fresh.profiles;
+  activeProfileId = fresh.activeProfileId;
+  document.getElementById('clear-confirm-box').classList.add('hidden');
+  hydrateSiteInputsFromState();
+  syncActiveProfileToForms();
+  renderFlightTimerDisplay();
+  render();
+  showBackupStatus('All local data cleared.', false);
+});
+
+// Modals
+const emergencyModal = document.getElementById('emergency-modal');
+const profilesModal = document.getElementById('profiles-modal');
+document.getElementById('emergency-open-btn').addEventListener('click', () => openModal(emergencyModal));
+document.getElementById('emergency-close-btn').addEventListener('click', () => closeModal(emergencyModal));
+emergencyModal.addEventListener('click', (e) => { if (e.target === emergencyModal) closeModal(emergencyModal); });
+
+document.getElementById('profiles-open-btn').addEventListener('click', () => openModal(profilesModal));
+document.getElementById('profiles-close-btn').addEventListener('click', () => closeModal(profilesModal));
+profilesModal.addEventListener('click', (e) => { if (e.target === profilesModal) closeModal(profilesModal); });
+
+document.getElementById('atc-phone-input').addEventListener('input', (e) => { atcPhone = e.target.value; updateAtcCallBtn(); saveState(); });
+document.getElementById('recency-date-input').addEventListener('change', (e) => { recencyDate = e.target.value; saveState(); renderRecency(); });
+
+document.getElementById('preset-buttons').addEventListener('click', (e) => {
+  const btn = e.target.closest('.preset-btn');
+  if (!btn) return;
+  const preset = DRONE_PRESETS[Number(btn.getAttribute('data-preset-idx'))];
+  if (!preset) return;
+  const newProf = { id: 'prof-' + Date.now(), ...preset, cycles: 0 };
+  aircraftProfiles.push(newProf);
+  activeProfileId = newProf.id;
+  syncActiveProfileToForms();
+  saveState();
+  render();
+});
+
+document.getElementById('profile-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const newProf = {
+    id: 'prof-' + Date.now(),
+    name: document.getElementById('prof-name').value.trim(),
+    weightClass: document.getElementById('prof-class').value,
+    reg: document.getElementById('prof-reg').value.trim() || 'Exempt (<250g)',
+    maxWind: Math.max(1, Number(document.getElementById('prof-wind').value) || 38),
+    decl: document.getElementById('prof-decl').value.trim(),
+    cycles: 0
+  };
+  aircraftProfiles.push(newProf);
+  activeProfileId = newProf.id;
+  syncActiveProfileToForms();
+  saveState();
+  e.target.reset();
+  render();
+});
+
+document.getElementById('profiles-list').addEventListener('click', (e) => {
+  const cycBtn = e.target.closest('.cycle-prof-btn');
+  if (cycBtn) {
+    const target = aircraftProfiles.find((p) => p.id === cycBtn.getAttribute('data-cycle-prof'));
+    if (target) { target.cycles = (Number(target.cycles) || 0) + 1; saveState(); renderProfilesModal(); }
+    return;
+  }
+  const selBtn = e.target.closest('.select-prof-btn');
+  if (selBtn) {
+    activeProfileId = selBtn.getAttribute('data-select-prof');
+    syncActiveProfileToForms();
+    saveState();
+    render();
+    return;
+  }
+  const delBtn = e.target.closest('.del-prof-btn');
+  if (delBtn && aircraftProfiles.length > 1) {
+    const delId = delBtn.getAttribute('data-del-prof');
+    aircraftProfiles = aircraftProfiles.filter((p) => p.id !== delId);
+    if (activeProfileId === delId) activeProfileId = aircraftProfiles[0].id;
+    syncActiveProfileToForms();
+    saveState();
+    render();
+  }
+});
+
+// v14 Helpers: Exam History, Solar/Civil Twilight, Kp Index, Batteries, Cheat Sheet
+function recordExamAttempt(label, score, total) {
+  if (!total) return;
+  examHistory.push({ date: new Date().toISOString().slice(0, 10), label, score, total, pct: Math.round((score / total) * 100) });
+  if (examHistory.length > 12) examHistory = examHistory.slice(-12);
+  saveState();
+}
+
+function renderExamHistory() {
+  const avgEl = document.getElementById('exam-avg-pill');
+  const chart = document.getElementById('exam-history-chart');
+  if (!avgEl || !chart) return;
+  if (examHistory.length === 0) {
+    avgEl.textContent = 'No attempts yet';
+    chart.innerHTML = '<div style="font-size:12px; color:var(--text-faint);">Complete a Quick 10 or 50-Q Exam to track your readiness trend.</div>';
+    return;
+  }
+  const avg = Math.round(examHistory.reduce((s, x) => s + x.pct, 0) / examHistory.length);
+  avgEl.textContent = `Avg: ${avg}% (${examHistory.length} runs)`;
+  chart.innerHTML = examHistory
+    .map((h) => {
+      const color = h.pct >= 80 ? 'var(--ok)' : h.pct >= 65 ? 'var(--warn)' : 'var(--danger)';
+      return `
+        <div style="flex:1; min-width:24px; text-align:center;">
+          <div style="font-size:10px; color:var(--text-muted); margin-bottom:3px;">${h.pct}%</div>
+          <div style="height:${Math.max(8, Math.round(h.pct * 0.48))}px; background:${color}; border-radius:5px 5px 2px 2px;" title="${escapeHtml(h.label)}: ${h.score}/${h.total} (${h.date})"></div>
+          <div style="font-size:9px; color:var(--text-faint); margin-top:3px;">${h.label === 'Full 50' ? '50Q' : '10Q'}</div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function calcSunTimes(lat, lng, date) {
+  const rad = Math.PI / 180;
+  const dayOfYear = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+  const decl = -23.44 * Math.cos(rad * (360 / 365) * (dayOfYear + 10));
+  const tzOffset = -date.getTimezoneOffset() / 60;
+  const lstm = 15 * tzOffset;
+  const b = rad * (360 / 365) * (dayOfYear - 81);
+  const eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+  const tc = 4 * (lng - lstm) + eot;
+  const solarNoon = 12 - tc / 60;
+  function hourAngle(zenithDeg) {
+    const cosH = (Math.cos(rad * zenithDeg) - Math.sin(rad * lat) * Math.sin(rad * decl)) / (Math.cos(rad * lat) * Math.cos(rad * decl));
+    if (cosH > 1 || cosH < -1) return null;
+    return Math.acos(cosH) / rad / 15;
+  }
+  function fmt(h) {
+    if (h === null) return 'N/A';
+    let mins = Math.round(((h % 24) + 24) % 24 * 60);
+    const hh = Math.floor(mins / 60) % 24;
+    const mm = mins % 60;
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+  const haSun = hourAngle(90.833);
+  const haCiv = hourAngle(96);
+  return {
+    sunrise: haSun !== null ? fmt(solarNoon - haSun) : 'N/A',
+    sunset: haSun !== null ? fmt(solarNoon + haSun) : 'N/A',
+    twilightEnd: haCiv !== null ? fmt(solarNoon + haCiv) : 'N/A'
+  };
+}
+
+function renderSolar() {
+  const raw = document.getElementById('site-coords-input').value.trim();
+  const parts = raw.split(',').map((s) => Number(s.trim()));
+  const lat = parts.length === 2 && !Number.isNaN(parts[0]) ? parts[0] : 49.1747;
+  const lng = parts.length === 2 && !Number.isNaN(parts[1]) ? parts[1] : -123.1516;
+  const res = calcSunTimes(lat, lng, new Date());
+  document.getElementById('solar-sun-times').textContent = `${res.sunrise} / ${res.sunset}`;
+  document.getElementById('solar-twilight').textContent = `Ends ${res.twilightEnd} local`;
+}
+
+function renderBatteries() {
+  const list = document.getElementById('battery-list');
+  if (!list) return;
+  if (batteries.length === 0) {
+    list.innerHTML = '<div style="font-size:11.5px; color:var(--text-faint);">No individual batteries tracked yet.</div>';
+    return;
+  }
+  list.innerHTML = batteries
+    .map((b) => `
+      <div class="row" style="padding:7px 9px; border-radius:9px; border:1px solid var(--border); background:var(--surface);">
+        <div style="font-size:12px;">
+          <strong>${escapeHtml(b.label)}</strong> • <span class="mono">${b.cycles} cyc</span>
+          <span style="font-size:11px; color:${b.stored ? 'var(--ok)' : 'var(--warn)'}; margin-left:6px;">${b.stored ? 'Storage OK' : 'Charged'}</span>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button type="button" data-bat-cyc="${b.id}" class="bat-cyc-btn btn" style="padding:3px 7px; font-size:11px;">+1</button>
+          <button type="button" data-bat-store="${b.id}" class="bat-store-btn btn" style="padding:3px 7px; font-size:11px;">${b.stored ? 'Mark Charged' : 'Mark Stored'}</button>
+          <button type="button" data-bat-del="${b.id}" class="bat-del-btn btn btn-danger" style="padding:3px 7px; font-size:11px;">✕</button>
+        </div>
+      </div>
+    `)
+    .join('');
+}
+
+document.getElementById('solar-calc-btn').addEventListener('click', renderSolar);
+document.getElementById('kp-fetch-btn').addEventListener('click', () => {
+  const el = document.getElementById('kp-value');
+  el.textContent = 'Checking...';
+  fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json')
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then((rows) => {
+      const last = Array.isArray(rows) && rows.length > 1 ? rows[rows.length - 1] : null;
+      const kp = last ? Number(last[1]) : NaN;
+      if (Number.isNaN(kp)) throw new Error('Bad Kp');
+      const status = kp >= 5 ? 'Storm (GPS Risk)' : kp >= 4 ? 'Active' : 'Nominal';
+      el.textContent = `Kp ${kp.toFixed(1)} • ${status}`;
+      el.style.color = kp >= 5 ? 'var(--danger)' : kp >= 4 ? 'var(--warn)' : 'var(--ok)';
+    })
+    .catch(() => {
+      el.textContent = 'Offline (Check NOAA)';
+      el.style.color = 'var(--text-muted)';
+    });
+});
+
+document.getElementById('battery-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const label = document.getElementById('bat-label').value.trim();
+  const cycles = Math.max(0, Number(document.getElementById('bat-cycles').value) || 0);
+  if (!label) return;
+  batteries.push({ id: 'bat-' + Date.now(), label, cycles, stored: true });
+  saveState();
+  e.target.reset();
+  renderBatteries();
+  renderLogbook();
+});
+
+document.getElementById('battery-list').addEventListener('click', (e) => {
+  const cyc = e.target.closest('.bat-cyc-btn');
+  if (cyc) {
+    const b = batteries.find((x) => x.id === cyc.getAttribute('data-bat-cyc'));
+    if (b) { b.cycles += 1; saveState(); renderBatteries(); renderLogbook(); }
+    return;
+  }
+  const st = e.target.closest('.bat-store-btn');
+  if (st) {
+    const b = batteries.find((x) => x.id === st.getAttribute('data-bat-store'));
+    if (b) { b.stored = !b.stored; saveState(); renderBatteries(); }
+    return;
+  }
+  const del = e.target.closest('.bat-del-btn');
+  if (del) {
+    batteries = batteries.filter((x) => x.id !== del.getAttribute('data-bat-del'));
+    saveState();
+    renderBatteries();
+    renderLogbook();
+  }
+});
+
+const refModal = document.getElementById('ref-modal');
+document.getElementById('am-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.am-tab-btn');
+  if (!btn) return;
+  const target = btn.getAttribute('data-am-tab');
+  document.querySelectorAll('.am-tab-btn').forEach((b) => {
+    const isCurrent = b === btn;
+    b.classList.toggle('active', isCurrent);
+    b.setAttribute('aria-selected', String(isCurrent));
+  });
+  document.querySelectorAll('.am-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'am-panel-' + target));
+});
+document.getElementById('ref-open-btn').addEventListener('click', () => openModal(refModal));
+document.getElementById('ref-close-btn').addEventListener('click', () => closeModal(refModal));
+refModal.addEventListener('click', (e) => { if (e.target === refModal) closeModal(refModal); });
+
+const origRenderQuiz = renderQuiz;
+renderQuiz = function () {
+  origRenderQuiz();
+  renderExamHistory();
+};
+const origRender = render;
+render = function () {
+  origRender();
+  renderSolar();
+  renderBatteries();
+  renderExamHistory();
+};
+
+// v15 Clearance & Authority Router
+const CLEARANCE_ROUTES = {
+  controlled: {
+    label: 'Controlled Airspace',
+    authority: 'NAV CANADA (via NAV Drone)',
+    rule: 'CAR 901.71 • Class C, D, or E Controlled Airspace (Small/Medium RPAS ≥ 250 g)',
+    steps: [
+      'Confirm your aircraft holds an active 922.04 safety assurance declaration.',
+      'Submit an RPAS Flight Authorization request in NAV Drone (automatic or up to 48h for complex requests).',
+      'Keep ATC phone number saved in your Emergency modal for active flights.'
+    ],
+    linkText: 'Open NAV Drone Portal',
+    linkUrl: 'https://portal.navdrone.ca/'
+  },
+  aerodrome: {
+    label: 'Airport / Heliport',
+    authority: 'Aerodrome Operator (via CFS / NRC Tool)',
+    rule: 'CAR 901.73 • Within 5.6 km (3 NM) of Certified Airport or 1.9 km (1 NM) of Heliport',
+    steps: [
+      'Check the NRC Drone Site Selection Tool or Canada Flight Supplement (CFS) for the site’s established procedure.',
+      'Contact the airport or heliport manager directly to coordinate your flight window and altitude.',
+      'Monitor local ATF/MF traffic if equipped with a ROC-A certified VHF radio.'
+    ],
+    linkText: 'Open NRC Airspace Map',
+    linkUrl: 'https://nrc.canada.ca/en/drone-tool/'
+  },
+  military: {
+    label: 'Military (< 5.6 km)',
+    authority: 'Department of National Defence (DND) + SFOC-RPAS',
+    rule: 'CAR 901.47(3) • Within 5.6 km (3 NM) of a Military Aerodrome',
+    steps: [
+      'Contact the base Wing Operations / Air Traffic Services unit listed in the CFS.',
+      'Obtain written DND permission and an SFOC-RPAS before operating within 3 NM.'
+    ],
+    linkText: 'Transport Canada SFOC Info',
+    linkUrl: 'https://tc.canada.ca/en/aviation/drone-safety/drone-pilot-licensing/get-permission-special-drone-operations'
+  },
+  sfoc: {
+    label: 'Advertised Event / SFOC',
+    authority: 'Transport Canada RPAS Centre',
+    rule: 'CAR 903.01 • Advertised Events (incl. Microdrones < 250 g), > 400 ft AGL, > 150 kg, or Complex BVLOS',
+    steps: [
+      'Obtain written permission from the event organizer and landowner (if applicable).',
+      'Complete the SFOC-RPAS application form (AC 903-002) and email TC.RPASCentre-CentreSATP.TC@tc.gc.ca.',
+      'Apply early — processing fees and working-day service standards apply.'
+    ],
+    linkText: 'Apply for SFOC-RPAS (TC)',
+    linkUrl: 'https://tc.canada.ca/en/aviation/drone-safety/drone-pilot-licensing/get-permission-special-drone-operations'
+  },
+  parks: {
+    label: 'National Park',
+    authority: 'Parks Canada Field Unit Superintendent',
+    rule: 'National Parks Aircraft Access Regulations • Applies to ALL drones (incl. Microdrones)',
+    steps: [
+      'Recreational drone flights are strictly prohibited in all Parks Canada places (fines up to $25,000).',
+      'For commercial filming, research, or public safety, request a Restricted Activity / Film Permit from the specific park superintendent.'
+    ],
+    linkText: 'Parks Canada Drone Rules',
+    linkUrl: 'https://parks.canada.ca/voyage-travel/regles-rules/drones'
+  },
+  incident: {
+    label: 'Incident / Unsafe Flight',
+    authority: 'Transport Canada / TSB Canada',
+    rule: 'Mandatory reporting for serious injury, fatality, or manned-aircraft collision',
+    steps: [
+      'If a flyaway enters controlled airspace, call local ATC immediately.',
+      'For serious injuries or collisions with manned aircraft, notify the Transportation Safety Board (TSB).',
+      'Report unsafe operations or airspace occurrences via Transport Canada.'
+    ],
+    linkText: 'Report Drone Incident (TC)',
+    linkUrl: 'https://tc.canada.ca/en/aviation/drone-safety/report-drone-incident'
+  }
+};
+
+let activeClearanceKey = 'controlled';
+
+function buildClearanceTemplate(route) {
+  const prof = getActiveProfile();
+  const site = document.getElementById('site-name-input').value.trim() || '[Site Name]';
+  const coords = document.getElementById('site-coords-input').value.trim() || '[Lat, Lng]';
+  const alt = document.getElementById('calc-altitude').value || '250';
+  const today = new Date().toISOString().slice(0, 10);
+  return [
+    `Subject: RPAS Flight Authorization / Coordination Request — ${site} (${today})`,
+    `Authority: ${route.authority}`,
+    `Aircraft: ${prof ? `${prof.name} (Reg: ${prof.reg || 'Micro'}, Decl: ${prof.decl || 'N/A'})` : 'RPAS'}`,
+    `Location: ${site} | Coordinates: ${coords}`,
+    `Planned Altitude: Up to ${alt} ft AGL | Mode: ${selectedWeightClass === 'micro' ? 'Microdrone (<250 g)' : OPERATION_MODES[selectedMode].name}`,
+    `Pilot Contact: [Your Name / Phone / TC Certificate #]`
+  ].join('\n');
+}
+
+function renderClearanceModal() {
+  const tabsEl = document.getElementById('clearance-tabs');
+  const bodyEl = document.getElementById('clearance-body');
+  if (!tabsEl || !bodyEl) return;
+
+  tabsEl.innerHTML = Object.entries(CLEARANCE_ROUTES)
+    .map(([k, r]) => `<button type="button" role="tab" aria-selected="${k === activeClearanceKey}" data-clr-key="${k}" class="clr-tab-btn mode-pill ${k === activeClearanceKey ? 'active' : ''}">${r.label}</button>`)
+    .join('');
+
+  const route = CLEARANCE_ROUTES[activeClearanceKey];
+  const templateText = buildClearanceTemplate(route);
+
+  bodyEl.innerHTML = `
+    <div class="subcard">
+      <div class="label-caps" style="color:var(--ok);">Contact Authority</div>
+      <div style="font-size:15px; font-weight:700; margin-top:2px;">${route.authority}</div>
+      <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">${route.rule}</div>
+    </div>
+    <div class="subcard">
+      <div class="label-caps" style="margin-bottom:6px;">Required Steps</div>
+      <ol style="margin:0; padding-left:18px; font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px;">
+        ${route.steps.map((s) => `<li>${s}</li>`).join('')}
+      </ol>
+      <div style="margin-top:10px;">
+        <a href="${route.linkUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${route.linkText}</a>
+      </div>
+    </div>
+    <div class="subcard stack-sm">
+      <div class="row">
+        <span class="label-caps">Pre-Filled Request Template</span>
+        <button id="copy-clearance-btn" type="button" class="btn" style="padding:4px 9px; font-size:11px;">Copy Template</button>
+      </div>
+      <textarea id="clearance-template-box" rows="6" readonly style="font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; resize:vertical;">${escapeHtml(templateText)}</textarea>
+      <span id="clearance-copy-status" class="hidden" style="font-size:11.5px; color:var(--ok);">Template copied to clipboard.</span>
+    </div>
+  `;
+}
+
+const clearanceModal = document.getElementById('clearance-modal');
+function openClearanceModal() {
+  renderClearanceModal();
+  openModal(clearanceModal);
+}
+document.getElementById('clearance-open-btn').addEventListener('click', openClearanceModal);
+document.getElementById('site-clearance-btn').addEventListener('click', openClearanceModal);
+document.getElementById('clearance-close-btn').addEventListener('click', () => closeModal(clearanceModal));
+clearanceModal.addEventListener('click', (e) => { if (e.target === clearanceModal) closeModal(clearanceModal); });
+
+document.getElementById('clearance-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.clr-tab-btn');
+  if (!btn) return;
+  activeClearanceKey = btn.getAttribute('data-clr-key');
+  renderClearanceModal();
+});
+
+document.getElementById('clearance-body').addEventListener('click', (e) => {
+  if (e.target.id !== 'copy-clearance-btn') return;
+  const box = document.getElementById('clearance-template-box');
+  const status = document.getElementById('clearance-copy-status');
+  if (!box) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(box.value).then(() => status.classList.remove('hidden')).catch(() => {
+      box.select(); document.execCommand('copy'); status.classList.remove('hidden');
+    });
+  } else {
+    box.select(); document.execCommand('copy'); status.classList.remove('hidden');
+  }
+});
+
+hydrateSiteInputsFromState();
+syncActiveProfileToForms();
+renderFlightTimerDisplay();
+if (flightStartedAt !== null) startFlightTimerLoop();
+startQuizSession('quick');
+render();
