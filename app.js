@@ -54,6 +54,11 @@ const OPERATION_MODES = {
     id: 'evlos', name: 'EVLOS', standard: 'CARs Part IX (EVLOS)',
     airspace: 'Uncontrolled airspace only', bystanders: '≥ 30 m (100 ft) horizontal', sight: 'Certified VO • ≤ 3.7 km (2 NM)',
     extraCheck: { id: 'mode-evlos', label: 'Visual Observer (VO) briefed & certified', detail: 'VO holds at least a Basic RPAS certificate, maintains direct comms with pilot, and stays within 3.7 km (2 NM) of aircraft.' }
+  },
+  complex: {
+    id: 'complex', name: 'Level 1 Complex (BVLOS)', standard: 'CARs Part IX • RPOC + BVLOS',
+    airspace: 'Uncontrolled (Class G) • > 5.6 km airport', bystanders: 'Sparsely populated (≥ 1 km populated area)', sight: 'Lower-Risk BVLOS • ≤ 400 ft AGL • DAA',
+    extraCheck: { id: 'mode-complex', label: 'RPOC, Level 1 Complex cert & Pre-Validated Declaration active', detail: 'Operating under an active RPAS Operator Certificate (RPOC), Level 1 Complex pilot certificate (18+), pre-validated 922 BVLOS declaration, and verified Detect-and-Avoid / lost-link contingency plan.' }
   }
 };
 
@@ -163,7 +168,19 @@ const QUIZ_QUESTIONS = [
   { domain: 'Systems & Theory', tag: 'RPAS Systems • GNSS Dilution', question: 'What does a high HDOP (Horizontal Dilution of Precision) or low satellite count indicate during pre-flight?', options: ['Stronger GPS accuracy', 'Poor satellite geometry and degraded horizontal position accuracy', 'Higher wind resistance', 'A fully charged flight battery'], correctIndex: 1, explanation: 'Lower HDOP means better satellite geometry; high HDOP means degraded GPS positioning accuracy.' },
   { domain: 'Systems & Theory', tag: 'RPAS Systems • C2 Link Frequency', question: 'Compared to 5.8 GHz, how does a 2.4 GHz command-and-control (C2) radio link generally behave?', options: ['Shorter range and worse obstacle penetration', 'Longer range and better obstacle penetration, though more prone to Wi-Fi congestion in urban areas', 'Works only underground', 'Requires no line-of-sight at all'], correctIndex: 1, explanation: 'Lower frequencies (2.4 GHz) travel farther and penetrate light foliage better than 5.8 GHz, but share spectrum with urban Wi-Fi.' },
   { domain: 'Systems & Theory', tag: 'Human Factors • Tunnel Vision', question: 'Fixating on the controller camera feed while losing awareness of approaching manned aircraft or bystanders is an example of:', options: ['Positive transfer', 'Loss of situational awareness / cognitive tunnelling', 'Effective crew resource management', 'Spatial orientation'], correctIndex: 1, explanation: 'Screen fixation degrades situational awareness—pilots must keep primary focus on the aircraft and surrounding airspace in VLOS.' },
-  { domain: 'Systems & Theory', tag: 'Theory of Flight • Multi-Rotor Yaw', question: 'How does a standard quadcopter generate yaw (rotation around its vertical axis)?', options: ['By tilting the camera gimbal left or right', 'By varying the speed (torque) between clockwise and counter-clockwise spinning motor pairs', 'By reversing all four propellers simultaneously', 'By shifting the battery pack'], correctIndex: 1, explanation: 'Quadcopters yaw by increasing torque on one diagonal pair (e.g., CW motors) while decreasing torque on the opposite (CCW) pair.' }
+  { domain: 'Systems & Theory', tag: 'Theory of Flight • Multi-Rotor Yaw', question: 'How does a standard quadcopter generate yaw (rotation around its vertical axis)?', options: ['By tilting the camera gimbal left or right', 'By varying the speed (torque) between clockwise and counter-clockwise spinning motor pairs', 'By reversing all four propellers simultaneously', 'By shifting the battery pack'], correctIndex: 1, explanation: 'Quadcopters yaw by increasing torque on one diagonal pair (e.g., CW motors) while decreasing torque on the opposite (CCW) pair.' },
+
+  // LEVEL 1 COMPLEX / LOWER-RISK BVLOS (10)
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Minimum Age & Cert', question: 'What is the minimum age to hold a Transport Canada Pilot Certificate — Level 1 Complex Operations?', options: ['14 years old', '16 years old', '18 years old', '21 years old'], correctIndex: 2, explanation: 'Level 1 Complex Operations requires a minimum age of 18 (compared to 14 for Basic and 16 for Advanced).' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • RPOC Requirement', question: 'In addition to a Level 1 Complex Pilot Certificate, what organizational certificate is required to conduct Lower-Risk BVLOS operations without an SFOC?', options: ['A Basic Flight Reviewer Rating', 'An RPAS Operator Certificate (RPOC)', 'A Commercial Pilot Licence (CPL)', 'No operator certificate is needed for drones under 25 kg'], correctIndex: 1, explanation: 'Under CARs Part IX Level 1 Complex rules, the organization/operator must hold a valid RPAS Operator Certificate (RPOC) with documented SOPs and safety management processes.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Airspace & Ceiling', question: 'Where may Lower-Risk BVLOS operations under Level 1 Complex privileges be conducted without an SFOC?', options: ['Inside Class C controlled airspace up to 1,000 ft AGL', 'In uncontrolled (Class G) airspace, at or below 400 ft (122 m) AGL, away from aerodromes and populated areas', 'Anywhere in Canada if the drone has a 922.04 declaration', 'Directly over downtown cores if flying below 200 ft AGL'], correctIndex: 1, explanation: 'Lower-Risk BVLOS under Level 1 Complex is limited to uncontrolled (Class G) airspace, ≤ 400 ft AGL, in sparsely populated areas away from aerodromes.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Ground Risk Separation', question: 'Under Transport Canada Lower-Risk BVLOS (Level 1 Complex) rules, how far must operations generally remain from populated areas?', options: ['At least 30 m (100 ft)', 'At least 152.4 m (500 ft)', 'At least 1 km from populated areas (or within sparsely populated areas as defined in CARs Part IX)', 'No distance limit if flying under 25 kg'], correctIndex: 2, explanation: 'Lower-Risk BVLOS keeps ground risk low by operating in sparsely populated areas at least 1 km away from populated areas (with specific rules for sparsely populated / remote sites).' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Pre-Validated Declaration', question: 'What type of Transport Canada RPAS safety assurance declaration is required for an aircraft conducting Level 1 Complex BVLOS operations?', options: ['No declaration is required', 'A manufacturer Pre-Validated Declaration (PVD) accepted by Transport Canada for the applicable BVLOS / weight category', 'Only a 922.04 controlled-airspace self-declaration', 'A visual inspection note in the pilot logbook'], correctIndex: 1, explanation: 'Higher-risk operations such as Lower-Risk BVLOS and medium RPAS near/over people require a Pre-Validated Declaration (PVD) reviewed by Transport Canada.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Detect and Avoid (DAA)', question: 'During a BVLOS flight where the pilot cannot visually see the aircraft or surrounding airspace, how is collision risk with manned aircraft mitigated?', options: ['By flying at maximum throttle to minimize flight time', 'Through an approved Detect-and-Avoid (DAA) system or strategic/tactical airspace deconfliction procedures defined in the RPOC', 'By turning off navigation lights to save battery', 'By relying solely on the forward FPV camera'], correctIndex: 1, explanation: 'BVLOS operations require verified Detect-and-Avoid (DAA) capabilities and/or defined airspace deconfliction procedures under the operator’s RPOC.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Weight Limit', question: 'What is the maximum operating weight of an RPAS covered under the CARs Part IX Medium / Level 1 Complex framework without requiring an SFOC?', options: ['25 kg', '55 kg', '150 kg', '250 kg'], correctIndex: 2, explanation: 'CARs Part IX covers Small (250 g–25 kg) and Medium (> 25 kg up to 150 kg) RPAS; aircraft over 150 kg require an SFOC-RPAS.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Ground School', question: 'Before taking the Transport Canada Level 1 Complex written exam, what training prerequisite applies?', options: ['None — self-study only', 'Completion of at least 20 hours of RPAS ground school from a recognized training provider', '100 hours of manned Cessna 172 flight time', 'Holding an Airline Transport Pilot Licence'], correctIndex: 1, explanation: 'Level 1 Complex candidates must complete a minimum of 20 hours of RPAS ground school before writing the Level 1 Complex exam and completing a flight review.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Aerodrome Separation', question: 'During a Lower-Risk BVLOS flight under Level 1 Complex rules (without an SFOC), what minimum distance must be maintained from certified airports and heliports?', options: ['1.9 km from airports and 0.5 km from heliports', 'At least 5.6 km (3 NM) from certified airports and 1.9 km (1 NM) from certified heliports', '30 m from any runway threshold', 'No separation is required if below 400 ft AGL'], correctIndex: 1, explanation: 'Lower-Risk BVLOS must remain outside 5.6 km (3 NM) of certified airports and 1.9 km (1 NM) of certified heliports to stay clear of manned traffic patterns.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • C2 Link & Lost-Link Planning', question: 'Why is pre-flight C2 (Command and Control) link budget and lost-link contingency planning critical in BVLOS operations?', options: ['Because BVLOS drones cannot use GPS', 'Because terrain, range, and RF interference can sever the C2 link out of sight, requiring predictable autonomous failsafe behaviour and pre-planned contingency landing zones', 'Because Transport Canada bans Return-to-Home in BVLOS', 'Only to improve video recording quality'], correctIndex: 1, explanation: 'Out of visual line-of-sight, reliable C2 coverage analysis and deterministic lost-link/flight-termination contingencies are essential to prevent flyaways and airspace incursions.' }
 ];
 
 const EMERGENCY_PROCEDURES = [
@@ -212,6 +229,7 @@ function defaultPerfState() {
 function defaultState() {
   return {
     theme: 'dark',
+    lang: 'en',
     weightClass: 'small',
     mode: 'controlled',
     checked: [],
@@ -256,6 +274,7 @@ function loadState() {
       : { accumulatedMs: 0, startedAt: null };
     return {
       theme: ['dark', 'light', 'nvg'].includes(parsed.theme) ? parsed.theme : 'dark',
+      lang: parsed.lang === 'fr' ? 'fr' : 'en',
       weightClass: WEIGHT_CLASSES[parsed.weightClass] ? parsed.weightClass : 'small',
       mode: OPERATION_MODES[parsed.mode] ? parsed.mode : 'controlled',
       checked: Array.isArray(parsed.checked) ? parsed.checked : [],
@@ -288,6 +307,7 @@ function saveState() {
       STORAGE_KEY,
       JSON.stringify({
         theme: currentTheme,
+        lang: currentLang,
         weightClass: selectedWeightClass,
         mode: selectedMode,
         checked: Array.from(checkedIds),
@@ -318,6 +338,7 @@ function saveState() {
 
 const initial = loadState();
 let currentTheme = initial.theme;
+let currentLang = initial.lang;
 let activeTab = 'checklist';
 let selectedWeightClass = initial.weightClass;
 let selectedMode = initial.mode;
@@ -542,7 +563,13 @@ function startQuizSession(format) {
   quizScore = 0;
   selectedOption = null;
   quizSubmitted = false;
-  activeQuestionList = shuffleIndices(format === 'exam' ? 50 : 10);
+  if (format === 'complex') {
+    activeQuestionList = QUIZ_QUESTIONS
+      .map((q, i) => (q.domain === 'Level 1 Complex' ? i : -1))
+      .filter((i) => i !== -1);
+  } else {
+    activeQuestionList = shuffleIndices(format === 'exam' ? 50 : 10);
+  }
 
   if (format === 'exam') {
     examSecondsLeft = 60 * 60;
@@ -1206,6 +1233,7 @@ function renderFlightReviewPrep() {
 function renderQuiz() {
   document.getElementById('quiz-mode-quick').classList.toggle('active', quizFormat === 'quick');
   document.getElementById('quiz-mode-exam').classList.toggle('active', quizFormat === 'exam');
+  document.getElementById('quiz-mode-complex')?.classList.toggle('active', quizFormat === 'complex');
   document.getElementById('quiz-mode-review').classList.toggle('active', quizFormat === 'review');
 
   const quizSub = document.getElementById('quiz-subview');
@@ -1246,7 +1274,11 @@ function renderQuiz() {
         .join('');
     }
   } else {
-    statusLabel.textContent = isReviewMode ? 'Targeted Review • Instant Feedback' : 'Quick 10 • Instant Feedback';
+    statusLabel.textContent = isReviewMode
+      ? 'Targeted Review • Instant Feedback'
+      : quizFormat === 'complex'
+        ? 'Level 1 Complex (BVLOS) • 10 Qs'
+        : 'Quick 10 • Instant Feedback';
     scoreEl.textContent = `Score: ${quizScore} / ${totalActive}`;
     timerEl.classList.add('hidden');
     navGrid.classList.add('hidden');
@@ -1579,12 +1611,35 @@ document.getElementById('custom-checks-list').addEventListener('click', (e) => {
   }
 });
 
-// GPS & Live Weather Fetch (Open-Meteo HTTPS)
+// GPS, Live Weather & 6-Hour Hourly Forecast (Open-Meteo HTTPS)
+let latestForecastHours = [];
+
+function renderForecastStrip() {
+  const grid = document.getElementById('forecast-grid');
+  if (!grid) return;
+  if (!latestForecastHours.length) return;
+  const maxWind = Math.max(1, Number(document.getElementById('calc-max-wind')?.value) || 38);
+  grid.innerHTML = latestForecastHours
+    .map((h) => {
+      const pct = Math.round((h.gust / maxWind) * 100);
+      const cls = pct > 100 ? 'danger' : pct >= 75 ? 'warn' : '';
+      return `
+        <div class="fc-card ${cls}">
+          <span class="fc-time">${escapeHtml(h.time)}</span>
+          <span class="fc-gust">${h.gust} km/h</span>
+          <span class="fc-meta">Avg ${h.wind} • ${h.temp}°C</span>
+          <span class="fc-meta">${h.precip}% precip</span>
+        </div>
+      `;
+    })
+    .join('');
+}
+
 function fetchLiveWeatherForCoords(lat, lng) {
   const status = document.getElementById('gps-status');
   status.classList.remove('hidden');
-  status.textContent = 'Fetching live surface wind from Open-Meteo...';
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kmh`)
+  status.textContent = currentLang === 'fr' ? 'Chargement de la météo et prévisions 6h (Open-Meteo)...' : 'Fetching live wind & 6h forecast from Open-Meteo...';
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation_probability&forecast_hours=7&timezone=auto&wind_speed_unit=kmh`)
     .then((r) => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
@@ -1605,15 +1660,29 @@ function fetchLiveWeatherForCoords(lat, lng) {
         tempEl.value = Math.round(Number(temp));
         perfState.temp = Number(tempEl.value);
       }
+      if (data.hourly && Array.isArray(data.hourly.time)) {
+        latestForecastHours = data.hourly.time.slice(0, 6).map((t, i) => ({
+          time: String(t).slice(11, 16) || `+${i}h`,
+          wind: Math.round(Number(data.hourly.wind_speed_10m?.[i]) || 0),
+          gust: Math.round(Number(data.hourly.wind_gusts_10m?.[i]) || 0),
+          temp: Math.round(Number(data.hourly.temperature_2m?.[i]) || 0),
+          precip: Math.round(Number(data.hourly.precipitation_probability?.[i]) || 0)
+        }));
+        renderForecastStrip();
+      }
       captureSiteInputsToState();
       renderSiteCalculator();
       if (typeof renderPerformanceCalc === 'function') renderPerformanceCalc();
-      status.textContent = `Live weather applied: ${steady} km/h (gusts ${gusts} km/h) from ${dir}°, ${temp} °C.`;
+      status.textContent = `Live weather & 6h forecast applied: ${steady} km/h (gusts ${gusts} km/h) from ${dir}°, ${temp} °C.`;
     })
     .catch(() => {
       status.textContent = 'Offline or live weather unavailable — enter wind manually or paste a METAR below.';
     });
 }
+
+document.getElementById('forecast-fetch-btn')?.addEventListener('click', () => {
+  document.getElementById('live-wx-btn')?.click();
+});
 
 document.getElementById('gps-btn').addEventListener('click', () => {
   const status = document.getElementById('gps-status');
@@ -1811,6 +1880,7 @@ document.getElementById('reset-btn').addEventListener('click', () => {
 // Exam & Flight Review Prep Events
 document.getElementById('quiz-mode-quick').addEventListener('click', () => startQuizSession('quick'));
 document.getElementById('quiz-mode-exam').addEventListener('click', () => startQuizSession('exam'));
+document.getElementById('quiz-mode-complex')?.addEventListener('click', () => startQuizSession('complex'));
 document.getElementById('quiz-mode-review').addEventListener('click', () => startQuizSession('review'));
 document.getElementById('quiz-reset-btn').addEventListener('click', () => startQuizSession(quizFormat));
 
@@ -1878,7 +1948,7 @@ document.getElementById('quiz-card').addEventListener('click', (e) => {
   }
   if (e.target.id === 'exam-confirm-submit-btn') { examSubmitConfirmOpen = false; gradePracticeExam(); return; }
   if (e.target.id === 'exam-cancel-submit-btn') { examSubmitConfirmOpen = false; renderQuiz(); return; }
-  if (e.target.id === 'quiz-next-btn') { quizIndex += 1; selectedOption = null; if (quizIndex >= activeQuestionList.length && !isReviewMode) recordExamAttempt('Quick 10', quizScore, activeQuestionList.length); renderQuiz(); return; }
+  if (e.target.id === 'quiz-next-btn') { quizIndex += 1; selectedOption = null; if (quizIndex >= activeQuestionList.length && !isReviewMode) recordExamAttempt(quizFormat === 'complex' ? 'L1 Complex' : 'Quick 10', quizScore, activeQuestionList.length); renderQuiz(); return; }
   if (e.target.id === 'quiz-review-missed') {
     stopExamTimer();
     activeQuestionList = [...missedIndices];
@@ -2042,9 +2112,10 @@ document.getElementById('export-csv-btn').addEventListener('click', () => {
 // JSON Backup / Restore / Clear
 document.getElementById('export-json-btn').addEventListener('click', () => {
   const payload = {
-    version: 21,
+    version: 23,
     exportedAt: new Date().toISOString(),
     theme: currentTheme,
+    lang: currentLang,
     weightClass: selectedWeightClass,
     mode: selectedMode,
     checked: Array.from(checkedIds),
@@ -2085,6 +2156,7 @@ document.getElementById('import-json-input').addEventListener('change', (e) => {
       const parsed = JSON.parse(String(reader.result));
       if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
       if (['dark', 'light', 'nvg'].includes(parsed.theme)) currentTheme = parsed.theme;
+      if (parsed.lang === 'en' || parsed.lang === 'fr') currentLang = parsed.lang;
       if (WEIGHT_CLASSES[parsed.weightClass]) selectedWeightClass = parsed.weightClass;
       if (OPERATION_MODES[parsed.mode]) selectedMode = parsed.mode;
       checkedIds = new Set(Array.isArray(parsed.checked) ? parsed.checked : []);
@@ -3058,15 +3130,91 @@ document.getElementById('pwa-install-btn')?.addEventListener('click', async () =
   document.getElementById('pwa-install-btn')?.classList.add('hidden');
 });
 
+// Bilingual EN / FR Support (Canadian CARs Part IX)
+const I18N = {
+  en: {
+    btn_emergency: 'Emergency',
+    btn_clearance: 'Clearance',
+    btn_aidememoire: 'Aide-Mémoire',
+    btn_fleet: 'Fleet & Crew',
+    telem_wind: 'Wind Load',
+    telem_twilight: 'Civil Twilight',
+    telem_risk: 'Risk Score',
+    telem_kp: 'Kp Index',
+    telem_net: 'Network',
+    tab_checklist: 'Checklist',
+    tab_site: 'Site & Wind',
+    tab_logbook: 'Logbook',
+    tab_exam: 'Exam',
+    lbl_icing: 'Icing or expected icing conditions present',
+    hdr_forecast: '6-Hour Wind & Gust Forecast',
+    sub_forecast: 'Hourly gusts vs. aircraft limit • Auto-loads with Fetch Live Wind',
+    btn_load_forecast: 'Load 6h Forecast',
+    msg_forecast_empty: 'Tap "Load 6h Forecast" or "Fetch Live Wind" to view upcoming hourly gusts and precipitation.',
+    hdr_exam: 'Advanced & Level 1 Complex Exam Prep'
+  },
+  fr: {
+    btn_emergency: 'Urgence',
+    btn_clearance: 'Autorisation',
+    btn_aidememoire: 'Aide-Mémoire',
+    btn_fleet: 'Flotte & Équipage',
+    telem_wind: 'Charge vent',
+    telem_twilight: 'Crépuscule civil',
+    telem_risk: 'Risque',
+    telem_kp: 'Indice Kp',
+    telem_net: 'Réseau',
+    tab_checklist: 'Vérifications',
+    tab_site: 'Site & Vent',
+    tab_logbook: 'Carnet de vol',
+    tab_exam: 'Examen',
+    lbl_icing: 'Conditions de givrage présentes ou prévues',
+    hdr_forecast: 'Prévisions vent & rafales (6 h)',
+    sub_forecast: 'Rafales horaires vs limite de l’appareil • Chargé avec Météo en direct',
+    btn_load_forecast: 'Charger prévisions 6 h',
+    msg_forecast_empty: 'Appuyez sur « Charger prévisions 6 h » pour voir les rafales et précipitations à venir.',
+    hdr_exam: 'Examen Avancé & Complexe Niveau 1 (BVLOS)'
+  }
+};
+
+function applyLanguage() {
+  const dict = I18N[currentLang] || I18N.en;
+  document.documentElement.setAttribute('lang', currentLang);
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  const langBtn = document.getElementById('lang-toggle-btn');
+  if (langBtn) {
+    langBtn.textContent = currentLang === 'en' ? 'FR' : 'EN';
+    langBtn.setAttribute('aria-label', currentLang === 'en' ? 'Passer en français' : 'Switch to English');
+  }
+  const badge = document.getElementById('status-badge');
+  if (badge && currentLang === 'fr') {
+    if (badge.textContent === 'CLEARED FOR FLIGHT') badge.textContent = 'AUTORISÉ AU VOL';
+    else if (badge.textContent.includes('Weather')) badge.textContent = 'INTERDIT • Météo / Limite';
+    else if (badge.textContent.includes('Recency')) badge.textContent = 'INTERDIT • Mise à jour expirée';
+    else if (badge.textContent.includes('Checks')) badge.textContent = 'INTERDIT • Vérifications incomplètes';
+  }
+}
+
+document.getElementById('lang-toggle-btn')?.addEventListener('click', () => {
+  currentLang = currentLang === 'en' ? 'fr' : 'en';
+  saveState();
+  render();
+  showToast(currentLang === 'fr' ? 'Langue : Français (Canada)' : 'Language: English (Canada)');
+});
+
 const prevRenderV21 = render;
 render = function () {
   prevRenderV21();
   renderRiskMatrix();
   renderMissionMap();
   renderPerformanceCalc();
+  renderForecastStrip();
   renderPilotInputs();
   renderMaintenance();
   updateNetStatus();
+  applyLanguage();
 };
 
 hydrateSiteInputsFromState();

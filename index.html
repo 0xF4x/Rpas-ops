@@ -52,8 +52,9 @@
         </div>
         <div class="brand-actions">
           <button id="pwa-install-btn" type="button" class="hidden btn btn-primary" style="padding: 6px 11px; border-radius: 999px; font-size: 11.5px;">Install App</button>
+          <button id="lang-toggle-btn" type="button" class="btn" aria-label="Switch language to Français" title="Switch English / Français" style="padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;">FR</button>
           <button id="theme-toggle-btn" type="button" class="btn btn-theme-day" aria-label="Cycle theme (Dark, Daylight, Red Cockpit)" title="Cycle Theme: Dark / Daylight / Red Cockpit" style="padding: 6px 11px; border-radius: 999px; font-size: 12px;">Day</button>
-          <button id="emergency-open-btn" type="button" class="btn-emergency" aria-label="Open In-Flight Emergency Procedures" style="padding: 6px 12px; border-radius: 999px;">Emergency</button>
+          <button id="emergency-open-btn" type="button" class="btn-emergency" data-i18n="btn_emergency" aria-label="Open In-Flight Emergency Procedures" style="padding: 6px 12px; border-radius: 999px;">Emergency</button>
         </div>
       </div>
 
@@ -62,8 +63,8 @@
         <div class="cockpit-top">
           <button id="status-badge" type="button" class="pill pill-warn status-badge-btn" role="status" aria-live="polite" title="Click to inspect flight readiness">NO-GO • Checks Incomplete</button>
           <div class="quick-pills">
-            <button id="clearance-open-btn" type="button" class="quick-pill-btn" aria-haspopup="dialog">Clearance</button>
-            <button id="ref-open-btn" type="button" class="quick-pill-btn" aria-haspopup="dialog">Aide-Mémoire</button>
+            <button id="clearance-open-btn" type="button" class="quick-pill-btn" data-i18n="btn_clearance" aria-haspopup="dialog">Clearance</button>
+            <button id="ref-open-btn" type="button" class="quick-pill-btn" data-i18n="btn_aidememoire" aria-haspopup="dialog">Aide-Mémoire</button>
           </div>
         </div>
         <div class="cockpit-bottom">
@@ -72,28 +73,28 @@
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span id="recency-pill" class="pill pill-warn" style="padding:4px 9px; font-size:11px;">Recency: Set Date</span>
-            <button id="profiles-open-btn" type="button" class="quick-pill-btn" aria-haspopup="dialog">Fleet &amp; Crew</button>
+            <button id="profiles-open-btn" type="button" class="quick-pill-btn" data-i18n="btn_fleet" aria-haspopup="dialog">Fleet &amp; Crew</button>
           </div>
         </div>
         <div class="telemetry-strip" aria-label="Live cockpit telemetry">
           <button type="button" data-telem-nav="site" class="telem-cell">
-            <span class="telem-k">Wind Load</span>
+            <span class="telem-k" data-i18n="telem_wind">Wind Load</span>
             <span id="telem-wind" class="telem-v ok">58% • 22 km/h</span>
           </button>
           <button type="button" data-telem-nav="site" class="telem-cell">
-            <span class="telem-k">Civil Twilight</span>
+            <span class="telem-k" data-i18n="telem_twilight">Civil Twilight</span>
             <span id="telem-twilight" class="telem-v">--:--</span>
           </button>
           <button type="button" data-telem-nav="checklist" class="telem-cell">
-            <span class="telem-k">Risk Score</span>
+            <span class="telem-k" data-i18n="telem_risk">Risk Score</span>
             <span id="telem-risk" class="telem-v ok">LOW (5/15)</span>
           </button>
           <button type="button" data-telem-nav="site" class="telem-cell">
-            <span class="telem-k">Kp Index</span>
+            <span class="telem-k" data-i18n="telem_kp">Kp Index</span>
             <span id="telem-kp" class="telem-v">Tap Check</span>
           </button>
           <div class="telem-cell">
-            <span class="telem-k">Network</span>
+            <span class="telem-k" data-i18n="telem_net">Network</span>
             <span id="telem-net" class="telem-v"><span class="net-dot" aria-hidden="true"></span>Online</span>
           </div>
         </div>
@@ -103,19 +104,19 @@
       <nav class="tabs" role="tablist" aria-label="Primary sections">
         <button id="tab-checklist" type="button" role="tab" aria-selected="true" aria-controls="view-checklist" data-tab="checklist" class="tab-btn active">
           <span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-          <span>Checklist</span>
+          <span data-i18n="tab_checklist">Checklist</span>
         </button>
         <button id="tab-site" type="button" role="tab" aria-selected="false" aria-controls="view-site" data-tab="site" class="tab-btn">
           <span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
-          <span>Site &amp; Wind</span>
+          <span data-i18n="tab_site">Site &amp; Wind</span>
         </button>
         <button id="tab-logbook" type="button" role="tab" aria-selected="false" aria-controls="view-logbook" data-tab="logbook" class="tab-btn">
           <span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-          <span>Logbook</span>
+          <span data-i18n="tab_logbook">Logbook</span>
         </button>
         <button id="tab-quiz" type="button" role="tab" aria-selected="false" aria-controls="view-quiz" data-tab="quiz" class="tab-btn">
           <span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
-          <span>Exam</span>
+          <span data-i18n="tab_exam">Exam</span>
         </button>
       </nav>
     </header>
@@ -361,8 +362,24 @@
           </div>
           <label class="checkbox-row">
             <input id="calc-icing" type="checkbox" class="site-input" />
-            <span>Icing or expected icing conditions present</span>
+            <span data-i18n="lbl_icing">Icing or expected icing conditions present</span>
           </label>
+        </section>
+
+        <!-- 6-Hour Wind & Gust Forecast Strip (Open-Meteo) -->
+        <section id="forecast-strip-card" class="card stack-sm">
+          <div class="row">
+            <div>
+              <h2 data-i18n="hdr_forecast">6-Hour Wind &amp; Gust Forecast</h2>
+              <span style="font-size:11.5px; color:var(--text-muted);" data-i18n="sub_forecast">Hourly gusts vs. aircraft limit • Auto-loads with Fetch Live Wind</span>
+            </div>
+            <button id="forecast-fetch-btn" type="button" class="btn" data-i18n="btn_load_forecast">Load 6h Forecast</button>
+          </div>
+          <div id="forecast-grid" class="forecast-grid">
+            <div style="grid-column:1 / -1; font-size:12px; color:var(--text-faint); text-align:center; padding:10px;" data-i18n="msg_forecast_empty">
+              Tap "Load 6h Forecast" or "Fetch Live Wind" to view upcoming hourly gusts and precipitation.
+            </div>
+          </div>
         </section>
 
         <!-- Collapsible Live ICAO METAR & Offline Decoder -->
@@ -569,10 +586,10 @@
     <div id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden stack">
       <section class="card">
         <div class="row" style="margin-bottom: 12px;">
-          <span class="label-caps">Small Advanced Exam &amp; Flight Review</span>
-          <span class="mono">50-Q Bank • 80% Pass</span>
+          <span class="label-caps" data-i18n="hdr_exam">Advanced &amp; Level 1 Complex Exam Prep</span>
+          <span class="mono">60-Q Bank • 80% Pass</span>
         </div>
-        <div class="grid-3">
+        <div class="grid-4">
           <button id="quiz-mode-quick" type="button" class="quiz-mode-btn seg-btn active">
             <span style="display:block; font-size:12.5px; font-weight:600;">Quick 10</span>
             <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">10 random • Instant feedback</span>
@@ -580,6 +597,10 @@
           <button id="quiz-mode-exam" type="button" class="quiz-mode-btn seg-btn">
             <span style="display:block; font-size:12.5px; font-weight:600;">Full Exam (50 Qs)</span>
             <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">60:00 timer • Real TC format</span>
+          </button>
+          <button id="quiz-mode-complex" type="button" class="quiz-mode-btn seg-btn">
+            <span style="display:block; font-size:12.5px; font-weight:600;">L1 Complex (10 Qs)</span>
+            <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">Lower-Risk BVLOS &amp; RPOC</span>
           </button>
           <button id="quiz-mode-review" type="button" class="quiz-mode-btn seg-btn">
             <span style="display:block; font-size:12.5px; font-weight:600;">Flight Review Prep</span>
@@ -892,6 +913,7 @@
               <tr><td>922.06</td><td>&lt; 5 m / Over</td><td>Active 922.06 declaration (Over People)</td></tr>
               <tr><td>Sheltered</td><td>≥ 30 m</td><td>≤ 30 m above &amp; ≤ 61 m from structure; ≤ 3.7 km</td></tr>
               <tr><td>EVLOS</td><td>≥ 30 m</td><td>Uncontrolled only; Basic-certified VO; ≤ 3.7 km</td></tr>
+              <tr><td>L1 Complex</td><td>≥ 1 km pop.</td><td>Lower-Risk BVLOS • RPOC + L1 Complex Cert (18+) + DAA</td></tr>
               <tr><td>Medium</td><td>&gt; 152.4 m (500 ft)</td><td>&gt; 25–150 kg without near/over-people decl.</td></tr>
             </tbody>
           </table>
