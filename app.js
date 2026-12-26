@@ -3211,7 +3211,7 @@ const I18N = {
     btn_load_forecast: 'Load 6h Forecast',
     msg_forecast_empty: 'Tap "Load 6h Forecast" or "Fetch Live Wind" to view upcoming hourly gusts and precipitation.',
     hdr_exam: 'Advanced & Level 1 Complex Exam Prep',
-    hdr_sop: 'Mission SOP • Follow 1 → 4'
+    hdr_sop: 'Mission SOP'
   },
   fr: {
     btn_emergency: 'Urgence',
@@ -3233,7 +3233,7 @@ const I18N = {
     btn_load_forecast: 'Charger prévisions 6 h',
     msg_forecast_empty: 'Appuyez sur « Charger prévisions 6 h » pour voir les rafales et précipitations à venir.',
     hdr_exam: 'Examen Avancé & Complexe Niveau 1 (BVLOS)',
-    hdr_sop: 'SOP Mission • Suivre 1 → 4'
+    hdr_sop: 'SOP Mission'
   }
 };
 

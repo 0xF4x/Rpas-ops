@@ -125,37 +125,37 @@
     <div id="view-checklist" role="tabpanel" aria-labelledby="tab-checklist" class="efb-grid">
       <!-- 4-Step Plain-Language SOP Battle Rhythm -->
       <section class="card efb-span-2 sop-strip-card" aria-label="4-Step Mission SOP">
-        <div class="row" style="margin-bottom:8px;">
-          <span class="label-caps" data-i18n="hdr_sop">Mission SOP • Follow 1 → 4</span>
-          <span id="sop-status-hint" class="mono">Step 1: Confirm Drone &amp; Mode</span>
+        <div class="sop-header">
+          <span class="label-caps" data-i18n="hdr_sop">Mission SOP</span>
+          <span id="sop-status-hint" class="sop-hint mono">NEXT • Step 3: Tick pre-flight checks</span>
         </div>
         <div class="sop-steps">
           <div id="sop-step-1" class="sop-step done">
-            <span class="sop-num">1</span>
-            <div>
-              <strong>Drone &amp; Mode</strong>
-              <span>Pick airframe &amp; ruleset</span>
+            <span class="sop-num">✓</span>
+            <div class="sop-text">
+              <strong class="sop-title"><span class="sop-desktop-lbl">Drone &amp; Mode</span><span class="sop-mobile-lbl">Drone</span></strong>
+              <span class="sop-sub">Airframe &amp; ruleset</span>
             </div>
           </div>
           <button id="sop-step-2" type="button" class="sop-step" data-sop-nav="site">
             <span class="sop-num">2</span>
-            <div>
-              <strong>Site &amp; Sky</strong>
-              <span id="sop-step-2-sub">Check wind, map &amp; METAR</span>
+            <div class="sop-text">
+              <strong class="sop-title"><span class="sop-desktop-lbl">Site &amp; Sky</span><span class="sop-mobile-lbl">Site</span></strong>
+              <span id="sop-step-2-sub" class="sop-sub">Check wind &amp; map</span>
             </div>
           </button>
           <div id="sop-step-3" class="sop-step">
             <span class="sop-num">3</span>
-            <div>
-              <strong>Fit &amp; Legal</strong>
-              <span id="sop-step-3-sub">Tick pre-flight checks</span>
+            <div class="sop-text">
+              <strong class="sop-title"><span class="sop-desktop-lbl">Fit &amp; Legal</span><span class="sop-mobile-lbl">Checks</span></strong>
+              <span id="sop-step-3-sub" class="sop-sub">Tick pre-flight checks</span>
             </div>
           </div>
           <div id="sop-step-4" class="sop-step">
             <span class="sop-num">4</span>
-            <div>
-              <strong>Fly &amp; Log</strong>
-              <span id="sop-step-4-sub">Start timer &amp; log flight</span>
+            <div class="sop-text">
+              <strong class="sop-title"><span class="sop-desktop-lbl">Fly &amp; Log</span><span class="sop-mobile-lbl">Fly</span></strong>
+              <span id="sop-step-4-sub" class="sop-sub">Timer &amp; logbook</span>
             </div>
           </div>
         </div>

@@ -1052,37 +1052,55 @@ html[data-theme="nvg"] .brand-emblem {
 .fc-meta { font-size: 10px; color: var(--text-faint); }
 
 /* 4-Step Veteran-Friendly SOP Battle Rhythm Strip */
-.sop-strip-card { padding: 13px 16px; }
+.sop-strip-card { padding: 13px 15px; }
+.sop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.sop-hint { font-size: 11.5px; font-weight: 600; }
 .sop-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
-@media (max-width: 720px) {
-  .sop-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 .sop-step {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border-radius: 11px;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   text-align: left;
+  min-width: 0;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 button.sop-step:hover { border-color: var(--accent); }
-.sop-step strong { display: block; font-size: 12px; color: var(--text); line-height: 1.2; }
-.sop-step span:not(.sop-num) { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.2; }
+.sop-text { min-width: 0; }
+.sop-title { display: block; font-size: 12.5px; color: var(--text); line-height: 1.25; }
+.sop-mobile-lbl { display: none; }
+.sop-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .sop-num {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: var(--surface);
   border: 1.5px solid var(--border-strong);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -1106,4 +1124,45 @@ button.sop-step:hover { border-color: var(--accent); }
   background: var(--danger);
   border-color: var(--danger);
   color: #020617;
+}
+
+@media (max-width: 680px) {
+  .sop-strip-card { padding: 12px 13px; }
+  .sop-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    margin-bottom: 9px;
+  }
+  .sop-hint { font-size: 11px; line-height: 1.3; }
+  .sop-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sop-step {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+    padding: 9px 4px 8px;
+    border-radius: 11px;
+  }
+  .sop-desktop-lbl { display: none; }
+  .sop-mobile-lbl { display: inline; font-size: 11.5px; font-weight: 700; }
+  .sop-sub { display: none; }
+}
+
+@media (max-width: 480px) {
+  .brand-bar { gap: 6px; }
+  .brand-mark { gap: 8px; min-width: 0; }
+  .brand-emblem { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; }
+  .brand-title { font-size: 18px; letter-spacing: 0.04em; }
+  .brand-sub { font-size: 9px; letter-spacing: 0.06em; white-space: nowrap; }
+  .brand-actions { gap: 4px; flex-shrink: 0; }
+  .brand-actions .btn,
+  .brand-actions .btn-emergency {
+    padding: 5px 9px !important;
+    font-size: 11px !important;
+  }
 }
