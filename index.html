@@ -123,6 +123,44 @@
 
     <!-- VIEW 1: CHECKLIST -->
     <div id="view-checklist" role="tabpanel" aria-labelledby="tab-checklist" class="efb-grid">
+      <!-- 4-Step Plain-Language SOP Battle Rhythm -->
+      <section class="card efb-span-2 sop-strip-card" aria-label="4-Step Mission SOP">
+        <div class="row" style="margin-bottom:8px;">
+          <span class="label-caps" data-i18n="hdr_sop">Mission SOP • Follow 1 → 4</span>
+          <span id="sop-status-hint" class="mono">Step 1: Confirm Drone &amp; Mode</span>
+        </div>
+        <div class="sop-steps">
+          <div id="sop-step-1" class="sop-step done">
+            <span class="sop-num">1</span>
+            <div>
+              <strong>Drone &amp; Mode</strong>
+              <span>Pick airframe &amp; ruleset</span>
+            </div>
+          </div>
+          <button id="sop-step-2" type="button" class="sop-step" data-sop-nav="site">
+            <span class="sop-num">2</span>
+            <div>
+              <strong>Site &amp; Sky</strong>
+              <span id="sop-step-2-sub">Check wind, map &amp; METAR</span>
+            </div>
+          </button>
+          <div id="sop-step-3" class="sop-step">
+            <span class="sop-num">3</span>
+            <div>
+              <strong>Fit &amp; Legal</strong>
+              <span id="sop-step-3-sub">Tick pre-flight checks</span>
+            </div>
+          </div>
+          <div id="sop-step-4" class="sop-step">
+            <span class="sop-num">4</span>
+            <div>
+              <strong>Fly &amp; Log</strong>
+              <span id="sop-step-4-sub">Start timer &amp; log flight</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div class="efb-col">
         <details class="card weight-override">
           <summary>
@@ -476,7 +514,10 @@
       <div class="efb-col">
         <section id="log-form-card" class="card">
           <div class="row" style="margin-bottom: 12px;">
-            <h2 id="log-form-heading">Log Completed Flight</h2>
+            <div>
+              <h2 id="log-form-heading">Log Completed Flight</h2>
+              <span style="font-size:11px; color:var(--text-faint);">CAR 901.49: Retain flight logs ≥ 12 months (maintenance ≥ 24 months)</span>
+            </div>
             <span id="log-edit-badge" class="hidden pill pill-warn" style="padding:2px 9px; font-size:11px;">Editing Entry</span>
           </div>
           <form id="log-form" class="stack-sm">
@@ -908,13 +949,14 @@
               <tr><th>Mode / Std</th><th>Bystanders</th><th>Key Requirement</th></tr>
             </thead>
             <tbody>
-              <tr><td>922.04</td><td>&gt; 30 m (100 ft)</td><td>Controlled airspace + NAV CANADA Auth</td></tr>
-              <tr><td>922.05</td><td>&gt; 5 m (16.4 ft)</td><td>Active 922.05 declaration (Near People)</td></tr>
-              <tr><td>922.06</td><td>&lt; 5 m / Over</td><td>Active 922.06 declaration (Over People)</td></tr>
-              <tr><td>Sheltered</td><td>≥ 30 m</td><td>≤ 30 m above &amp; ≤ 61 m from structure; ≤ 3.7 km</td></tr>
-              <tr><td>EVLOS</td><td>≥ 30 m</td><td>Uncontrolled only; Basic-certified VO; ≤ 3.7 km</td></tr>
-              <tr><td>L1 Complex</td><td>≥ 1 km pop.</td><td>Lower-Risk BVLOS • RPOC + L1 Complex Cert (18+) + DAA</td></tr>
-              <tr><td>Medium</td><td>&gt; 152.4 m (500 ft)</td><td>&gt; 25–150 kg without near/over-people decl.</td></tr>
+              <tr><td>Basic (Class G)</td><td>≥ 30 m (100 ft)</td><td>Uncontrolled only; &gt; 5.6 km airport / &gt; 1.9 km heliport; Basic Cert (14+)</td></tr>
+              <tr><td>922.04</td><td>≥ 30 m (100 ft)</td><td>Controlled airspace + NAV CANADA Auth + Adv Cert (16+)</td></tr>
+              <tr><td>922.05</td><td>≥ 5 m (16.4 ft)</td><td>Active 922.05 declaration (Near People) + Adv Cert</td></tr>
+              <tr><td>922.06</td><td>&lt; 5 m / Over</td><td>Active 922.06 declaration (Over People) + Adv Cert</td></tr>
+              <tr><td>Sheltered</td><td>≥ 30 m</td><td>Small RPAS only • ≤ 30 m above &amp; ≤ 61 m from structure; ≤ 3.7 km</td></tr>
+              <tr><td>EVLOS</td><td>≥ 30 m</td><td>Small RPAS only • Class G; Basic-cert VO; ≤ 3.7 km (2 NM)</td></tr>
+              <tr><td>L1 Complex</td><td>≥ 1 km pop.</td><td>Lower-Risk BVLOS • RPOC + L1C Cert (18+) + PVD (922.07/922.08) + DAA</td></tr>
+              <tr><td>Medium</td><td>&gt; 152.4 m (500 ft)</td><td>&gt; 25–150 kg VLOS without near/over-people PVD</td></tr>
             </tbody>
           </table>
         </section>
@@ -945,8 +987,8 @@
           </ul>
         </section>
         <section class="subcard">
-          <div class="label-caps" style="color:var(--accent); margin-bottom:6px;">IMSAFE Fitness &amp; 30-Second VO Brief</div>
-          <div style="color:var(--text-muted); margin-bottom:6px;"><strong>I</strong>llness • <strong>M</strong>edication • <strong>S</strong>tress • <strong>A</strong>lcohol (<strong>12 h</strong> CARs rule) • <strong>F</strong>atigue • <strong>E</strong>motion / Eating</div>
+          <div class="label-caps" style="color:var(--accent); margin-bottom:6px;">IMSAFE Crew Fitness (CAR 901.19) &amp; 30-Second VO Brief</div>
+          <div style="color:var(--text-muted); margin-bottom:6px;"><strong>I</strong>llness • <strong>M</strong>edication • <strong>S</strong>tress • <strong>A</strong>lcohol (<strong>12 h min</strong>) &amp; <strong>Cannabis/Drugs</strong> (<strong>zero impairment</strong>; 28 d TC crew std) • <strong>F</strong>atigue • <strong>E</strong>ating</div>
           <ul style="margin:0; padding-left:16px; color:var(--text-muted); display:flex; flex-direction:column; gap:3px;">
             <li><strong>VO Comms &amp; Sector:</strong> Confirm direct voice/radio link and assign airspace + bystander scan sectors.</li>
             <li><strong>Failsafe &amp; ELZ:</strong> Brief RTH height (above tallest obstacle) and point out Emergency Landing Zone.</li>
@@ -971,7 +1013,7 @@
           <ul style="margin:0; padding-left:16px; color:var(--text-muted); display:flex; flex-direction:column; gap:3px;">
             <li><strong>Ceiling (CAR 901.25):</strong> 400 ft (122 m) AGL, or +100 ft above a structure within 200 ft horizontally.</li>
             <li><strong>Aerodromes (CAR 901.47):</strong> 5.6 km (3 NM) airport • 1.9 km (1 NM) heliport • 5.6 km military (DND).</li>
-            <li><strong>Recency (CAR 901.65):</strong> Qualifying activity required every <strong>24 months</strong>.</li>
+            <li><strong>Recency (CAR 901.65) &amp; Logs (CAR 901.49):</strong> Recency every <strong>24 mos</strong> • Retain flight logs <strong>12 mos</strong> &amp; maintenance <strong>24 mos</strong>.</li>
             <li><strong>Universal Rules:</strong> <strong>CAR 900.06</strong> (no reckless ops, incl. &lt;250 g) • <strong>CAR 900.08</strong> (no emergency perimeters).</li>
             <li><strong>Reporting:</strong> Controlled/CYR flyaway → <strong>ATC immediately</strong> • Serious injury or manned collision → <strong>TSB Canada</strong>.</li>
           </ul>

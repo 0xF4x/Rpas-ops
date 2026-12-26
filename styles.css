@@ -1050,3 +1050,60 @@ html[data-theme="nvg"] .brand-emblem {
 .fc-card.warn .fc-gust { color: var(--warn); }
 .fc-card.danger .fc-gust { color: var(--danger); }
 .fc-meta { font-size: 10px; color: var(--text-faint); }
+
+/* 4-Step Veteran-Friendly SOP Battle Rhythm Strip */
+.sop-strip-card { padding: 13px 16px; }
+.sop-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .sop-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sop-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+button.sop-step:hover { border-color: var(--accent); }
+.sop-step strong { display: block; font-size: 12px; color: var(--text); line-height: 1.2; }
+.sop-step span:not(.sop-num) { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.2; }
+.sop-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sop-step.done {
+  border-color: var(--ok-border);
+  background: var(--ok-soft);
+}
+.sop-step.done .sop-num {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #020617;
+}
+.sop-step.blocked {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+.sop-step.blocked .sop-num {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #020617;
+}

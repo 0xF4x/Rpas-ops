@@ -19,63 +19,72 @@ const DRONE_PRESETS = [
 
 const MICRO_GROUPS = [
   {
-    title: 'Microdrone Airspace & Safety Go/No-Go (< 250 g)',
+    title: 'Microdrone Safety & Airspace Go/No-Go (< 250 g)',
     items: [
-      { id: 'micro-airspace', label: 'Restricted airspace & zones cleared', detail: 'Not taking off/landing in a National Park, inside Class F Restricted airspace without permission, or within an emergency perimeter.' },
-      { id: 'micro-events', label: 'No advertised event without SFOC', detail: 'Confirmed site is not an advertised public event (flying a microdrone at an advertised event requires an SFOC-RPAS).' },
-      { id: 'micro-900-06', label: 'CAR 900.06 safe separation & manned-aircraft check', detail: 'Operating safely without endangering aviation or people; staying clear of aerodromes/aircraft, below 400 ft AGL, and in direct VLOS.' },
-      { id: 'micro-hardware', label: 'Props, battery, wind & SD card checked', detail: 'Batteries charged, propellers undamaged, gimbal guard removed, and wind within microdrone limits.' }
+      { id: 'micro-fitness', label: 'Pilot fit to fly — 12h alcohol & zero cannabis/THC impairment', detail: 'Rested, alert, ≥ 12 hours since alcohol, and zero cannabis/THC or drug impairment (operating impaired violates CAR 900.06 reckless/negligent flight).' },
+      { id: 'micro-airspace', label: 'Restricted airspace, National Parks & emergency scenes clear', detail: 'Not taking off/landing in a National Park, inside Class F Restricted (CYR) airspace, or within a police/fire emergency perimeter (CAR 900.08).' },
+      { id: 'micro-events', label: 'Not an advertised public event (unless holding SFOC)', detail: 'Confirmed site is not an advertised concert, festival, or sporting event (CAR 903.01 requires an SFOC-RPAS even for < 250 g microdrones).' },
+      { id: 'micro-900-06', label: 'CAR 900.06 safe separation, VLOS & manned-aircraft scan', detail: 'Staying well clear of aerodromes, aircraft, and crowds; keeping drone in direct unaided sight below 400 ft AGL.' },
+      { id: 'micro-hardware', label: 'Props, warm battery, RTH height & SD card checked', detail: 'Batteries charged & warm, props clean (zero frost/cracks), gimbal guard off, and RTH height set above nearby trees/buildings.' }
     ]
   }
 ];
 
 const OPERATION_MODES = {
+  basic: {
+    id: 'basic', name: 'Basic (Class G)', standard: 'CARs Part IX • Basic Ops',
+    airspace: 'Uncontrolled (Class G) only', bystanders: '≥ 30 m (100 ft) horizontal', sight: 'Unaided VLOS • > 5.6 km airport',
+    extraCheck: { id: 'mode-basic', label: 'Class G uncontrolled airspace & aerodrome buffers verified', detail: 'Confirmed outside controlled airspace, > 5.6 km (3 NM) from certified airports, > 1.9 km (1 NM) from heliports (CAR 901.47), and ≥ 30 m from uninvolved people.' }
+  },
   controlled: {
     id: 'controlled', name: 'Controlled Airspace', standard: 'RPAS Std 922.04',
-    airspace: 'Controlled (NAV CANADA Auth)', bystanders: '> 30 m (100 ft) horizontal', sight: 'Unaided VLOS at all times',
-    extraCheck: { id: 'mode-auth', label: 'NAV CANADA RPAS Flight Authorization active', detail: 'Authorization approved for exact airspace class, altitude ceiling, and time window; ATC contact info ready.' }
+    airspace: 'Controlled (NAV CANADA Auth)', bystanders: '≥ 30 m (100 ft) horizontal', sight: 'Unaided VLOS at all times',
+    extraCheck: { id: 'mode-auth', label: 'NAV CANADA RPAS Flight Authorization active (CAR 901.71)', detail: 'Authorization approved for exact airspace class, altitude ceiling, and UTC time window; local ATC phone saved in Emergency.' }
   },
   near: {
     id: 'near', name: 'Near People (<30 m)', standard: 'RPAS Std 922.05',
     airspace: 'Uncontrolled (or Auth if Controlled)', bystanders: '5 m to 30 m (16.4–100 ft)', sight: 'Unaided VLOS at all times',
-    extraCheck: { id: 'mode-near', label: '922.05 Near-People declaration & 5 m buffer verified', detail: 'Aircraft has an active 922.05 declaration and flight path maintains at least 5 m (16.4 ft) horizontal clearance.' }
+    extraCheck: { id: 'mode-near', label: '922.05 Near-People declaration & 5 m buffer verified', detail: 'Aircraft holds an active TC 922.05 declaration (or Medium PVD) and flight path keeps ≥ 5 m (16.4 ft) horizontal clearance.' }
   },
   over: {
     id: 'over', name: 'Over People (<5 m)', standard: 'RPAS Std 922.06',
     airspace: 'Uncontrolled (or Auth if Controlled)', bystanders: '< 5 m (16.4 ft) or directly over', sight: 'Unaided VLOS at all times',
-    extraCheck: { id: 'mode-over', label: '922.06 Over-People declaration & contingency plan ready', detail: 'Aircraft has an active 922.06 declaration; emergency landing zone clear of crowds.' }
+    extraCheck: { id: 'mode-over', label: '922.06 Over-People declaration & emergency zone ready', detail: 'Aircraft holds an active TC 922.06 declaration (or Medium PVD); emergency landing zone clear of crowds.' }
   },
   sheltered: {
-    id: 'sheltered', name: 'Sheltered Ops', standard: 'CARs Part IX (Sheltered)',
+    id: 'sheltered', name: 'Sheltered Ops', standard: 'CARs Part IX (Small Adv)',
+    smallOnly: true,
     airspace: 'Uncontrolled (or Auth if Controlled)', bystanders: '≥ 30 m (100 ft) at any altitude', sight: '≤ 30 m above / ≤ 61 m from structure',
-    extraCheck: { id: 'mode-sheltered', label: 'Sheltered geometry & 3.7 km range verified', detail: 'Flight stays ≤ 30 m (100 ft) above and ≤ 61 m (200 ft) horizontally from structure, within 3.7 km (2 NM) of pilot.' }
+    extraCheck: { id: 'mode-sheltered', label: 'Small RPAS sheltered geometry & 3.7 km limit verified', detail: 'Small RPAS (250 g–25 kg) stays ≤ 30 m (100 ft) above and ≤ 61 m (200 ft) horizontally from structure, ≥ 30 m from public, within 3.7 km (2 NM).' }
   },
   evlos: {
-    id: 'evlos', name: 'EVLOS', standard: 'CARs Part IX (EVLOS)',
-    airspace: 'Uncontrolled airspace only', bystanders: '≥ 30 m (100 ft) horizontal', sight: 'Certified VO • ≤ 3.7 km (2 NM)',
-    extraCheck: { id: 'mode-evlos', label: 'Visual Observer (VO) briefed & certified', detail: 'VO holds at least a Basic RPAS certificate, maintains direct comms with pilot, and stays within 3.7 km (2 NM) of aircraft.' }
+    id: 'evlos', name: 'EVLOS', standard: 'CARs Part IX (Small Adv)',
+    smallOnly: true,
+    airspace: 'Uncontrolled (Class G) only', bystanders: '≥ 30 m (100 ft) horizontal', sight: 'Certified VO • ≤ 3.7 km (2 NM)',
+    extraCheck: { id: 'mode-evlos', label: 'Visual Observer (VO) briefed, sober & certified', detail: 'Small RPAS in Class G; VO holds ≥ Basic RPAS certificate, meets CAR 901.19 fitness rules, has direct comms, and stays ≤ 3.7 km (2 NM) from RPA.' }
   },
   complex: {
-    id: 'complex', name: 'Level 1 Complex (BVLOS)', standard: 'CARs Part IX • RPOC + BVLOS',
+    id: 'complex', name: 'Level 1 Complex (BVLOS)', standard: 'CARs Part IX • RPOC + Std 922.07/08',
     airspace: 'Uncontrolled (Class G) • > 5.6 km airport', bystanders: 'Sparsely populated (≥ 1 km populated area)', sight: 'Lower-Risk BVLOS • ≤ 400 ft AGL • DAA',
-    extraCheck: { id: 'mode-complex', label: 'RPOC, Level 1 Complex cert & Pre-Validated Declaration active', detail: 'Operating under an active RPAS Operator Certificate (RPOC), Level 1 Complex pilot certificate (18+), pre-validated 922 BVLOS declaration, and verified Detect-and-Avoid / lost-link contingency plan.' }
+    extraCheck: { id: 'mode-complex', label: 'RPOC, L1 Complex cert (18+) & PVD (922.07/922.08) active', detail: 'Operating under an active RPAS Operator Certificate (RPOC), Level 1 Complex certificate, Pre-Validated Declaration (922.07 reliability & 922.08 containment), and DAA / lost-link plan.' }
   }
 };
 
 const BASE_GROUPS = [
   {
-    title: '1. Docs & Aircraft Airworthiness',
+    title: '1. Crew Fitness, Docs & Airworthiness',
     items: [
-      { id: 'reg-mark', label: 'Drone registered & marked', detail: 'RPAS (≥ 250 g) registered with Transport Canada and registration number visibly marked on the airframe.' },
-      { id: 'cert-decl', label: 'Advanced certificate carried', detail: 'Valid Transport Canada Advanced Operations pilot certificate and government photo ID accessible at the site.' },
-      { id: 'hardware', label: 'Airframe, props & batteries inspected', detail: 'No cracks or prop wear; flight and controller batteries charged; gimbal guard removed and micro-SD card installed.' }
+      { id: 'crew-fit', label: 'CAR 901.19 fit for duty — 12h alcohol & zero cannabis/THC impairment', detail: 'Pilot & any VO are rested and sober: ≥ 12 hours since any alcohol, zero cannabis/THC or drug impairment (CAR 901.19; TC flight-crew policy: 28 days cannabis).' },
+      { id: 'reg-mark', label: 'Drone registered & TC registration # marked on hull', detail: 'RPAS (≥ 250 g) registered with Transport Canada and registration number clearly visible on the exterior (CAR 901.02–901.03).' },
+      { id: 'cert-decl', label: 'Pilot certificate, Photo ID & drone manual on site', detail: 'Valid Transport Canada RPAS Pilot Certificate, government photo ID, registration proof, and manufacturer operating manual immediately accessible (CAR 901.30).' },
+      { id: 'hardware', label: 'Airframe, props, zero frost/ice & RTH height set', detail: 'No cracks/prop wear; zero frost, ice, or snow adhering (CAR 901.29); batteries warm & charged; RTH failsafe altitude set above tallest obstacle (CAR 901.23).' }
     ]
   },
   {
-    title: '2. Airspace, Weather & Site Survey',
+    title: '2. CAR 901.27 Site Survey, Airspace & Weather',
     items: [
-      { id: 'weather', label: 'Active NOTAMs & weather verified', detail: 'Checked local NOTAMs, wind speed, visibility, and confirmed no icing or expected icing conditions.' },
-      { id: 'site-sep', label: 'Launch site & emergency zone clear', detail: 'Take-off/landing pad level and free of debris, overhead wires, or uninvolved bystanders.' }
+      { id: 'weather', label: 'CAR 901.27 site survey, NOTAMs & VLOS weather verified', detail: 'Surveyed airspace, obstacles/wires, aerodromes, active NOTAMs, wind/gusts, and confirmed visibility supports continuous VLOS with no expected icing (CAR 901.28).' },
+      { id: 'site-sep', label: 'Launch pad, bystander buffer & emergency zone clear', detail: 'Take-off/landing area level and clear of uninvolved bystanders, pets, and overhead hazards; backup emergency landing spot picked.' }
     ]
   }
 ];
@@ -122,7 +131,7 @@ const QUIZ_QUESTIONS = [
   { domain: 'Air Law', tag: 'Air Law • Recency (CAR 901.65)', question: 'How often must an Advanced Operations pilot complete a recency activity (flight review, exam, or recurrent training) to keep flying legally?', options: ['Every 12 months', 'Every 24 months', 'Every 36 months', 'Never — valid for life without recency'], correctIndex: 1, explanation: 'Under CAR 901.65, RPAS pilots must complete a qualifying recency activity within the 24 months preceding any flight.' },
   { domain: 'Air Law', tag: 'Air Law • Microdrones (<250 g)', question: 'When operating a 249 g microdrone in Canada, which operation still legally requires a Special Flight Operations Certificate (SFOC-RPAS)?', options: ['Flying in uncontrolled airspace over an empty field', 'Flying at an advertised public event', 'Flying without a Basic or Advanced pilot certificate', 'Flying at 150 ft AGL in clear weather'], correctIndex: 1, explanation: 'While microdrones (< 250 g) do not require registration or a certificate, flying any drone—including a microdrone—at an advertised event requires an SFOC-RPAS.' },
   { domain: 'Air Law', tag: 'Air Law • Minimum Age', question: 'What is the minimum age to hold a Transport Canada Pilot Certificate — Advanced Operations?', options: ['14 years old', '16 years old', '18 years old', '21 years old'], correctIndex: 1, explanation: 'Basic Operations requires age 14+, Advanced Operations requires age 16+, and Level 1 Complex requires age 18+.' },
-  { domain: 'Air Law', tag: 'Air Law • Alcohol Limit', question: 'Under CARs Part IX, what is the minimum waiting period between consuming alcohol and acting as an RPAS pilot or crew member?', options: ['4 hours', '8 hours', '12 hours', '24 hours'], correctIndex: 2, explanation: 'CARs prohibit acting as an RPAS crew member within 12 hours of consuming an alcoholic beverage or while under the influence.' },
+  { domain: 'Air Law', tag: 'Air Law • Alcohol & Cannabis (CAR 901.19)', question: 'Under CAR 901.19, what is the minimum waiting period between consuming alcohol and acting as an RPAS pilot or visual observer?', options: ['4 hours', '8 hours', '12 hours', '24 hours'], correctIndex: 2, explanation: 'CAR 901.19(2) prohibits acting as an RPAS pilot or VO within 12 hours of consuming alcohol, while under the influence of alcohol, or while impaired by any drug including cannabis/THC (TC flight-crew policy sets 28 days for cannabis).' },
   { domain: 'Air Law', tag: 'Air Law • Class F Airspace', question: 'What does "CYR" indicate on a Canadian VFR Navigation Chart?', options: ['Class C Control Zone', 'Class F Special Use Restricted Airspace (entry prohibited without permission)', 'Class F Advisory Airspace for flight training', 'Civilian Youth Recreational Zone'], correctIndex: 1, explanation: 'CYR stands for Restricted airspace (Class F) — no aircraft, including microdrones, may enter without permission from the user agency.' },
   { domain: 'Air Law', tag: 'Air Law • Class F Advisory', question: 'What does "CYA" indicate on a Canadian VNC chart?', options: ['Class F Advisory Airspace (e.g., soaring, parachuting, or flight training)', 'Controlled Yield Airspace', 'Canadian Yachting Area', 'Class A High-Level Airspace'], correctIndex: 0, explanation: 'CYA denotes Class F Advisory airspace where special non-hazardous or high-density aviation activity (like aerobatics or flight training) occurs.' },
   { domain: 'Air Law', tag: 'Air Law • Operating Weight', question: 'How do the CARs define the "operating weight" of a remotely piloted aircraft?', options: ['Dry airframe weight excluding batteries', 'Weight of the aircraft at any point during flight, including batteries, payload, and attached equipment', 'Combined weight of the drone and the handheld controller', 'Weight listed on the retail box only'], correctIndex: 1, explanation: 'Operating weight includes the drone, batteries, SD card, props, guards, strobes, and any payload—not the ground controller.' },
@@ -175,7 +184,7 @@ const QUIZ_QUESTIONS = [
   { domain: 'Level 1 Complex', tag: 'Level 1 Complex • RPOC Requirement', question: 'In addition to a Level 1 Complex Pilot Certificate, what organizational certificate is required to conduct Lower-Risk BVLOS operations without an SFOC?', options: ['A Basic Flight Reviewer Rating', 'An RPAS Operator Certificate (RPOC)', 'A Commercial Pilot Licence (CPL)', 'No operator certificate is needed for drones under 25 kg'], correctIndex: 1, explanation: 'Under CARs Part IX Level 1 Complex rules, the organization/operator must hold a valid RPAS Operator Certificate (RPOC) with documented SOPs and safety management processes.' },
   { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Airspace & Ceiling', question: 'Where may Lower-Risk BVLOS operations under Level 1 Complex privileges be conducted without an SFOC?', options: ['Inside Class C controlled airspace up to 1,000 ft AGL', 'In uncontrolled (Class G) airspace, at or below 400 ft (122 m) AGL, away from aerodromes and populated areas', 'Anywhere in Canada if the drone has a 922.04 declaration', 'Directly over downtown cores if flying below 200 ft AGL'], correctIndex: 1, explanation: 'Lower-Risk BVLOS under Level 1 Complex is limited to uncontrolled (Class G) airspace, ≤ 400 ft AGL, in sparsely populated areas away from aerodromes.' },
   { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Ground Risk Separation', question: 'Under Transport Canada Lower-Risk BVLOS (Level 1 Complex) rules, how far must operations generally remain from populated areas?', options: ['At least 30 m (100 ft)', 'At least 152.4 m (500 ft)', 'At least 1 km from populated areas (or within sparsely populated areas as defined in CARs Part IX)', 'No distance limit if flying under 25 kg'], correctIndex: 2, explanation: 'Lower-Risk BVLOS keeps ground risk low by operating in sparsely populated areas at least 1 km away from populated areas (with specific rules for sparsely populated / remote sites).' },
-  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Pre-Validated Declaration', question: 'What type of Transport Canada RPAS safety assurance declaration is required for an aircraft conducting Level 1 Complex BVLOS operations?', options: ['No declaration is required', 'A manufacturer Pre-Validated Declaration (PVD) accepted by Transport Canada for the applicable BVLOS / weight category', 'Only a 922.04 controlled-airspace self-declaration', 'A visual inspection note in the pilot logbook'], correctIndex: 1, explanation: 'Higher-risk operations such as Lower-Risk BVLOS and medium RPAS near/over people require a Pre-Validated Declaration (PVD) reviewed by Transport Canada.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Pre-Validated Declaration', question: 'What type of Transport Canada RPAS safety assurance declaration is required for an aircraft conducting Level 1 Complex BVLOS operations?', options: ['No declaration is required', 'A manufacturer Pre-Validated Declaration (PVD) accepted by Transport Canada (e.g., Standard 922.07 reliability & 922.08 containment)', 'Only a 922.04 controlled-airspace self-declaration', 'A visual inspection note in the pilot logbook'], correctIndex: 1, explanation: 'Higher-risk operations such as Lower-Risk BVLOS and medium RPAS near/over people require a Pre-Validated Declaration (PVD) reviewed by Transport Canada against Standard 922 (including 922.07 Safety & Reliability and 922.08 Containment).' },
   { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Detect and Avoid (DAA)', question: 'During a BVLOS flight where the pilot cannot visually see the aircraft or surrounding airspace, how is collision risk with manned aircraft mitigated?', options: ['By flying at maximum throttle to minimize flight time', 'Through an approved Detect-and-Avoid (DAA) system or strategic/tactical airspace deconfliction procedures defined in the RPOC', 'By turning off navigation lights to save battery', 'By relying solely on the forward FPV camera'], correctIndex: 1, explanation: 'BVLOS operations require verified Detect-and-Avoid (DAA) capabilities and/or defined airspace deconfliction procedures under the operator’s RPOC.' },
   { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Weight Limit', question: 'What is the maximum operating weight of an RPAS covered under the CARs Part IX Medium / Level 1 Complex framework without requiring an SFOC?', options: ['25 kg', '55 kg', '150 kg', '250 kg'], correctIndex: 2, explanation: 'CARs Part IX covers Small (250 g–25 kg) and Medium (> 25 kg up to 150 kg) RPAS; aircraft over 150 kg require an SFOC-RPAS.' },
   { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Ground School', question: 'Before taking the Transport Canada Level 1 Complex written exam, what training prerequisite applies?', options: ['None — self-study only', 'Completion of at least 20 hours of RPAS ground school from a recognized training provider', '100 hours of manned Cessna 172 flight time', 'Holding an Airline Transport Pilot Licence'], correctIndex: 1, explanation: 'Level 1 Complex candidates must complete a minimum of 20 hours of RPAS ground school before writing the Level 1 Complex exam and completing a flight review.' },
@@ -231,7 +240,7 @@ function defaultState() {
     theme: 'dark',
     lang: 'en',
     weightClass: 'small',
-    mode: 'controlled',
+    mode: 'basic',
     checked: [],
     customChecks: [],
     reviewChecked: [],
@@ -854,13 +863,39 @@ function renderProfilesModal() {
     .join('');
 }
 
+function getAvailableModesForWeight(wc) {
+  return Object.values(OPERATION_MODES).filter((m) => !(wc === 'medium' && m.smallOnly));
+}
+
 function getActiveGroups() {
   if (selectedWeightClass === 'micro') return MICRO_GROUPS;
-  const mode = OPERATION_MODES[selectedMode];
-  return [BASE_GROUPS[0], { title: BASE_GROUPS[1].title, items: [mode.extraCheck, ...BASE_GROUPS[1].items] }];
+  if (selectedWeightClass === 'medium' && OPERATION_MODES[selectedMode]?.smallOnly) {
+    selectedMode = 'basic';
+  }
+  const mode = OPERATION_MODES[selectedMode] || OPERATION_MODES.basic;
+  const certLabel =
+    selectedMode === 'complex'
+      ? 'Level 1 Complex cert (18+), RPOC, Photo ID & manual on site'
+      : selectedMode === 'basic' && selectedWeightClass === 'small'
+        ? 'Basic (or higher) certificate (14+), Photo ID & manual on site'
+        : 'Advanced certificate (16+), Photo ID & manual on site';
+  const certDetail =
+    selectedMode === 'complex'
+      ? 'Valid TC Level 1 Complex certificate, active RPOC, government photo ID, registration proof, and manufacturer operating manual accessible (CAR 901.30).'
+      : selectedMode === 'basic' && selectedWeightClass === 'small'
+        ? 'Valid TC Basic (or Advanced) Pilot Certificate, government photo ID, registration proof, and manufacturer operating manual accessible (CAR 901.30).'
+        : 'Valid TC Advanced Pilot Certificate, government photo ID, registration proof, and manufacturer operating manual accessible (CAR 901.30).';
+
+  const group1Items = BASE_GROUPS[0].items.map((it) =>
+    it.id === 'cert-decl' ? { ...it, label: certLabel, detail: certDetail } : it
+  );
+  return [{ title: BASE_GROUPS[0].title, items: group1Items }, { title: BASE_GROUPS[1].title, items: [mode.extraCheck, ...BASE_GROUPS[1].items] }];
 }
 
 function renderChecklist() {
+  if (selectedWeightClass === 'medium' && OPERATION_MODES[selectedMode]?.smallOnly) {
+    selectedMode = 'basic';
+  }
   const wc = WEIGHT_CLASSES[selectedWeightClass];
   document.getElementById('weight-class-note').textContent = wc.note;
   document.getElementById('weight-buttons').innerHTML = Object.values(WEIGHT_CLASSES)
@@ -872,12 +907,19 @@ function renderChecklist() {
     opModeSection.classList.add('hidden');
   } else {
     opModeSection.classList.remove('hidden');
-    const mode = OPERATION_MODES[selectedMode];
-    document.getElementById('mode-standard').textContent = mode.standard;
-    document.getElementById('mode-buttons').innerHTML = Object.values(OPERATION_MODES)
-      .map((m) => `<button type="button" data-mode-id="${m.id}" aria-pressed="${m.id === selectedMode}" class="mode-btn mode-pill ${m.id === selectedMode ? 'active' : ''}">${m.name}</button>`)
+    const mode = OPERATION_MODES[selectedMode] || OPERATION_MODES.basic;
+    const isMedBasic = selectedWeightClass === 'medium' && mode.id === 'basic';
+    document.getElementById('mode-standard').textContent = isMedBasic ? 'CARs Part IX • Medium Class G (Adv)' : mode.standard;
+    document.getElementById('mode-buttons').innerHTML = getAvailableModesForWeight(selectedWeightClass)
+      .map((m) => {
+        const displayName = selectedWeightClass === 'medium' && m.id === 'basic' ? 'Class G VLOS (Medium)' : m.name;
+        return `<button type="button" data-mode-id="${m.id}" aria-pressed="${m.id === selectedMode}" class="mode-btn mode-pill ${m.id === selectedMode ? 'active' : ''}">${displayName}</button>`;
+      })
       .join('');
-    const bystanderText = selectedWeightClass === 'medium' && mode.id === 'controlled' ? '> 152.4 m (500 ft) without decl.' : mode.bystanders;
+    const bystanderText =
+      selectedWeightClass === 'medium' && (mode.id === 'basic' || mode.id === 'controlled')
+        ? '> 152.4 m (500 ft) without PVD'
+        : mode.bystanders;
     document.getElementById('mode-limits').innerHTML = `
       <div class="subcard"><span class="label-caps" style="display:block;">Airspace</span><strong style="font-size:12px;">${mode.airspace}</strong></div>
       <div class="subcard"><span class="label-caps" style="display:block;">Bystander Limit</span><strong style="font-size:12px;">${bystanderText}</strong></div>
@@ -1004,13 +1046,30 @@ function renderSiteCalculator() {
 
   if (selectedWeightClass === 'micro') {
     if (altitude > 400) cautions.push(`Planned altitude (${altitude} ft AGL) is above Transport Canada's 400 ft recommended ceiling for microdrones.`);
-    if (airportKm < 5.6 || heliportKm < 1.9 || nearMilitary) cautions.push('Microdrone (< 250 g): 5.6 km/1.9 km Part IX rules do not apply, but CAR 900.06 prohibits endangering aviation safety.');
+    if (nearMilitary) blockers.push('Within 5.6 km (3 NM) of a military aerodrome — prohibited without DND permission (CAR 900.06 / restricted zones).');
+    else if (airportKm < 5.6 || heliportKm < 1.9) cautions.push('Microdrone (< 250 g): 5.6 km/1.9 km Part IX rules do not apply, but CAR 900.06 strictly prohibits endangering manned aviation.');
   } else {
     if (altitude > 400 && !nearStructure) blockers.push(`Planned altitude (${altitude} ft AGL) exceeds the 400 ft (122 m) CAR 901.25 limit without an SFOC.`);
-    else if (altitude > 400 && nearStructure) cautions.push('Above 400 ft AGL: ensure aircraft stays ≤ 100 ft (30 m) above the structure and ≤ 200 ft (61 m) horizontally.');
-    if (airportKm < 5.6) cautions.push(`Within 5.6 km (3 NM) of a certified airport (${airportKm} km) — requires Advanced privileges + established procedure / ATC auth.`);
-    if (heliportKm < 1.9) cautions.push(`Within 1.9 km (1 NM) of a certified heliport (${heliportKm} km) — requires Advanced privileges + established procedure.`);
-    if (nearMilitary) cautions.push('Within 5.6 km (3 NM) of a military aerodrome — requires Department of National Defence (DND) permission.');
+    else if (altitude > 400 && nearStructure) cautions.push('Above 400 ft AGL: ensure aircraft stays ≤ 100 ft (30 m) above the structure and ≤ 200 ft (61 m) horizontally (CAR 901.25).');
+
+    const isBasicOrComplex = (selectedWeightClass === 'small' && selectedMode === 'basic') || selectedMode === 'complex';
+    if (airportKm < 5.6) {
+      if (isBasicOrComplex) {
+        blockers.push(`CAR 901.47: ${selectedMode === 'complex' ? 'Lower-Risk BVLOS' : 'Basic Operations'} prohibited within 5.6 km (3 NM) of a certified airport (${airportKm} km).`);
+      } else {
+        cautions.push(`Within 5.6 km (3 NM) of a certified airport (${airportKm} km) — requires Advanced cert + NAV CANADA Auth / established procedure (CAR 901.71/901.73).`);
+      }
+    }
+    if (heliportKm < 1.9) {
+      if (isBasicOrComplex) {
+        blockers.push(`CAR 901.47: ${selectedMode === 'complex' ? 'Lower-Risk BVLOS' : 'Basic Operations'} prohibited within 1.9 km (1 NM) of a certified heliport (${heliportKm} km).`);
+      } else {
+        cautions.push(`Within 1.9 km (1 NM) of a certified heliport (${heliportKm} km) — requires Advanced cert + established procedure (CAR 901.73).`);
+      }
+    }
+    if (nearMilitary) {
+      blockers.push('CAR 901.47(3): Operating within 5.6 km (3 NM) of a military aerodrome requires written DND permission + SFOC-RPAS.');
+    }
   }
 
   siteHasHardBlocker = blockers.length > 0;
@@ -3151,7 +3210,8 @@ const I18N = {
     sub_forecast: 'Hourly gusts vs. aircraft limit • Auto-loads with Fetch Live Wind',
     btn_load_forecast: 'Load 6h Forecast',
     msg_forecast_empty: 'Tap "Load 6h Forecast" or "Fetch Live Wind" to view upcoming hourly gusts and precipitation.',
-    hdr_exam: 'Advanced & Level 1 Complex Exam Prep'
+    hdr_exam: 'Advanced & Level 1 Complex Exam Prep',
+    hdr_sop: 'Mission SOP • Follow 1 → 4'
   },
   fr: {
     btn_emergency: 'Urgence',
@@ -3172,7 +3232,8 @@ const I18N = {
     sub_forecast: 'Rafales horaires vs limite de l’appareil • Chargé avec Météo en direct',
     btn_load_forecast: 'Charger prévisions 6 h',
     msg_forecast_empty: 'Appuyez sur « Charger prévisions 6 h » pour voir les rafales et précipitations à venir.',
-    hdr_exam: 'Examen Avancé & Complexe Niveau 1 (BVLOS)'
+    hdr_exam: 'Examen Avancé & Complexe Niveau 1 (BVLOS)',
+    hdr_sop: 'SOP Mission • Suivre 1 → 4'
   }
 };
 
@@ -3204,6 +3265,64 @@ document.getElementById('lang-toggle-btn')?.addEventListener('click', () => {
   showToast(currentLang === 'fr' ? 'Langue : Français (Canada)' : 'Language: English (Canada)');
 });
 
+// 4-Step Mission SOP Battle Rhythm
+function renderSopStrip() {
+  const s1 = document.getElementById('sop-step-1');
+  const s2 = document.getElementById('sop-step-2');
+  const s3 = document.getElementById('sop-step-3');
+  const s4 = document.getElementById('sop-step-4');
+  const hint = document.getElementById('sop-status-hint');
+  if (!s1 || !s2 || !s3 || !s4) return;
+
+  const s2Sub = document.getElementById('sop-step-2-sub');
+  const s3Sub = document.getElementById('sop-step-3-sub');
+  const s4Sub = document.getElementById('sop-step-4-sub');
+
+  // Step 1: Drone & Mode
+  s1.querySelector('.sop-num').textContent = '✓';
+
+  // Step 2: Site & Sky
+  s2.classList.toggle('done', !siteHasHardBlocker);
+  s2.classList.toggle('blocked', siteHasHardBlocker);
+  s2.querySelector('.sop-num').textContent = siteHasHardBlocker ? '!' : '✓';
+  if (s2Sub) s2Sub.textContent = siteHasHardBlocker ? 'Limit exceeded — tap to fix' : 'Within wind & airspace limits';
+
+  // Step 3: Fit & Legal Checks
+  const recencyBlocked = recencyIsExpired && selectedWeightClass !== 'micro';
+  const step3Ok = checklistAllComplete && !recencyBlocked;
+  s3.classList.toggle('done', step3Ok);
+  s3.classList.toggle('blocked', recencyBlocked);
+  s3.querySelector('.sop-num').textContent = recencyBlocked ? '!' : step3Ok ? '✓' : '3';
+  if (s3Sub) {
+    s3Sub.textContent = recencyBlocked
+      ? '24-mo recency expired'
+      : step3Ok
+        ? 'All checks verified'
+        : document.getElementById('progress-text')?.textContent || 'Tick pre-flight checks';
+  }
+
+  // Step 4: Fly & Log
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const flewToday = flightStartedAt !== null || flightAccumulatedMs > 0 || flightLogs.some((l) => l.date === todayStr);
+  s4.classList.toggle('done', flewToday);
+  s4.querySelector('.sop-num').textContent = flewToday ? '✓' : '4';
+  if (s4Sub) s4Sub.textContent = flightStartedAt !== null ? 'Timer running...' : flewToday ? 'Flight active / logged' : 'Start timer & log flight';
+
+  if (hint) {
+    if (siteHasHardBlocker) hint.textContent = 'HOLD • Step 2: Site/weather limit exceeded';
+    else if (recencyBlocked) hint.textContent = 'HOLD • Step 3: Update 24-mo recency in Fleet';
+    else if (!checklistAllComplete) hint.textContent = 'NEXT • Step 3: Tick pre-flight checks below';
+    else hint.textContent = 'GREEN LIGHT • Step 4: Cleared to launch & start timer';
+  }
+}
+
+document.querySelectorAll('[data-sop-nav]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeTab = btn.getAttribute('data-sop-nav');
+    render();
+  });
+});
+
 const prevRenderV21 = render;
 render = function () {
   prevRenderV21();
@@ -3214,6 +3333,7 @@ render = function () {
   renderPilotInputs();
   renderMaintenance();
   updateNetStatus();
+  renderSopStrip();
   applyLanguage();
 };
 
