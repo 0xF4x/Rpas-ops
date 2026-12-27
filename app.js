@@ -38,7 +38,7 @@ const OPERATION_MODES = {
   },
   controlled: {
     id: 'controlled', name: 'Controlled Airspace', standard: 'RPAS Std 922.04',
-    airspace: 'Controlled (NAV CANADA Auth)', bystanders: '≥ 30 m (100 ft) horizontal', sight: 'Unaided VLOS at all times',
+    airspace: 'Controlled (NAV Auth)', bystanders: '≥ 30 m (100 ft) horizontal', sight: 'Unaided VLOS at all times',
     extraCheck: { id: 'mode-auth', label: 'NAV CANADA RPAS Flight Authorization active (CAR 901.71)', detail: 'Authorization approved for exact airspace class, altitude ceiling, and UTC time window; local ATC phone saved in Emergency.' }
   },
   near: {
@@ -196,7 +196,8 @@ const EMERGENCY_PROCEDURES = [
   { title: 'Flyaway / Controlled Airspace Entry', steps: ['Trigger Return-to-Home (RTH) or switch to manual ATTI/Sport mode to regain directional control.', 'Note last known heading, altitude, speed, and remaining battery endurance.', 'Notify Air Traffic Control immediately if the flyaway is likely to enter controlled airspace.'] },
   { title: 'Lost C2 (Command & Control) Link', steps: ['Check controller antennas and move to an unobstructed line-of-sight position.', 'Maintain unaided visual contact and verify the configured failsafe (RTH, Hover, or Land) engages.', 'Clear the landing zone of bystanders before automatic touchdown.'] },
   { title: 'Manned Aircraft Encounter', steps: ['Give way immediately — manned aircraft always have right-of-way under CARs Part IX.', 'Descend rapidly to a safe altitude or steer clear of the aircraft flight path.', 'Land and hold on the ground until airspace is completely clear.'] },
-  { title: 'Critical Battery / Propulsion Fault', steps: ['Abort the mission immediately and descend toward the nearest clear emergency landing zone.', 'Call out loudly to warn nearby people to clear the landing area.', 'Power down and inspect airframe/batteries before any further flight.'] }
+  { title: 'Critical Battery / Propulsion Fault', steps: ['Abort the mission immediately and descend toward the nearest clear emergency landing zone.', 'Call out loudly to warn nearby people to clear the landing area.', 'Power down and inspect airframe/batteries before any further flight.'] },
+  { title: 'Post-Incident Stop-Work (CAR 901.49)', steps: ['STOP all RPAS operations immediately after any injury, unintended contact with a person, unanticipated airframe/C2 damage, boundary/altitude breach, manned-aircraft conflict, or flyaway.', 'Document a written cause analysis and corrective action record before resuming operations (retain record ≥ 12 months).', 'Notify TSB Canada (1-800-387-3557) for serious injury/fatality or collision with manned aircraft.'] }
 ];
 
 const DEFAULT_PROFILES = [
@@ -827,7 +828,7 @@ function renderRecency() {
 function renderAircraftBar() {
   const select = document.getElementById('active-aircraft-select');
   select.innerHTML = aircraftProfiles
-    .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.reg || 'Micro')}) • ${p.maxWind} km/h</option>`)
+    .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} • ${p.maxWind} km/h (${escapeHtml(p.reg || 'Micro')})</option>`)
     .join('');
   select.value = activeProfileId;
 }
@@ -1115,6 +1116,11 @@ function renderLogbook() {
   const prof = getActiveProfile();
   if (prof && !logAircraft.value) logAircraft.value = `${prof.name} (${prof.reg || 'Micro'})`;
 
+  const logCrew = document.getElementById('log-crew');
+  if (logCrew && !editingLogId && !logCrew.value && pilotProfile.name) {
+    logCrew.value = `PIC: ${pilotProfile.name}`;
+  }
+
   // Populate battery selector
   const batSelect = document.getElementById('log-battery');
   if (batSelect) {
@@ -1169,7 +1175,7 @@ function renderLogbook() {
     if (logFilterMode !== 'all' && e.mode !== logFilterMode) return false;
     if (q) {
       const modeLabel = e.mode === 'micro' ? 'microdrone' : OPERATION_MODES[e.mode] ? OPERATION_MODES[e.mode].name : e.mode;
-      const haystack = `${e.date} ${e.site} ${e.aircraft} ${e.notes || ''} ${modeLabel}`.toLowerCase();
+      const haystack = `${e.date} ${e.site} ${e.aircraft} ${e.crew || ''} ${e.notes || ''} ${modeLabel}`.toLowerCase();
       if (!haystack.includes(q)) return false;
     }
     return true;
@@ -1202,7 +1208,7 @@ function renderLogbook() {
             </div>
             <strong style="font-size:14px;">${escapeHtml(entry.site)}</strong>
             <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
-              ${escapeHtml(entry.aircraft)}${entry.batteryLabel ? ` • 🔋 ${escapeHtml(entry.batteryLabel)}` : ''}${entry.notes ? ` • ${escapeHtml(entry.notes)}` : ''}
+              ${escapeHtml(entry.aircraft)}${entry.crew ? ` • ${escapeHtml(entry.crew)}` : ''}${entry.batteryLabel ? ` • 🔋 ${escapeHtml(entry.batteryLabel)}` : ''}${entry.notes ? ` • ${escapeHtml(entry.notes)}` : ''}
             </div>
           </div>
           <div style="display:flex; gap:6px; flex-shrink:0;">
@@ -1516,24 +1522,29 @@ function buildAndPrintSurvey() {
   const riskLevel = riskTotal >= 12 ? 'HIGH' : riskTotal >= 8 ? 'MODERATE' : 'LOW';
   const daText = document.getElementById('perf-da-val') ? document.getElementById('perf-da-val').textContent : 'N/A';
   const lipoText = document.getElementById('perf-lipo-val') ? document.getElementById('perf-lipo-val').textContent : 'N/A';
+  const airportKm = document.getElementById('calc-airport-km')?.value || 'N/A';
+  const heliportKm = document.getElementById('calc-heliport-km')?.value || 'N/A';
+  const nearMil = document.getElementById('calc-military')?.checked ? 'YES — DND Permission & SFOC Required' : 'No (> 5.6 km)';
+  const bufInfo = typeof getActiveBufferMeters === 'function' ? getActiveBufferMeters().label : '30 m (100 ft)';
 
   document.getElementById('print-sheet').innerHTML = `
     <h1>RPAS Site Survey &amp; Pre-Flight Record (CAR 901.27)</h1>
-    <p style="margin:0 0 12px; font-size:12px; color:#475569;">Generated ${new Date().toLocaleString()} • RPAS.OPS</p>
-    <h2>1. Pilot, Mission &amp; Aircraft Details</h2>
+    <p style="margin:0 0 12px; font-size:12px; color:#475569;">Generated ${new Date().toLocaleString()} • RPAS.OPS • Retain flight records ≥ 12 mos (CAR 901.48)</p>
+    <h2>1. Pilot, Crew &amp; Aircraft Details</h2>
     <table>
       <tr><th>Pilot-in-Command</th><td>${escapeHtml(pilotProfile.name || 'Not recorded')}${pilotProfile.cert ? ` • TC Cert: ${escapeHtml(pilotProfile.cert)}` : ''}${pilotProfile.roca ? ` • ROC-A: ${escapeHtml(pilotProfile.roca)}` : ''}</td></tr>
       <tr><th>Pilot Phone / Insurance</th><td>${escapeHtml(pilotProfile.phone || 'Not recorded')}${pilotProfile.insurance ? ` • Policy: ${escapeHtml(pilotProfile.insurance)}` : ''}</td></tr>
-      <tr><th>Site / Location</th><td>${escapeHtml(siteName)} (${escapeHtml(coords)})</td></tr>
+      <tr><th>Site / Boundaries</th><td>${escapeHtml(siteName)} (${escapeHtml(coords)})</td></tr>
       <tr><th>Aircraft &amp; Reg #</th><td>${escapeHtml(prof ? `${prof.name} (${prof.reg})` : 'N/A')}</td></tr>
       <tr><th>Weight Class / Mode</th><td>${escapeHtml(WEIGHT_CLASSES[selectedWeightClass].label)} • ${selectedWeightClass === 'micro' ? 'Microdrone (<250g)' : escapeHtml(OPERATION_MODES[selectedMode].name)}</td></tr>
       <tr><th>ATC / Tower Contact</th><td>${escapeHtml(atcPhone || 'Not recorded')}</td></tr>
     </table>
-    <h2>2. Weather, Performance &amp; Risk Assessment</h2>
+    <h2>2. CAR 901.27 Airspace, Aerodromes, Bystanders &amp; Weather</h2>
     <table>
-      <tr><th>Site Verdict</th><td><strong>${escapeHtml(verdict)}</strong> • Risk Matrix: <strong>${riskLevel} (${riskTotal}/15)</strong></td></tr>
-      <tr><th>Wind Load &amp; Altitude</th><td>${escapeHtml(windText)} • Planned Altitude: ${escapeHtml(alt)} ft AGL</td></tr>
-      <tr><th>Density Alt / LiPo</th><td>DA: ${escapeHtml(daText)} • LiPo: ${escapeHtml(lipoText)}</td></tr>
+      <tr><th>Site Verdict &amp; Risk</th><td><strong>${escapeHtml(verdict)}</strong> • Operational Risk: <strong>${riskLevel} (${riskTotal}/15)</strong></td></tr>
+      <tr><th>Aerodrome Proximity</th><td>Nearest Airport: ${escapeHtml(airportKm)} km • Nearest Heliport: ${escapeHtml(heliportKm)} km • Military &lt; 5.6 km: ${nearMil}</td></tr>
+      <tr><th>Bystander Buffer &amp; Alt</th><td>Horizontal Buffer: ${escapeHtml(bufInfo)} • Planned Altitude: ${escapeHtml(alt)} ft AGL</td></tr>
+      <tr><th>Wind Load / Perf</th><td>${escapeHtml(windText)} • DA: ${escapeHtml(daText)} • LiPo: ${escapeHtml(lipoText)}</td></tr>
       <tr><th>Raw METAR</th><td>${escapeHtml(metar)}</td></tr>
     </table>
     <h2>3. Pre-Flight Checklist Verification</h2>
@@ -1542,6 +1553,7 @@ function buildAndPrintSurvey() {
         .map((item) => `<tr><th>${checkedIds.has(item.id) ? '[PASS]' : '[OPEN]'}</th><td><strong>${escapeHtml(item.label)}</strong>${item.detail ? ` — ${escapeHtml(item.detail)}` : ''}</td></tr>`)
         .join('')}
     </table>
+    <p style="margin-top:18px; font-size:12px;"><strong>PIC Sign-Off:</strong> ______________________________ &nbsp;&nbsp; <strong>Date / UTC:</strong> ________________________</p>
   `;
   window.print();
 }
@@ -2068,6 +2080,7 @@ document.getElementById('log-form').addEventListener('submit', (e) => {
     mode: document.getElementById('log-mode').value,
     batteryId: matchedBat ? matchedBat.id : '',
     batteryLabel: matchedBat ? matchedBat.label : '',
+    crew: document.getElementById('log-crew')?.value.trim() || (pilotProfile.name ? `PIC: ${pilotProfile.name}` : ''),
     notes: document.getElementById('log-notes').value.trim()
   };
   if (editingLogId) {
@@ -2109,6 +2122,8 @@ document.getElementById('log-list').addEventListener('click', (e) => {
     document.getElementById('log-mode').value = entry.mode;
     const batSel = document.getElementById('log-battery');
     if (batSel) batSel.value = entry.batteryId && batteries.some((b) => b.id === entry.batteryId) ? entry.batteryId : '';
+    const crewEl = document.getElementById('log-crew');
+    if (crewEl) crewEl.value = entry.crew || '';
     document.getElementById('log-notes').value = entry.notes || '';
     document.getElementById('log-form-card').classList.add('editing-highlight');
     document.getElementById('log-form-heading').textContent = 'Edit Flight Entry';
@@ -2141,13 +2156,14 @@ document.getElementById('log-list').addEventListener('click', (e) => {
 
 document.getElementById('export-csv-btn').addEventListener('click', () => {
   if (flightLogs.length === 0) return;
-  const headers = ['Date', 'Site', 'Aircraft', 'Operation Mode', 'Duration (min)', 'Battery', 'Notes'];
+  const headers = ['Date', 'Site', 'Aircraft', 'Operation Mode', 'Duration (min)', 'Pilot / Crew (CAR 901.48)', 'Battery', 'Notes'];
   const rows = flightLogs.map((e) => [
     e.date,
     e.site,
     e.aircraft,
     e.mode === 'micro' ? 'Microdrone (< 250 g)' : OPERATION_MODES[e.mode] ? OPERATION_MODES[e.mode].name : e.mode,
     e.duration,
+    e.crew || (pilotProfile.name ? `PIC: ${pilotProfile.name}` : ''),
     e.batteryLabel || '',
     e.notes || ''
   ]);
@@ -2233,7 +2249,7 @@ document.getElementById('import-json-input').addEventListener('change', (e) => {
       if (Array.isArray(parsed.maintenanceLogs)) {
         maintenanceLogs = parsed.maintenanceLogs
           .filter((m) => m && typeof m.type === 'string')
-          .map((m) => ({ id: sanitizeId(m.id, 'maint'), aircraft: String(m.aircraft || '').slice(0, 80), type: m.type.slice(0, 80), date: String(m.date || '').slice(0, 10), due: String(m.due || '').slice(0, 10), notes: String(m.notes || '').slice(0, 240) }));
+          .map((m) => ({ id: sanitizeId(m.id, 'maint'), aircraft: String(m.aircraft || '').slice(0, 80), type: m.type.slice(0, 80), date: String(m.date || '').slice(0, 10), due: String(m.due || '').slice(0, 10), performedBy: String(m.performedBy || '').slice(0, 80), notes: String(m.notes || '').slice(0, 240) }));
       }
       if (Array.isArray(parsed.examHistory)) examHistory = parsed.examHistory.filter((h) => h && typeof h.pct === 'number').slice(-12);
       if (Array.isArray(parsed.logs)) {
@@ -2245,9 +2261,10 @@ document.getElementById('import-json-input').addEventListener('change', (e) => {
             duration: Math.max(1, Number(l.duration) || 1),
             site: l.site.slice(0, 140),
             aircraft: String(l.aircraft || '').slice(0, 100),
-            mode: String(l.mode || 'controlled'),
+            mode: String(l.mode || 'basic'),
             batteryId: l.batteryId ? sanitizeId(l.batteryId, 'bat') : '',
             batteryLabel: String(l.batteryLabel || '').slice(0, 80),
+            crew: String(l.crew || '').slice(0, 140),
             notes: String(l.notes || '').slice(0, 300)
           }));
       }
@@ -3102,10 +3119,12 @@ function renderMaintenance() {
     if (prev && aircraftProfiles.some((p) => p.name === prev)) acSel.value = prev;
   }
   if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+  const byEl = document.getElementById('maint-by');
+  if (byEl && !byEl.value && pilotProfile.name) byEl.value = pilotProfile.name;
   if (!listEl) return;
 
   if (maintenanceLogs.length === 0) {
-    listEl.innerHTML = '<div style="font-size:12px; color:var(--text-faint); text-align:center; padding:12px;">No CAR 901.48 maintenance records logged yet.</div>';
+    listEl.innerHTML = '<div style="font-size:12px; color:var(--text-faint); text-align:center; padding:12px;">No CAR 901.48 maintenance records logged yet (retain ≥ 24 months).</div>';
     return;
   }
 
@@ -3122,7 +3141,7 @@ function renderMaintenance() {
               ${m.due ? `<span class="pill ${overdue ? 'pill-danger' : 'pill-ok'}" style="padding:1px 7px; font-size:10.5px;">${overdue ? 'Overdue' : 'Due'} ${escapeHtml(m.due)}</span>` : ''}
             </div>
             <div style="font-size:11.5px; color:var(--text-muted);">
-              ${escapeHtml(m.aircraft)}${m.notes ? ` • ${escapeHtml(m.notes)}` : ''}
+              ${escapeHtml(m.aircraft)}${m.performedBy ? ` • By: ${escapeHtml(m.performedBy)}` : ''}${m.notes ? ` • ${escapeHtml(m.notes)}` : ''}
             </div>
           </div>
           <button type="button" data-maint-del="${escapeHtml(m.id)}" class="maint-del-btn btn btn-danger" style="padding:4px 8px; font-size:11px;">✕</button>
@@ -3140,6 +3159,7 @@ document.getElementById('maint-form')?.addEventListener('submit', (e) => {
     type: document.getElementById('maint-type').value,
     date: document.getElementById('maint-date').value,
     due: document.getElementById('maint-due').value,
+    performedBy: document.getElementById('maint-by')?.value.trim() || pilotProfile.name || '',
     notes: document.getElementById('maint-notes').value.trim()
   });
   saveState();
@@ -3147,6 +3167,14 @@ document.getElementById('maint-form')?.addEventListener('submit', (e) => {
   document.getElementById('maint-date').value = new Date().toISOString().slice(0, 10);
   renderMaintenance();
   showToast('Maintenance record logged (CAR 901.48).');
+});
+
+// 1-Tap Recency Pill -> Opens Fleet & Crew directly on Pilot & Docs tab
+document.getElementById('recency-pill')?.addEventListener('click', () => {
+  const pilotTab = document.querySelector('.fleet-tab-btn[data-fleet-tab="pilot"]');
+  if (pilotTab) pilotTab.click();
+  openModal(document.getElementById('profiles-modal'));
+  setTimeout(() => document.getElementById('recency-date-input')?.focus(), 50);
 });
 
 document.getElementById('maint-list')?.addEventListener('click', (e) => {
@@ -3211,7 +3239,20 @@ const I18N = {
     btn_load_forecast: 'Load 6h Forecast',
     msg_forecast_empty: 'Tap "Load 6h Forecast" or "Fetch Live Wind" to view upcoming hourly gusts and precipitation.',
     hdr_exam: 'Advanced & Level 1 Complex Exam Prep',
-    hdr_sop: 'Mission SOP'
+    hdr_sop: 'Mission SOP',
+    sop_1_desk: 'Drone & Mode',
+    sop_1_mob: 'Drone',
+    sop_2_desk: 'Site & Sky',
+    sop_2_mob: 'Site',
+    sop_3_desk: 'Fit & Legal',
+    sop_3_mob: 'Checks',
+    sop_4_desk: 'Fly & Log',
+    sop_4_mob: 'Fly',
+    hdr_readiness: 'Flight Readiness',
+    hdr_timer: 'Flight Timer',
+    btn_print: 'Print / PDF Survey',
+    btn_reset: 'Reset',
+    hdr_log_form: 'Log Completed Flight'
   },
   fr: {
     btn_emergency: 'Urgence',
@@ -3233,7 +3274,20 @@ const I18N = {
     btn_load_forecast: 'Charger prévisions 6 h',
     msg_forecast_empty: 'Appuyez sur « Charger prévisions 6 h » pour voir les rafales et précipitations à venir.',
     hdr_exam: 'Examen Avancé & Complexe Niveau 1 (BVLOS)',
-    hdr_sop: 'SOP Mission'
+    hdr_sop: 'SOP Mission',
+    sop_1_desk: 'Appareil & Mode',
+    sop_1_mob: 'Drone',
+    sop_2_desk: 'Site & Ciel',
+    sop_2_mob: 'Site',
+    sop_3_desk: 'Aptitude & Règles',
+    sop_3_mob: 'Vérif.',
+    sop_4_desk: 'Vol & Carnet',
+    sop_4_mob: 'Vol',
+    hdr_readiness: 'Préparation au vol',
+    hdr_timer: 'Chrono de vol',
+    btn_print: 'Imprimer / PDF',
+    btn_reset: 'Réinitialiser',
+    hdr_log_form: 'Enregistrer un vol'
   }
 };
 

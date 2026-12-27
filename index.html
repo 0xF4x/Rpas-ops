@@ -72,7 +72,7 @@
             <select id="active-aircraft-select" aria-label="Active Aircraft"></select>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span id="recency-pill" class="pill pill-warn" style="padding:4px 9px; font-size:11px;">Recency: Set Date</span>
+            <button id="recency-pill" type="button" class="pill pill-warn status-badge-btn" style="padding:4px 9px; font-size:11px;" title="Click to set or update your 24-month recency date">Recency: Set Date</button>
             <button id="profiles-open-btn" type="button" class="quick-pill-btn" data-i18n="btn_fleet" aria-haspopup="dialog">Fleet &amp; Crew</button>
           </div>
         </div>
@@ -133,39 +133,39 @@
           <div id="sop-step-1" class="sop-step done">
             <span class="sop-num">✓</span>
             <div class="sop-text">
-              <strong class="sop-title"><span class="sop-desktop-lbl">Drone &amp; Mode</span><span class="sop-mobile-lbl">Drone</span></strong>
+              <strong class="sop-title"><span class="sop-desktop-lbl" data-i18n="sop_1_desk">Drone &amp; Mode</span><span class="sop-mobile-lbl" data-i18n="sop_1_mob">Drone</span></strong>
               <span class="sop-sub">Airframe &amp; ruleset</span>
             </div>
           </div>
           <button id="sop-step-2" type="button" class="sop-step" data-sop-nav="site">
             <span class="sop-num">2</span>
             <div class="sop-text">
-              <strong class="sop-title"><span class="sop-desktop-lbl">Site &amp; Sky</span><span class="sop-mobile-lbl">Site</span></strong>
+              <strong class="sop-title"><span class="sop-desktop-lbl" data-i18n="sop_2_desk">Site &amp; Sky</span><span class="sop-mobile-lbl" data-i18n="sop_2_mob">Site</span></strong>
               <span id="sop-step-2-sub" class="sop-sub">Check wind &amp; map</span>
             </div>
           </button>
           <div id="sop-step-3" class="sop-step">
             <span class="sop-num">3</span>
             <div class="sop-text">
-              <strong class="sop-title"><span class="sop-desktop-lbl">Fit &amp; Legal</span><span class="sop-mobile-lbl">Checks</span></strong>
+              <strong class="sop-title"><span class="sop-desktop-lbl" data-i18n="sop_3_desk">Fit &amp; Legal</span><span class="sop-mobile-lbl" data-i18n="sop_3_mob">Checks</span></strong>
               <span id="sop-step-3-sub" class="sop-sub">Tick pre-flight checks</span>
             </div>
           </div>
           <div id="sop-step-4" class="sop-step">
             <span class="sop-num">4</span>
             <div class="sop-text">
-              <strong class="sop-title"><span class="sop-desktop-lbl">Fly &amp; Log</span><span class="sop-mobile-lbl">Fly</span></strong>
+              <strong class="sop-title"><span class="sop-desktop-lbl" data-i18n="sop_4_desk">Fly &amp; Log</span><span class="sop-mobile-lbl" data-i18n="sop_4_mob">Fly</span></strong>
               <span id="sop-step-4-sub" class="sop-sub">Timer &amp; logbook</span>
             </div>
           </div>
         </div>
       </section>
 
-      <div class="efb-col">
+      <div class="efb-col checklist-main-col">
         <details class="card weight-override">
           <summary>
             <span><strong style="color:var(--text);">Weight Class:</strong> <span id="weight-class-note" class="mono">250 g–25 kg</span></span>
-            <span class="override-hint">Auto from aircraft • Override ▾</span>
+            <span class="override-hint"><span class="hide-xs">Auto from aircraft • </span>Override ▾</span>
           </summary>
           <div id="weight-buttons" class="grid-3"></div>
         </details>
@@ -173,22 +173,26 @@
         <section id="operation-mode-section" class="card">
           <div class="row" style="margin-bottom: 12px;">
             <span class="label-caps">Operation Mode</span>
-            <span id="mode-standard" class="mono">RPAS Std 922.04</span>
+            <span id="mode-standard" class="mono">CARs Part IX • Basic Ops</span>
           </div>
           <div id="mode-buttons" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;"></div>
           <div id="mode-limits" class="grid-3" style="padding-top:12px; border-top:1px solid var(--border);"></div>
         </section>
 
+        <div id="checklist-container" class="stack"></div>
+      </div>
+
+      <div class="efb-col checklist-side-col">
         <!-- Flight Readiness + Live Flight Timer -->
         <section class="card stack-sm">
           <div class="row">
             <div>
-              <span class="label-caps">Flight Readiness</span>
-              <div id="progress-text" style="font-size: 18px; font-weight: 700; margin-top: 2px;">0 / 6 Checks Complete</div>
+              <span class="label-caps" data-i18n="hdr_readiness">Flight Readiness</span>
+              <div id="progress-text" style="font-size: 18px; font-weight: 700; margin-top: 2px;">0 / 7 Checks Complete</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="print-survey-btn-1" type="button" class="print-survey-btn btn">Print / PDF Survey</button>
-              <button id="reset-btn" type="button" class="btn">Reset</button>
+              <button id="print-survey-btn-1" type="button" class="print-survey-btn btn" data-i18n="btn_print">Print / PDF Survey</button>
+              <button id="reset-btn" type="button" class="btn" data-i18n="btn_reset">Reset</button>
             </div>
           </div>
           <div class="progress-track">
@@ -197,7 +201,7 @@
 
           <div class="subcard row" style="margin-top: 4px;">
             <div>
-              <span class="label-caps" style="display:block;">Flight Timer</span>
+              <span class="label-caps" style="display:block;" data-i18n="hdr_timer">Flight Timer</span>
               <span id="flight-timer-display" class="mono" style="font-size: 18px; font-weight: 700;">00:00</span>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -208,10 +212,6 @@
           </div>
         </section>
 
-        <div id="checklist-container" class="stack"></div>
-      </div>
-
-      <div class="efb-col">
         <!-- Pre-Flight Risk Assessment (IMSAFE / Operational) -->
         <section id="risk-matrix-card" class="card stack-sm">
           <div class="row">
@@ -515,8 +515,8 @@
         <section id="log-form-card" class="card">
           <div class="row" style="margin-bottom: 12px;">
             <div>
-              <h2 id="log-form-heading">Log Completed Flight</h2>
-              <span style="font-size:11px; color:var(--text-faint);">CAR 901.49: Retain flight logs ≥ 12 months (maintenance ≥ 24 months)</span>
+              <h2 id="log-form-heading" data-i18n="hdr_log_form">Log Completed Flight</h2>
+              <span style="font-size:11px; color:var(--text-faint);">CAR 901.48: Retain flight logs ≥ 12 mos (maintenance ≥ 24 mos)</span>
             </div>
             <span id="log-edit-badge" class="hidden pill pill-warn" style="padding:2px 9px; font-size:11px;">Editing Entry</span>
           </div>
@@ -551,9 +551,15 @@
                 <select id="log-battery"><option value="">None / Not tracked</option></select>
               </div>
             </div>
-            <div>
-              <label for="log-notes" class="field-label">Notes (Auth #, wind, etc.)</label>
-              <input id="log-notes" type="text" placeholder="Optional mission notes" />
+            <div class="grid-2">
+              <div>
+                <label for="log-crew" class="field-label">Pilot &amp; Crew (PIC / VO — CAR 901.48)</label>
+                <input id="log-crew" type="text" placeholder="e.g., PIC: Alex T., VO: Sam K." />
+              </div>
+              <div>
+                <label for="log-notes" class="field-label">Notes (Auth #, wind, etc.)</label>
+                <input id="log-notes" type="text" placeholder="Optional mission notes" />
+              </div>
             </div>
             <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px; flex-wrap:wrap;">
               <button id="log-cancel-edit-btn" type="button" class="hidden btn">Cancel Edit</button>
@@ -894,9 +900,15 @@
               <input id="maint-due" type="date" />
             </div>
           </div>
-          <div>
-            <label for="maint-notes" class="field-label">Notes / Serial / Firmware Version</label>
-            <input id="maint-notes" type="text" placeholder="e.g., Installed fresh OEM props, v01.00.0900" />
+          <div class="grid-2">
+            <div>
+              <label for="maint-by" class="field-label">Performed By (CAR 901.48(1)(b))</label>
+              <input id="maint-by" type="text" placeholder="Name of technician / pilot" />
+            </div>
+            <div>
+              <label for="maint-notes" class="field-label">Notes / Part Model / Firmware</label>
+              <input id="maint-notes" type="text" placeholder="e.g., OEM props, v01.00.0900" />
+            </div>
           </div>
           <div style="display:flex; justify-content:flex-end;">
             <button type="submit" class="btn btn-primary">+ Log Maintenance</button>
@@ -1013,7 +1025,8 @@
           <ul style="margin:0; padding-left:16px; color:var(--text-muted); display:flex; flex-direction:column; gap:3px;">
             <li><strong>Ceiling (CAR 901.25):</strong> 400 ft (122 m) AGL, or +100 ft above a structure within 200 ft horizontally.</li>
             <li><strong>Aerodromes (CAR 901.47):</strong> 5.6 km (3 NM) airport • 1.9 km (1 NM) heliport • 5.6 km military (DND).</li>
-            <li><strong>Recency (CAR 901.65) &amp; Logs (CAR 901.49):</strong> Recency every <strong>24 mos</strong> • Retain flight logs <strong>12 mos</strong> &amp; maintenance <strong>24 mos</strong>.</li>
+            <li><strong>Recency (CAR 901.65) &amp; Records (CAR 901.48):</strong> Recency every <strong>24 mos</strong> • Keep flight logs (incl. PIC/VO names) <strong>12 mos</strong> &amp; maintenance (incl. technician name) <strong>24 mos</strong>.</li>
+            <li><strong>Incidents (CAR 901.49):</strong> After injury, unintended person contact, damage, boundary/altitude breach, collision risk, or flyaway → <strong>STOP ops</strong>, log cause analysis &amp; corrective action, retain <strong>12 mos</strong>.</li>
             <li><strong>Universal Rules:</strong> <strong>CAR 900.06</strong> (no reckless ops, incl. &lt;250 g) • <strong>CAR 900.08</strong> (no emergency perimeters).</li>
             <li><strong>Reporting:</strong> Controlled/CYR flyaway → <strong>ATC immediately</strong> • Serious injury or manned collision → <strong>TSB Canada</strong>.</li>
           </ul>
