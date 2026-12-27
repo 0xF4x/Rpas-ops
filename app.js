@@ -6,15 +6,119 @@ const WEIGHT_CLASSES = {
 };
 
 const DRONE_PRESETS = [
-  { name: 'Draganfly Commander 3 XL (CA)', weightClass: 'small', reg: 'C-DFC3XL', maxWind: 45, decl: '922.04' },
-  { name: 'SkyRanger R70 (CA)', weightClass: 'small', reg: 'C-R70', maxWind: 65, decl: '922.04' },
-  { name: 'Skydio X10', weightClass: 'small', reg: 'C-SKYX10', maxWind: 45, decl: '922.04' },
-  { name: 'Autel EVO II Pro V3', weightClass: 'small', reg: 'C-EVO2', maxWind: 43, decl: '922.04' },
-  { name: 'DJI Mini 4K', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
-  { name: 'DJI Mini 4 Pro', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
-  { name: 'DJI Air 3S', weightClass: 'small', reg: 'C-AIR3S', maxWind: 43, decl: '922.04' },
-  { name: 'DJI Mavic 3 Enterprise', weightClass: 'small', reg: 'C-M3E', maxWind: 43, decl: '922.04, 922.05' },
-  { name: 'DJI Matrice 350 RTK', weightClass: 'small', reg: 'C-M350', maxWind: 43, decl: '922.04, 922.05' }
+  // Canadian-Built RPAS
+  { group: 'Canadian-Built RPAS', name: 'Draganfly Commander 3 XL (CA)', weightClass: 'small', reg: 'C-DFC3XL', maxWind: 45, decl: '922.04' },
+  { group: 'Canadian-Built RPAS', name: 'Draganfly Apex (CA)', weightClass: 'small', reg: 'C-DFAPEX', maxWind: 43, decl: '922.04' },
+  { group: 'Canadian-Built RPAS', name: 'Draganfly Heavy Lift (CA)', weightClass: 'medium', reg: 'C-DFHL', maxWind: 45, decl: 'Medium RPAS' },
+  { group: 'Canadian-Built RPAS', name: 'Teledyne FLIR SkyRanger R70 (CA)', weightClass: 'small', reg: 'C-R70', maxWind: 65, decl: '922.04' },
+  { group: 'Canadian-Built RPAS', name: 'Teledyne FLIR SkyRanger R80D (CA)', weightClass: 'small', reg: 'C-R80D', maxWind: 65, decl: '922.04' },
+  { group: 'Canadian-Built RPAS', name: 'Volatus Canary (CA)', weightClass: 'small', reg: 'C-CANARY', maxWind: 43, decl: '922.04' },
+  { group: 'Canadian-Built RPAS', name: 'Avidrone 210TL Tandem (CA)', weightClass: 'medium', reg: 'C-AV210', maxWind: 55, decl: 'Medium RPAS' },
+
+  // DJI Micro (< 250 g)
+  { group: 'DJI — Micro (< 250 g)', name: 'DJI Neo (135 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 29, decl: 'Microdrone' },
+  { group: 'DJI — Micro (< 250 g)', name: 'DJI Flip (249 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'DJI — Micro (< 250 g)', name: 'DJI Mini 4 Pro', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'DJI — Micro (< 250 g)', name: 'DJI Mini 4K', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'DJI — Micro (< 250 g)', name: 'DJI Mini 3 Pro', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'DJI — Micro (< 250 g)', name: 'DJI Mini 3', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'DJI — Micro (< 250 g)', name: 'DJI Mini 2 SE', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'DJI — Micro (< 250 g)', name: 'DJI Mini 2', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'DJI — Micro (< 250 g)', name: 'DJI Mini SE / Mavic Mini', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 30, decl: 'Microdrone' },
+
+  // DJI Consumer & Cinema (Small)
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Air 3S', weightClass: 'small', reg: 'C-AIR3S', maxWind: 43, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Air 3', weightClass: 'small', reg: 'C-AIR3', maxWind: 43, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Air 2S', weightClass: 'small', reg: 'C-AIR2S', maxWind: 38, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Mavic Air 2', weightClass: 'small', reg: 'C-MA2', maxWind: 38, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Mavic 3 Pro / Cine', weightClass: 'small', reg: 'C-M3PRO', maxWind: 43, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Mavic 3 Classic', weightClass: 'small', reg: 'C-M3C', maxWind: 43, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Mavic 3 / Cine', weightClass: 'small', reg: 'C-M3', maxWind: 43, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Mavic 2 Pro / Zoom', weightClass: 'small', reg: 'C-M2P', maxWind: 38, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Mavic Pro / Platinum', weightClass: 'small', reg: 'C-MPRO', maxWind: 36, decl: 'Basic / Adv' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Phantom 4 Pro V2.0', weightClass: 'small', reg: 'C-P4PV2', maxWind: 36, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Phantom 4 RTK', weightClass: 'small', reg: 'C-P4RTK', maxWind: 36, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Inspire 2', weightClass: 'small', reg: 'C-INS2', maxWind: 36, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Inspire 3', weightClass: 'small', reg: 'C-INS3', maxWind: 50, decl: '922.04' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Avata 2 (FPV)', weightClass: 'small', reg: 'C-AVATA2', maxWind: 38, decl: 'Basic / Adv' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI Avata (FPV)', weightClass: 'small', reg: 'C-AVATA', maxWind: 38, decl: 'Basic / Adv' },
+  { group: 'DJI — Consumer & Cinema (Small)', name: 'DJI FPV', weightClass: 'small', reg: 'C-DJIFPV', maxWind: 49, decl: 'Basic / Adv' },
+
+  // DJI Enterprise & Agriculture
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Matrice 4E', weightClass: 'small', reg: 'C-M4E', maxWind: 43, decl: '922.04, 922.05' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Matrice 4T', weightClass: 'small', reg: 'C-M4T', maxWind: 43, decl: '922.04, 922.05' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Matrice 4D / 4TD (Dock)', weightClass: 'small', reg: 'C-M4D', maxWind: 43, decl: '922.04' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Mavic 3 Enterprise (M3E)', weightClass: 'small', reg: 'C-M3E', maxWind: 43, decl: '922.04, 922.05' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Mavic 3 Thermal (M3T)', weightClass: 'small', reg: 'C-M3T', maxWind: 43, decl: '922.04, 922.05' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Mavic 3 Multispectral (M3M)', weightClass: 'small', reg: 'C-M3M', maxWind: 43, decl: '922.04, 922.05' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Mavic 2 Enterprise Advanced', weightClass: 'small', reg: 'C-M2EA', maxWind: 38, decl: '922.04' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Matrice 30 / 30T', weightClass: 'small', reg: 'C-M30T', maxWind: 43, decl: '922.04, 922.05' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Matrice 300 RTK', weightClass: 'small', reg: 'C-M300', maxWind: 54, decl: '922.04, 922.05' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Matrice 350 RTK', weightClass: 'small', reg: 'C-M350', maxWind: 43, decl: '922.04, 922.05' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Matrice 400', weightClass: 'small', reg: 'C-M400', maxWind: 43, decl: '922.04' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Matrice 600 Pro', weightClass: 'small', reg: 'C-M600', maxWind: 29, decl: '922.04' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI FlyCart 30 (Delivery)', weightClass: 'medium', reg: 'C-FC30', maxWind: 43, decl: 'Medium RPAS' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Agras T25', weightClass: 'medium', reg: 'C-AGT25', maxWind: 29, decl: 'Medium RPAS / Ag' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Agras T40', weightClass: 'medium', reg: 'C-AGT40', maxWind: 29, decl: 'Medium RPAS / Ag' },
+  { group: 'DJI — Enterprise & Agriculture', name: 'DJI Agras T50', weightClass: 'medium', reg: 'C-AGT50', maxWind: 29, decl: 'Medium RPAS / Ag' },
+
+  // Autel Robotics
+  { group: 'Autel Robotics', name: 'Autel EVO Nano / Nano+ (249 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'Autel Robotics', name: 'Autel EVO Lite / Lite+', weightClass: 'small', reg: 'C-EVOL', maxWind: 38, decl: 'Basic / Adv' },
+  { group: 'Autel Robotics', name: 'Autel EVO Lite Enterprise (640T/6K)', weightClass: 'small', reg: 'C-EVOLE', maxWind: 38, decl: '922.04' },
+  { group: 'Autel Robotics', name: 'Autel EVO II Pro V3', weightClass: 'small', reg: 'C-EVO2', maxWind: 43, decl: '922.04' },
+  { group: 'Autel Robotics', name: 'Autel EVO II Dual 640T V3', weightClass: 'small', reg: 'C-EVO2T', maxWind: 43, decl: '922.04' },
+  { group: 'Autel Robotics', name: 'Autel EVO Max 4T / 4N', weightClass: 'small', reg: 'C-MAX4T', maxWind: 43, decl: '922.04' },
+  { group: 'Autel Robotics', name: 'Autel Alpha', weightClass: 'small', reg: 'C-ALPHA', maxWind: 43, decl: '922.04' },
+  { group: 'Autel Robotics', name: 'Autel Dragonfish Standard (VTOL)', weightClass: 'small', reg: 'C-DFISH', maxWind: 43, decl: '922.04' },
+
+  // Skydio & Parrot
+  { group: 'Skydio & Parrot', name: 'Skydio 2 / 2+', weightClass: 'small', reg: 'C-SKY2', maxWind: 40, decl: 'Basic / Adv' },
+  { group: 'Skydio & Parrot', name: 'Skydio X2D / X2E', weightClass: 'small', reg: 'C-SKYX2', maxWind: 37, decl: '922.04' },
+  { group: 'Skydio & Parrot', name: 'Skydio X10 / X10D', weightClass: 'small', reg: 'C-SKYX10', maxWind: 45, decl: '922.04' },
+  { group: 'Skydio & Parrot', name: 'Parrot ANAFI', weightClass: 'small', reg: 'C-ANAFI', maxWind: 50, decl: 'Basic / Adv' },
+  { group: 'Skydio & Parrot', name: 'Parrot ANAFI USA', weightClass: 'small', reg: 'C-ANUSA', maxWind: 53, decl: '922.04, 922.05' },
+  { group: 'Skydio & Parrot', name: 'Parrot ANAFI Ai', weightClass: 'small', reg: 'C-ANAI', maxWind: 50, decl: '922.04, 922.05' },
+
+  // Consumer & Compact Brands
+  { group: 'Consumer & Compact Brands', name: 'Potensic ATOM / ATOM SE (249 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'Consumer & Compact Brands', name: 'Potensic ATOM 2 (249 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'Consumer & Compact Brands', name: 'HoverAir X1 (125 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 28, decl: 'Microdrone' },
+  { group: 'Consumer & Compact Brands', name: 'HoverAir X1 Pro / ProMax (192 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'Consumer & Compact Brands', name: 'FIMI X8 Mini V2 / Mini 3 (249 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'Consumer & Compact Brands', name: 'FIMI X8 Pro / X8 SE', weightClass: 'small', reg: 'C-FIMIX8', maxWind: 43, decl: 'Basic / Adv' },
+  { group: 'Consumer & Compact Brands', name: 'Specta Mini (249 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 38, decl: 'Microdrone' },
+  { group: 'Consumer & Compact Brands', name: 'Specta Air', weightClass: 'small', reg: 'C-SPECTA', maxWind: 43, decl: 'Basic / Adv' },
+  { group: 'Consumer & Compact Brands', name: 'Holy Stone HS360S / HS440 (249 g)', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 28, decl: 'Microdrone' },
+  { group: 'Consumer & Compact Brands', name: 'Holy Stone HS720G / HS720E', weightClass: 'small', reg: 'C-HS720', maxWind: 30, decl: 'Basic' },
+  { group: 'Consumer & Compact Brands', name: 'Ruko F11GIM2 / F11 Pro', weightClass: 'small', reg: 'C-RUKOF11', maxWind: 32, decl: 'Basic' },
+  { group: 'Consumer & Compact Brands', name: 'EXO Blackhawk 2 / Cinemaster 2', weightClass: 'small', reg: 'C-EXO2', maxWind: 38, decl: 'Basic' },
+
+  // Mapping, VTOL, Heavy-Lift & Industrial
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'AgEagle (senseFly) eBee X', weightClass: 'small', reg: 'C-EBEEX', maxWind: 46, decl: '922.04, 922.05, 922.06' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'AgEagle eBee TAC / VISION', weightClass: 'small', reg: 'C-EBEET', maxWind: 46, decl: '922.04, 922.05' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'WingtraOne GEN II (VTOL)', weightClass: 'small', reg: 'C-WING2', maxWind: 43, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'WingtraRAY (VTOL)', weightClass: 'small', reg: 'C-WRAY', maxWind: 43, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'Quantum-Systems Trinity Pro (VTOL)', weightClass: 'small', reg: 'C-TRINP', maxWind: 40, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'Inspired Flight IF800 Tomcat', weightClass: 'small', reg: 'C-IF800', maxWind: 43, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'Inspired Flight IF1200A', weightClass: 'small', reg: 'C-IF1200', maxWind: 43, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'Freefly Astro', weightClass: 'small', reg: 'C-ASTRO', maxWind: 43, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'Freefly Alta X', weightClass: 'medium', reg: 'C-ALTAX', maxWind: 45, decl: 'Medium RPAS' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'Microdrones md4-1000 / EasyOne', weightClass: 'small', reg: 'C-MD1000', maxWind: 43, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'Sony Airpeak S1', weightClass: 'small', reg: 'C-AIRPK1', maxWind: 72, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'Yuneec H520E / H850 RTK', weightClass: 'small', reg: 'C-H850', maxWind: 45, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'WISPR Ranger Pro 1100', weightClass: 'small', reg: 'C-WISPR', maxWind: 43, decl: '922.04' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'Flyability Elios 3 (Confined Space)', weightClass: 'small', reg: 'C-ELIOS3', maxWind: 25, decl: 'Indoor / Special' },
+  { group: 'Mapping, VTOL & Heavy-Lift', name: 'XAG P100 Pro / P150 (Ag)', weightClass: 'medium', reg: 'C-XAGP100', maxWind: 29, decl: 'Medium RPAS / Ag' },
+
+  // Custom FPV & DIY Builds
+  { group: 'Custom FPV & DIY Builds', name: 'Sub-250g TinyWhoop / 2" Cinewhoop', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 25, decl: 'Microdrone FPV' },
+  { group: 'Custom FPV & DIY Builds', name: 'Sub-250g 3–3.5" Toothpick / LR FPV', weightClass: 'micro', reg: 'Exempt (<250g)', maxWind: 32, decl: 'Microdrone FPV' },
+  { group: 'Custom FPV & DIY Builds', name: '3.5" Cinewhoop (250–600 g)', weightClass: 'small', reg: 'C-CINE35', maxWind: 35, decl: 'Basic / Adv' },
+  { group: 'Custom FPV & DIY Builds', name: '5" Freestyle / Racing FPV Quad', weightClass: 'small', reg: 'C-FPV5', maxWind: 45, decl: 'Basic / Adv' },
+  { group: 'Custom FPV & DIY Builds', name: '7" Long-Range FPV Quad', weightClass: 'small', reg: 'C-FPV7', maxWind: 45, decl: 'Basic / Adv' },
+  { group: 'Custom FPV & DIY Builds', name: 'Cinelifter X8 Heavy FPV', weightClass: 'small', reg: 'C-CINE8', maxWind: 45, decl: 'Basic / Adv' },
+  { group: 'Custom FPV & DIY Builds', name: 'Fixed-Wing FPV / ArduPilot / iNav', weightClass: 'small', reg: 'C-FWFPV', maxWind: 40, decl: 'Basic / Adv' }
 ];
 
 const MICRO_GROUPS = [
@@ -827,16 +931,77 @@ function renderRecency() {
 
 function renderAircraftBar() {
   const select = document.getElementById('active-aircraft-select');
-  select.innerHTML = aircraftProfiles
-    .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} • ${p.maxWind} km/h (${escapeHtml(p.reg || 'Micro')})</option>`)
-    .join('');
+  select.innerHTML = [
+    ...aircraftProfiles.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} • ${p.maxWind} km/h (${escapeHtml(p.reg || 'Micro')})</option>`),
+    `<option value="__browse_catalog__">+ Add from ${DRONE_PRESETS.length}-Drone Catalog...</option>`
+  ].join('');
   select.value = activeProfileId;
 }
 
+let presetSearchQuery = '';
+
+function updatePresetSpecPreview() {
+  const sel = document.getElementById('preset-select');
+  const preview = document.getElementById('preset-spec-preview');
+  const addBtn = document.getElementById('preset-add-btn');
+  if (!sel || !preview) return;
+  const idx = Number(sel.value);
+  const pr = !Number.isNaN(idx) ? DRONE_PRESETS[idx] : null;
+  if (!pr) {
+    preview.textContent = 'No matching drone in catalog — use "Add Custom Aircraft" below.';
+    if (addBtn) addBtn.disabled = true;
+    return;
+  }
+  if (addBtn) addBtn.disabled = false;
+  const wcLabel = WEIGHT_CLASSES[pr.weightClass] ? WEIGHT_CLASSES[pr.weightClass].label : 'Small';
+  preview.textContent = `${wcLabel} • Max Wind: ${pr.maxWind} km/h • ${pr.decl}`;
+}
+
+function renderPresetCatalog() {
+  const sel = document.getElementById('preset-select');
+  const countPill = document.getElementById('preset-count-pill');
+  if (!sel) return;
+  const q = presetSearchQuery.trim().toLowerCase();
+  const prevVal = sel.value;
+  const groups = new Map();
+  let matchCount = 0;
+
+  DRONE_PRESETS.forEach((pr, idx) => {
+    const hay = `${pr.name} ${pr.group || ''} ${pr.weightClass} ${pr.decl}`.toLowerCase();
+    if (q && !hay.includes(q)) return;
+    matchCount += 1;
+    const gName = pr.group || 'Other RPAS';
+    if (!groups.has(gName)) groups.set(gName, []);
+    groups.get(gName).push({ pr, idx });
+  });
+
+  if (countPill) {
+    countPill.textContent = q ? `${matchCount} / ${DRONE_PRESETS.length} Matches` : `${DRONE_PRESETS.length} Models`;
+  }
+
+  if (matchCount === 0) {
+    sel.innerHTML = '<option value="">No matching models — add custom below</option>';
+    updatePresetSpecPreview();
+    return;
+  }
+
+  sel.innerHTML = Array.from(groups.entries())
+    .map(
+      ([gName, items]) =>
+        `<optgroup label="${escapeHtml(gName)}">${items
+          .map(({ pr, idx }) => `<option value="${idx}">${escapeHtml(pr.name)} (${pr.maxWind} km/h)</option>`)
+          .join('')}</optgroup>`
+    )
+    .join('');
+
+  if (prevVal && Array.from(sel.options).some((o) => o.value === prevVal)) {
+    sel.value = prevVal;
+  }
+  updatePresetSpecPreview();
+}
+
 function renderProfilesModal() {
-  document.getElementById('preset-buttons').innerHTML = DRONE_PRESETS.map(
-    (pr, idx) => `<button type="button" data-preset-idx="${idx}" class="preset-btn btn" style="padding:5px 9px; font-size:11px;">+ ${escapeHtml(pr.name)}</button>`
-  ).join('');
+  renderPresetCatalog();
 
   document.getElementById('profiles-list').innerHTML = aircraftProfiles
     .map((p) => {
@@ -1878,6 +2043,14 @@ document.getElementById('metar-sample-cyyz').addEventListener('click', () => {
 });
 
 document.getElementById('active-aircraft-select').addEventListener('change', (e) => {
+  if (e.target.value === '__browse_catalog__') {
+    e.target.value = activeProfileId;
+    const acTab = document.querySelector('.fleet-tab-btn[data-fleet-tab="aircraft"]');
+    if (acTab) acTab.click();
+    openModal(document.getElementById('profiles-modal'));
+    setTimeout(() => document.getElementById('preset-search-input')?.focus(), 50);
+    return;
+  }
   activeProfileId = e.target.value;
   syncActiveProfileToForms();
   saveState();
@@ -2352,17 +2525,26 @@ profilesModal.addEventListener('click', (e) => { if (e.target === profilesModal)
 document.getElementById('atc-phone-input').addEventListener('input', (e) => { atcPhone = e.target.value; updateAtcCallBtn(); saveState(); });
 document.getElementById('recency-date-input').addEventListener('change', (e) => { recencyDate = e.target.value; saveState(); renderRecency(); });
 
-document.getElementById('preset-buttons').addEventListener('click', (e) => {
-  const btn = e.target.closest('.preset-btn');
-  if (!btn) return;
-  const preset = DRONE_PRESETS[Number(btn.getAttribute('data-preset-idx'))];
+document.getElementById('preset-search-input')?.addEventListener('input', (e) => {
+  presetSearchQuery = e.target.value;
+  renderPresetCatalog();
+});
+
+document.getElementById('preset-select')?.addEventListener('change', updatePresetSpecPreview);
+
+document.getElementById('preset-add-btn')?.addEventListener('click', () => {
+  const sel = document.getElementById('preset-select');
+  if (!sel || sel.value === '') return;
+  const preset = DRONE_PRESETS[Number(sel.value)];
   if (!preset) return;
-  const newProf = { id: 'prof-' + Date.now(), ...preset, cycles: 0 };
+  const { group, ...cleanPreset } = preset;
+  const newProf = { id: 'prof-' + Date.now(), ...cleanPreset, cycles: 0 };
   aircraftProfiles.push(newProf);
   activeProfileId = newProf.id;
   syncActiveProfileToForms();
   saveState();
   render();
+  showToast(`Added ${preset.name} to your fleet.`);
 });
 
 document.getElementById('profile-form').addEventListener('submit', (e) => {
