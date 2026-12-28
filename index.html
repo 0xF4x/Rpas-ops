@@ -813,14 +813,19 @@
         <button id="share-close-btn" type="button" class="btn">Close</button>
       </div>
       <div class="stack-sm">
-        <div class="subcard stack-sm">
-          <span class="label-caps">App Link</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="share-url-input" type="text" readonly value="https://0xf4x.github.io/Rpas-ops/" style="flex:1; min-width:190px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;" />
-            <button id="share-copy-btn" type="button" class="btn">Copy Link</button>
-            <button id="share-native-btn" type="button" class="btn btn-primary hidden">Share...</button>
+        <div class="subcard share-qr-row">
+          <div id="share-qr-box" class="share-qr-box" aria-label="Scannable QR code for RPAS.OPS"></div>
+          <div class="stack-sm" style="flex:1; min-width:170px;">
+            <span class="label-caps">Scan to Open on Phone (Offline QR)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input id="share-url-input" type="text" readonly value="https://0xf4x.github.io/Rpas-ops/" style="flex:1; min-width:160px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px;" />
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="share-copy-btn" type="button" class="btn">Copy Link</button>
+              <button id="share-native-btn" type="button" class="btn btn-primary hidden">Share...</button>
+            </div>
+            <span style="font-size:11px; color:var(--text-muted);">100% offline QR generator • Zero tracking • Free PWA</span>
           </div>
-          <span style="font-size:11.5px; color:var(--text-muted);">100% free, zero tracking, works completely offline once opened.</span>
         </div>
         <div class="grid-2" style="font-size:12px;">
           <div class="subcard stack-sm">
@@ -1186,6 +1191,7 @@
     </div>
   </div>
 
+  <script src="core.js" defer></script>
   <script src="app.js" defer></script>
   <script>
     if ('serviceWorker' in navigator) {

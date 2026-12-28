@@ -833,115 +833,17 @@ function syncActiveProfileToForms() {
   if (logAircraft) logAircraft.value = `${prof.name} (${prof.reg || 'Micro'})`;
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function sanitizeId(raw, prefix) {
-  const cleaned = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '');
-  return cleaned || `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-}
+const Core = window.RPASCore;
+const escapeHtml = Core.escapeHtml;
+const sanitizeId = Core.sanitizeId;
+const decodeMetar = Core.decodeMetar;
+const calcSunTimes = Core.calcSunTimes;
 
 function showBackupStatus(msg, isError) {
   const el = document.getElementById('backup-status');
   el.textContent = msg;
   el.style.color = isError ? 'var(--danger)' : 'var(--ok)';
   el.classList.remove('hidden');
-}
-
-function decodeMetar(raw) {
-  const text = raw.trim().toUpperCase();
-  if (!text) return null;
-  const rmkIdx = text.indexOf(' RMK ');
-  const body = rmkIdx !== -1 ? text.slice(0, rmkIdx) : text;
-  const tokens = body.split(/\s+/);
-  const skipStation = new Set(['METAR', 'SPECI', 'AUTO', 'COR', 'CCA', 'CCB', 'NIL', 'CAVOK', 'NOSIG', 'TEMPO', 'BECMG']);
-  const station = tokens.find((t) => /^[A-Z]{4}$/.test(t) && !skipStation.has(t)) || 'N/A';
-  const timeTok = tokens.find((t) => /^\d{6}Z$/.test(t)) || 'N/A';
-  const windToks = tokens.filter((t) => /^(\d{3}|VRB)\d{2,3}(G\d{2,3})?KT$/.test(t));
-  const windTok = windToks[0];
-  const varDirTok = tokens.find((t) => /^\d{3}V\d{3}$/.test(t));
-  let windStr = 'Calm / N/A';
-  let steadyKmh = null;
-  let gustKmh = null;
-  let windDirDeg = null;
-  if (windTok) {
-    if (windTok === '00000KT') {
-      steadyKmh = 0;
-      gustKmh = 0;
-      windDirDeg = 0;
-      windStr = 'Calm (0 km/h)';
-    } else {
-      const m = windTok.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/);
-      const dir = m[1] === 'VRB' ? 'Variable' : `${m[1]}°`;
-      if (m[1] !== 'VRB') windDirDeg = Number(m[1]);
-      const spdKt = Number(m[2]);
-      const gstKt = m[3] ? Number(m[3]) : spdKt;
-      steadyKmh = Math.round(spdKt * 1.852);
-      gustKmh = Math.round(gstKt * 1.852);
-      windStr = m[3] ? `${dir} at ${spdKt}G${gstKt} kt (${steadyKmh}–${gustKmh} km/h)` : `${dir} at ${spdKt} kt (${steadyKmh} km/h)`;
-      if (varDirTok) windStr += ` [Var ${varDirTok.replace('V', '°–')}°]`;
-    }
-    // Check if a TEMPO/BECMG wind group has stronger gusts
-    let maxExtraGust = gustKmh || 0;
-    for (let i = 1; i < windToks.length; i += 1) {
-      const em = windToks[i].match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/);
-      if (em) {
-        const g = Math.round(Number(em[3] || em[2]) * 1.852);
-        if (g > maxExtraGust) maxExtraGust = g;
-      }
-    }
-    if (maxExtraGust > (gustKmh || 0)) {
-      gustKmh = maxExtraGust;
-      windStr += ` (TEMPO gusts ${maxExtraGust} km/h)`;
-    }
-  }
-  const visMatch = body.match(/\b(P?\d+\s+\d+\/\d+SM|P?\d+(?:\/\d+)?SM)\b/);
-  const visTok = visMatch ? visMatch[1] : 'N/A';
-  const clouds = tokens.filter((t) => /^(FEW|SCT|BKN|OVC|VV)\d{3}/.test(t) || t === 'SKC' || t === 'CLR' || t === 'CAVOK');
-  let ceilingFt = null;
-  for (const c of clouds) {
-    const cm = c.match(/^(BKN|OVC|VV)(\d{3})/);
-    if (cm) {
-      ceilingFt = Number(cm[2]) * 100;
-      break;
-    }
-  }
-  const cloudStr = clouds.length
-    ? `${clouds.join(' ')}${ceilingFt !== null ? ` (Ceiling ${ceilingFt.toLocaleString()} ft AGL)` : ''}`
-    : 'Clear / N/A';
-  const wxMap = { TS: 'Thunderstorm', RA: 'Rain', SN: 'Snow', DZ: 'Drizzle', FZ: 'Freezing', BR: 'Mist', FG: 'Fog', SH: 'Showers', PL: 'Ice Pellets', GR: 'Hail', IC: 'Ice Crystals' };
-  const wxToks = tokens.filter((t) => /^[-+]?(VC)?(TS|SH|FZ)?(RA|SN|DZ|BR|FG|GR|PL|IC)+$/.test(t));
-  const wxDecoded = wxToks.length
-    ? wxToks.map((w) => w.replace(/(TS|SH|FZ|RA|SN|DZ|BR|FG|PL|GR|IC)/g, (k) => (wxMap[k] ? wxMap[k] + ' ' : k)).trim()).join(', ')
-    : 'None reported';
-  const hasIcingWx = wxToks.some((w) => /FZ|PL|IC/.test(w));
-  const tempTok = tokens.find((t) => /^M?\d{2}\/M?\d{2}$/.test(t));
-  let tempStr = 'N/A';
-  let tempC = null;
-  let spreadRisk = false;
-  if (tempTok) {
-    const [rawT, rawD] = tempTok.split('/');
-    const parseC = (s) => {
-      const n = s.startsWith('M') ? -Number(s.slice(1)) : Number(s);
-      return Object.is(n, -0) ? 0 : n;
-    };
-    const tC = parseC(rawT);
-    const dC = parseC(rawD);
-    tempC = tC;
-    const spread = tC - dC;
-    spreadRisk = spread <= 3;
-    tempStr = `${tC} / ${dC} °C (Spread ${spread} °C${spreadRisk ? ' • Fog/Icing Risk' : ''})`;
-  }
-  const altTok = tokens.find((t) => /^A\d{4}$/.test(t));
-  const altInHg = altTok ? Number((Number(altTok.slice(1)) / 100).toFixed(2)) : null;
-  const altStr = altInHg !== null ? `${altInHg.toFixed(2)} inHg` : 'N/A';
-  return { station, timeTok, windStr, windDirDeg, steadyKmh, gustKmh, visTok, clouds: cloudStr, wxDecoded, hasIcingWx, tempStr, tempC, spreadRisk, altStr, altInHg };
 }
 
 function updateGoNoGoBadge() {
@@ -1291,39 +1193,19 @@ function renderSiteCalculator() {
     telemWind.className = `telem-v ${windStatusCls}`;
   }
 
-  const blockers = [];
-  const cautions = [];
-  if (icing) blockers.push('Icing or expected icing conditions present — do not launch.');
-  if (gustWind > maxWind) blockers.push(`Gusts (${gustWind} km/h) exceed aircraft rated limit (${maxWind} km/h).`);
-  else if (windPct >= 75) cautions.push(`Gusts are at ${windPct}% of rated limit — expect reduced battery endurance.`);
-
-  if (selectedWeightClass === 'micro') {
-    if (altitude > 400) cautions.push(`Planned altitude (${altitude} ft AGL) is above Transport Canada's 400 ft recommended ceiling for microdrones.`);
-    if (nearMilitary) blockers.push('Within 5.6 km (3 NM) of a military aerodrome — prohibited without DND permission (CAR 900.06 / restricted zones).');
-    else if (airportKm < 5.6 || heliportKm < 1.9) cautions.push('Microdrone (< 250 g): 5.6 km/1.9 km Part IX rules do not apply, but CAR 900.06 strictly prohibits endangering manned aviation.');
-  } else {
-    if (altitude > 400 && !nearStructure) blockers.push(`Planned altitude (${altitude} ft AGL) exceeds the 400 ft (122 m) CAR 901.25 limit without an SFOC.`);
-    else if (altitude > 400 && nearStructure) cautions.push('Above 400 ft AGL: ensure aircraft stays ≤ 100 ft (30 m) above the structure and ≤ 200 ft (61 m) horizontally (CAR 901.25).');
-
-    const isBasicOrComplex = (selectedWeightClass === 'small' && selectedMode === 'basic') || selectedMode === 'complex';
-    if (airportKm < 5.6) {
-      if (isBasicOrComplex) {
-        blockers.push(`CAR 901.47: ${selectedMode === 'complex' ? 'Lower-Risk BVLOS' : 'Basic Operations'} prohibited within 5.6 km (3 NM) of a certified airport (${airportKm} km).`);
-      } else {
-        cautions.push(`Within 5.6 km (3 NM) of a certified airport (${airportKm} km) — requires Advanced cert + NAV CANADA Auth / established procedure (CAR 901.71/901.73).`);
-      }
-    }
-    if (heliportKm < 1.9) {
-      if (isBasicOrComplex) {
-        blockers.push(`CAR 901.47: ${selectedMode === 'complex' ? 'Lower-Risk BVLOS' : 'Basic Operations'} prohibited within 1.9 km (1 NM) of a certified heliport (${heliportKm} km).`);
-      } else {
-        cautions.push(`Within 1.9 km (1 NM) of a certified heliport (${heliportKm} km) — requires Advanced cert + established procedure (CAR 901.73).`);
-      }
-    }
-    if (nearMilitary) {
-      blockers.push('CAR 901.47(3): Operating within 5.6 km (3 NM) of a military aerodrome requires written DND permission + SFOC-RPAS.');
-    }
-  }
+  const { blockers, cautions } = Core.evaluateSiteLimits({
+    maxWind,
+    steadyWind,
+    gustWind,
+    icing,
+    altitude,
+    airportKm,
+    heliportKm,
+    nearStructure,
+    nearMilitary,
+    weightClass: selectedWeightClass,
+    mode: selectedMode
+  });
 
   siteHasHardBlocker = blockers.length > 0;
   const badge = document.getElementById('site-verdict-badge');
@@ -2533,10 +2415,20 @@ const shareNativeBtn = document.getElementById('share-native-btn');
 const shareUrl = window.location.protocol === 'https:' && !window.location.hostname.includes('127.0.0.1')
   ? window.location.origin + window.location.pathname
   : 'https://0xf4x.github.io/Rpas-ops/';
+const shareQrBox = document.getElementById('share-qr-box');
+function renderShareQr() {
+  if (!shareQrBox || !Core.generateQrSvg) return;
+  const targetUrl = shareUrlInput ? shareUrlInput.value : shareUrl;
+  shareQrBox.innerHTML = Core.generateQrSvg(targetUrl, 140);
+}
 if (shareUrlInput) shareUrlInput.value = shareUrl;
+renderShareQr();
 if (shareNativeBtn && navigator.share) shareNativeBtn.classList.remove('hidden');
 
-document.getElementById('share-open-btn')?.addEventListener('click', () => openModal(shareModal));
+document.getElementById('share-open-btn')?.addEventListener('click', () => {
+  renderShareQr();
+  openModal(shareModal);
+});
 document.getElementById('share-close-btn')?.addEventListener('click', () => closeModal(shareModal));
 shareModal?.addEventListener('click', (e) => { if (e.target === shareModal) closeModal(shareModal); });
 document.getElementById('share-copy-btn')?.addEventListener('click', () => {
@@ -2753,12 +2645,7 @@ document.getElementById('export-csv-btn').addEventListener('click', () => {
     e.batteryLabel || '',
     e.notes || ''
   ]);
-  const csvSafe = (cell) => {
-    let s = String(cell ?? '');
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-    return `"${s.replace(/"/g, '""')}"`;
-  };
-  const csv = [headers, ...rows].map((row) => row.map(csvSafe).join(',')).join('\n');
+  const csv = [headers, ...rows].map((row) => row.map(Core.csvSafe).join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -3062,49 +2949,7 @@ function renderExamHistory() {
     .join('');
 }
 
-function calcSunTimes(lat, lng, date) {
-  const rad = Math.PI / 180;
-  // Use UTC midnight to avoid DST off-by-1 drift
-  const dayOfYear = Math.floor(
-    (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 86400000
-  );
-  const decl = -23.44 * Math.cos(rad * (360 / 365) * (dayOfYear + 10));
-  const tzOffset = -date.getTimezoneOffset() / 60;
-  const lstm = 15 * tzOffset;
-  const b = rad * (360 / 365) * (dayOfYear - 81);
-  const eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
-  const tc = 4 * (lng - lstm) + eot;
-  const solarNoon = 12 - tc / 60;
-  function hourAngleState(zenithDeg) {
-    const cosH = (Math.cos(rad * zenithDeg) - Math.sin(rad * lat) * Math.sin(rad * decl)) / (Math.cos(rad * lat) * Math.cos(rad * decl));
-    if (cosH < -1) return { state: 'alwaysUp', ha: null };
-    if (cosH > 1) return { state: 'alwaysDown', ha: null };
-    return { state: 'normal', ha: Math.acos(cosH) / rad / 15 };
-  }
-  function fmt(h) {
-    const mins = Math.round(((h % 24) + 24) % 24 * 60);
-    const hh = Math.floor(mins / 60) % 24;
-    const mm = mins % 60;
-    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  }
-  const sun = hourAngleState(90.833);
-  const civ = hourAngleState(96);
-  const sunrise = sun.state === 'normal' ? fmt(solarNoon - sun.ha) : sun.state === 'alwaysUp' ? '24h Sun' : 'Polar Night';
-  const sunset = sun.state === 'normal' ? fmt(solarNoon + sun.ha) : sun.state === 'alwaysUp' ? 'Midnight Sun' : 'No Sunrise';
-  const twilightLabel =
-    civ.state === 'normal'
-      ? `Ends ${fmt(solarNoon + civ.ha)} (device time)`
-      : civ.state === 'alwaysUp'
-        ? 'Continuous Twilight (24h)'
-        : 'Polar Night (Strobes 24h)';
-  const twilightShort =
-    civ.state === 'normal'
-      ? `Ends ${fmt(solarNoon + civ.ha)}`
-      : civ.state === 'alwaysUp'
-        ? '24h Twilight'
-        : 'Strobes 24h';
-  return { sunrise, sunset, twilightLabel, twilightShort };
-}
+// calcSunTimes delegated to RPASCore (core.js)
 
 function renderSolar() {
   const raw = document.getElementById('site-coords-input').value.trim();
@@ -3491,11 +3336,7 @@ function worldPxToLatLng(x, y, z) {
 }
 
 function getActiveBufferMeters() {
-  if (selectedWeightClass === 'medium') return { m: 152.4, label: '152.4 m (500 ft)' };
-  if (selectedWeightClass === 'micro') return { m: 30, label: '30 m (Advisory)' };
-  if (selectedMode === 'over') return { m: 5, label: '5 m (922.06)' };
-  if (selectedMode === 'near') return { m: 5, label: '5 m min (922.05)' };
-  return { m: 30, label: '30 m (100 ft)' };
+  return Core.getBufferMeters(selectedWeightClass, selectedMode);
 }
 
 function renderMissionMap() {
@@ -3637,9 +3478,8 @@ function renderPerformanceCalc() {
   const altim = Number(document.getElementById('perf-altim')?.value) || 29.92;
   perfState = { elev, temp, altim };
 
-  const pressureAlt = elev + (29.92 - altim) * 1000;
-  const isaTemp = 15 - (elev / 1000) * 1.98;
-  const densityAlt = Math.round(pressureAlt + 120 * (temp - isaTemp));
+  const perf = Core.calcDensityAltitude(elev, temp, altim);
+  const densityAlt = perf.densityAlt;
 
   let thrustLabel = 'Nominal';
   let thrustColor = 'var(--ok)';

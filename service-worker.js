@@ -1,8 +1,9 @@
-const CACHE_NAME = 'rpas-v27.0';
+const CACHE_NAME = 'rpas-v28.0';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './core.js',
   './app.js',
   './manifest.json',
   './icon.svg',
