@@ -198,6 +198,36 @@
       assert(out.includes('ÉQUIPAGE ET DOCUMENTS') && out.includes('12 h sans alcool'), 'Briefing script did not translate: ' + out);
     });
 
+    // Wave 5: Logbook Analytics & CAR 901.48 Retention tests
+    test('computeLogAnalytics aggregates 90-day currency, 6-mo chart & retention', () => {
+      const refNow = new Date(Date.UTC(2026, 11, 28));
+      const logs = [
+        { date: '2026-12-20', duration: 30, mode: 'basic' },
+        { date: '2026-11-15', duration: 45, mode: 'controlled' },
+        { date: '2026-08-01', duration: 20, mode: 'basic' },
+        { date: '2025-06-01', duration: 60, mode: 'micro' } // > 12m archived
+      ];
+      const maints = [
+        { date: '2026-10-01' },
+        { date: '2023-05-01' } // > 24m archived
+      ];
+      const an = C.computeLogAnalytics(logs, maints, refNow);
+      assertEq(an.totalFlights, 4);
+      assertEq(an.totalMinutes, 155);
+      assertEq(an.last90Flights, 2);
+      assertEq(an.last90Minutes, 75);
+      assertEq(an.monthly.length, 6);
+      assertEq(an.monthly[5].key, '2026-12');
+      assertEq(an.monthly[5].minutes, 30);
+      assertEq(an.monthly[4].key, '2026-11');
+      assertEq(an.monthly[4].minutes, 45);
+      assertEq(an.retention.flightActive12m, 3);
+      assertEq(an.retention.flightArchived, 1);
+      assertEq(an.retention.maintActive24m, 1);
+      assertEq(an.retention.maintArchived, 1);
+      assertEq(an.byMode[0].mode, 'micro');
+    });
+
     const passed = cases.filter((c) => c.ok).length;
     const failed = cases.length - passed;
     const sum = document.getElementById('summary');

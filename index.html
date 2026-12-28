@@ -311,11 +311,35 @@
             <button id="site-clearance-btn" type="button" class="btn btn-ok">Who Do I Contact?</button>
           </div>
           <p id="gps-status" class="hidden" role="status" aria-live="polite" style="margin:0; font-size:11.5px; color:var(--text-muted);"></p>
-          <!-- 1-Tap Saved Flying Sites -->
+          <!-- 1-Tap Saved Flying Sites v2 -->
           <div class="saved-sites-panel">
             <div class="row" style="gap:6px;">
               <span class="label-caps">Saved Flying Sites</span>
               <button id="save-site-btn" type="button" class="btn" style="padding:4px 10px; font-size:11px;">+ Save Current Site</button>
+            </div>
+            <div class="saved-site-meta-row">
+              <select id="site-cat-input" aria-label="Site category">
+                <option value="Training">Training</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Coastal">Coastal</option>
+                <option value="Urban">Urban</option>
+                <option value="Review Site">Review Site</option>
+              </select>
+              <select id="site-airspace-input" aria-label="Airspace class">
+                <option value="G">Class G</option>
+                <option value="C">Class C</option>
+                <option value="D">Class D</option>
+                <option value="E">Class E</option>
+              </select>
+            </div>
+            <input id="site-notes-input" type="text" placeholder="Optional site notes (hazards, parking, ELZ, ATC tip...)" aria-label="Site notes" />
+            <div id="saved-site-filters" class="saved-site-filters" role="group" aria-label="Filter saved sites by category">
+              <button type="button" data-site-filter="all" class="site-cat-pill active">All</button>
+              <button type="button" data-site-filter="Training" class="site-cat-pill">Training</button>
+              <button type="button" data-site-filter="Commercial" class="site-cat-pill">Commercial</button>
+              <button type="button" data-site-filter="Coastal" class="site-cat-pill">Coastal</button>
+              <button type="button" data-site-filter="Urban" class="site-cat-pill">Urban</button>
+              <button type="button" data-site-filter="Review Site" class="site-cat-pill">Review Site</button>
             </div>
             <div id="saved-sites-list" class="saved-sites-list"></div>
           </div>
@@ -544,6 +568,9 @@
               <div>
                 <label for="log-site" class="field-label">Location / Site</label>
                 <input id="log-site" type="text" required placeholder="e.g., Richmond Oval (Class C)" />
+                <select id="log-site-picker" aria-label="Pick from saved flying sites" style="margin-top:6px; font-size:11.5px; padding:6px 9px;">
+                  <option value="">Quick-pick saved site...</option>
+                </select>
               </div>
               <div>
                 <label for="log-aircraft" class="field-label">Aircraft / Reg #</label>
@@ -615,6 +642,32 @@
             <button id="export-csv-btn" type="button" class="btn">Export CSV</button>
           </div>
           <div id="log-aircraft-stats" class="hidden" style="display:flex; flex-wrap:wrap; gap:6px; padding-top:6px; border-top:1px solid var(--border);"></div>
+          <!-- Mission Log Analytics (Wave 5) -->
+          <div id="log-analytics-panel" class="stack-sm" style="padding-top:8px; border-top:1px solid var(--border);">
+            <div class="analytics-kpi-grid">
+              <div class="subcard analytics-kpi">
+                <span class="telem-k">Total Flights</span>
+                <strong id="an-total-flights">0</strong>
+              </div>
+              <div class="subcard analytics-kpi">
+                <span class="telem-k">Total Hours</span>
+                <strong id="an-total-hours">0.0 h</strong>
+              </div>
+              <div class="subcard analytics-kpi">
+                <span class="telem-k">Last 90 Days</span>
+                <strong id="an-last90">0 • 0m</strong>
+              </div>
+            </div>
+            <div class="monthly-chart-wrap">
+              <div class="row" style="margin-bottom:4px;">
+                <span class="label-caps">Monthly Flight Hours (Last 6 Months)</span>
+                <span id="an-peak-label" class="mono">0 min peak</span>
+              </div>
+              <div id="an-monthly-chart"></div>
+            </div>
+            <div id="an-mode-pills" class="hidden" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            <div id="an-retention-row" class="retention-row"></div>
+          </div>
           <div style="padding-top:6px; border-top:1px solid var(--border);">
             <label for="log-search-input" class="field-label">Search Flights</label>
             <div class="search-wrap">

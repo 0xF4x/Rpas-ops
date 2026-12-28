@@ -1387,3 +1387,109 @@ html[data-theme="light"] .card {
   padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
 }
+
+/* Wave 5: Saved Sites v2 & Logbook Analytics */
+.saved-site-meta-row {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: 6px;
+}
+.saved-site-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.site-cat-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.site-cat-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.saved-site-card {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--surface-2);
+  padding: 8px 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.saved-site-card-main { min-width: 0; flex: 1; }
+.saved-site-card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.saved-site-card-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+.saved-site-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.saved-site-tag.cls {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.analytics-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.analytics-kpi {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.analytics-kpi strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+.monthly-chart-wrap {
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.monthly-chart-wrap svg {
+  width: 100%;
+  height: 118px;
+  display: block;
+}
+.retention-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+}
+@media (max-width: 480px) {
+  .saved-site-meta-row { grid-template-columns: 1fr 82px; }
+  .analytics-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .analytics-kpi strong { font-size: 13.5px; }
+}

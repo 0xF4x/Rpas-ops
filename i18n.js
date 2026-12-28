@@ -895,6 +895,29 @@
     'Deleted flight entry.': 'Entrée de vol supprimée.',
     'Loaded saved site:': 'Site chargé :',
 
+    // Wave 5: Saved Sites v2 & Logbook Analytics
+    'Training': 'Entraînement',
+    'Commercial': 'Commercial',
+    'Coastal': 'Côtier',
+    'Urban': 'Urbain',
+    'Review Site': 'Site de révision',
+    'Class C': 'Classe C',
+    'Class D': 'Classe D',
+    'Class E': 'Classe E',
+    'Site category': 'Catégorie du site',
+    'Airspace class': 'Classe d’espace aérien',
+    'Site notes': 'Notes du site',
+    'Filter saved sites by category': 'Filtrer les sites par catégorie',
+    'Optional site notes (hazards, parking, ELZ, ATC tip...)': 'Notes optionnelles (dangers, stationnement, ZU, conseil ATC…)',
+    'No saved sites in this category.': 'Aucun site enregistré dans cette catégorie.',
+    'Update Saved Site': 'Mettre à jour le site',
+    'Quick-pick saved site...': 'Choisir un site enregistré…',
+    'Pick from saved flying sites': 'Choisir parmi les sites enregistrés',
+    'Total Flights': 'Total des vols',
+    'Total Hours': 'Heures totales',
+    'Last 90 Days': '90 derniers jours',
+    'Monthly Flight Hours (Last 6 Months)': 'Heures de vol mensuelles (6 derniers mois)',
+
     // --- Catalog Optgroups ---
     'Canadian-Built RPAS': 'SATP fabriqués au Canada',
     'DJI — Micro (< 250 g)': 'DJI — Micro (< 250 g)',
@@ -1021,6 +1044,16 @@
     [/^Due\s+([\d-]+)$/, 'Échéance $1'],
     [/^Overdue\s+([\d-]+)$/, 'En retard $1'],
     [/^Saved flying site:\s*(.+)$/, 'Site enregistré : $1'],
+    [/^Updated flying site:\s*(.+)$/, 'Site mis à jour : $1'],
+    [/^Loaded site:\s*(.+)$/, 'Site chargé : $1'],
+    [/^Editing site:\s*(.+?) — tap Update Saved Site when ready\.$/, 'Modification : $1 — appuyez sur Mettre à jour le site.'],
+    [/^(\d+) min peak$/, 'Max $1 min'],
+    [/^(.+?)\s*•\s*(\d+)\s*ft\s*•\s*AP\s*([\d.]+)\s*km$/, '$1 • $2 pi • AP $3 km'],
+    [/^(.+?):\s*$/, (_, k) => (EXACT[k.trim()] ? `${EXACT[k.trim()]} :` : `${k}:`)],
+    [/^901\.48 Flights \(12m\):\s*(\d+)$/, '901.48 Vols (12 mois) : $1'],
+    [/^901\.48 Maint \(24m\):\s*(\d+)$/, '901.48 Entretien (24 mois) : $1'],
+    [/^Archived \(>limit\):\s*(\d+)$/, 'Archivés (>limite) : $1'],
+    [/^(.+?)\s*\(Class ([A-G])\)$/, '$1 (Classe $2)'],
     [/^Launch pin set:\s*(.+)$/, 'Point de décollage défini : $1'],
     [/^Fetching live METAR for\s+([A-Z]{4})\.\.\.$/, 'Chargement METAR en direct pour $1…'],
     [/^Live METAR loaded for\s+([A-Z]{4})\.$/, 'METAR en direct chargé pour $1.'],
@@ -1056,9 +1089,18 @@
       .replace('3. CAR 901.27 SITE SURVEY & WEATHER:', '3. RELEVÉ DE SITE RAC 901.27 ET MÉTÉO :')
       .replace('“Site: ', '« Site : ')
       .replace('Mode: ', 'Mode : ')
+      .replace('Basic (Class G)', 'De base (Classe G)')
+      .replace('Controlled Airspace', 'Espace aérien contrôlé')
+      .replace('Near People (<30 m)', 'Près des personnes (<30 m)')
+      .replace('Over People (<5 m)', 'Au-dessus des pers. (<5 m)')
+      .replace('Sheltered Ops', 'Opérations abritées')
+      .replace('Level 1 Complex (BVLOS)', 'Complexe Niveau 1 (BVLOS)')
       .replace('Nearest airport: ', 'Aéroport le plus proche : ')
       .replace('Heliport: ', 'Héliport : ')
       .replace('Planned ceiling: ', 'Plafond prévu : ')
+      .replace(' ft AGL.', ' pi AGL.')
+      .replace('(100 ft)', '(100 pi)')
+      .replace('(Advisory)', '(Consultatif)')
       .replace('Wind: ', 'Vent : ')
       .replace('gusting ', 'rafales ')
       .replace('limit. No icing.', 'limite. Aucun givrage.')
@@ -1104,6 +1146,12 @@
       .replace('Coordinates: ', 'Coordonnées : ')
       .replace('Planned Altitude: Up to ', 'Altitude prévue : jusqu’à ')
       .replace(' ft AGL | Mode: ', ' pi AGL | Mode : ')
+      .replace('Basic (Class G)', 'De base (Classe G)')
+      .replace('Controlled Airspace', 'Espace aérien contrôlé')
+      .replace('Near People (<30 m)', 'Près des personnes (<30 m)')
+      .replace('Over People (<5 m)', 'Au-dessus des pers. (<5 m)')
+      .replace('Sheltered Ops', 'Opérations abritées')
+      .replace('Level 1 Complex (BVLOS)', 'Complexe Niveau 1 (BVLOS)')
       .replace('Pilot Contact: ', 'Contact pilote : ')
       .replace('TC Cert: ', 'Cert. TC : ')
       .replace('ROC-A: ', 'CRO-A : ')

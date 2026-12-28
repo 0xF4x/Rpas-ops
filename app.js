@@ -1386,6 +1386,17 @@ function renderLogbook() {
     if (batteries.some((b) => b.id === prevVal)) batSelect.value = prevVal;
   }
 
+  // Saved Site quick-picker in Logbook
+  const sitePicker = document.getElementById('log-site-picker');
+  if (sitePicker) {
+    const prevPick = sitePicker.value;
+    sitePicker.innerHTML = [
+      '<option value="">Quick-pick saved site...</option>',
+      ...savedSites.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (Class ${escapeHtml(s.airspaceClass || 'G')})</option>`)
+    ].join('');
+    if (savedSites.some((s) => s.id === prevPick)) sitePicker.value = prevPick;
+  }
+
   // Populate filter dropdowns
   const uniqueAircraft = [...new Set(flightLogs.map((l) => l.aircraft))];
   const acFilter = document.getElementById('log-filter-aircraft');
@@ -1443,6 +1454,7 @@ function renderLogbook() {
   document.getElementById('export-csv-btn').disabled = flightLogs.length === 0;
 
   const listEl = document.getElementById('log-list');
+  renderLogAnalytics();
   if (filtered.length === 0) {
     listEl.innerHTML = `<div class="subcard" style="text-align:center; font-size:12.5px; color:var(--text-faint); padding:22px;">${q || logFilterAircraft !== 'all' || logFilterMode !== 'all' ? 'No flights match your current search or filters.' : 'No flights logged yet.'}</div>`;
     return;
@@ -1786,6 +1798,9 @@ function renderFlightReviewPrep() {
   renderManeuvers();
   const briefEl = document.getElementById('fr-brief-script');
   if (briefEl) briefEl.textContent = buildReviewerBriefScript();
+  if (currentLang === 'fr' && typeof window.RPASI18N?.apply === 'function') {
+    window.RPASI18N.apply('fr', document.getElementById('review-prep-subview'));
+  }
 }
 
 function renderQuiz() {
@@ -2573,23 +2588,131 @@ document.getElementById('fr-brief-copy')?.addEventListener('click', () => {
 });
 document.getElementById('fr-brief-print')?.addEventListener('click', buildAndPrintSurvey);
 
-// Saved Flying Sites (1-Tap Presets)
+// Mission Log Analytics (Wave 5)
+function renderLogAnalytics() {
+  if (!Core.computeLogAnalytics) return;
+  const an = Core.computeLogAnalytics(flightLogs, maintenanceLogs, new Date());
+  const fEl = document.getElementById('an-total-flights');
+  const hEl = document.getElementById('an-total-hours');
+  const r90El = document.getElementById('an-last90');
+  const peakEl = document.getElementById('an-peak-label');
+  const chartEl = document.getElementById('an-monthly-chart');
+  const modeEl = document.getElementById('an-mode-pills');
+  const retEl = document.getElementById('an-retention-row');
+  if (!fEl || !chartEl) return;
+
+  fEl.textContent = String(an.totalFlights);
+  hEl.textContent = `${(an.totalMinutes / 60).toFixed(1)} h`;
+  const r90h = Math.floor(an.last90Minutes / 60);
+  const r90m = an.last90Minutes % 60;
+  r90El.textContent = `${an.last90Flights} • ${r90h > 0 ? `${r90h}h ${r90m}m` : `${r90m}m`}`;
+
+  const peakMin = Math.max(0, ...an.monthly.map((m) => m.minutes));
+  if (peakEl) peakEl.textContent = `${peakMin} min peak`;
+  const chartMax = Math.max(30, peakMin);
+  const w = 360;
+  const h = 112;
+  const padB = 22;
+  const padT = 18;
+  const barGap = 10;
+  const slotW = (w - barGap * 5) / 6;
+  const monthFr = { Jan: 'Janv.', Feb: 'Févr.', Mar: 'Mars', Apr: 'Avr.', May: 'Mai', Jun: 'Juin', Jul: 'Juil.', Aug: 'Août', Sep: 'Sept.', Oct: 'Oct.', Nov: 'Nov.', Dec: 'Déc.' };
+  const bars = an.monthly
+    .map((m, i) => {
+      const x = i * (slotW + barGap);
+      const barH = m.minutes > 0 ? Math.max(6, Math.round(((h - padB - padT) * m.minutes) / chartMax)) : 3;
+      const y = h - padB - barH;
+      const hrs = (m.minutes / 60).toFixed(1);
+      const fill = m.minutes > 0 ? 'var(--accent)' : 'var(--border-strong)';
+      const lbl = currentLang === 'fr' ? monthFr[m.label] || m.label : m.label;
+      return `
+        <g>
+          <rect x="${x.toFixed(1)}" y="${y}" width="${slotW.toFixed(1)}" height="${barH}" rx="4" fill="${fill}">
+            <title>${escapeHtml(m.key)}: ${m.flights} ${m.flights === 1 ? 'flight' : 'flights'} • ${m.minutes} min (${hrs} h)</title>
+          </rect>
+          ${m.minutes > 0 ? `<text x="${(x + slotW / 2).toFixed(1)}" y="${y - 4}" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-weight="700">${m.minutes >= 60 ? `${hrs}h` : `${m.minutes}m`}</text>` : ''}
+          <text x="${(x + slotW / 2).toFixed(1)}" y="${h - 6}" text-anchor="middle" fill="var(--text-faint)" font-size="10" font-weight="600">${escapeHtml(lbl)}</text>
+        </g>
+      `;
+    })
+    .join('');
+  chartEl.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Monthly flight hours bar chart">${bars}</svg>`;
+
+  if (modeEl) {
+    if (an.byMode.length > 0) {
+      modeEl.classList.remove('hidden');
+      modeEl.innerHTML = an.byMode
+        .map((bm) => {
+          const ml = bm.mode === 'micro' ? 'Microdrone (< 250 g)' : OPERATION_MODES[bm.mode] ? OPERATION_MODES[bm.mode].name : bm.mode;
+          const hh = Math.floor(bm.minutes / 60);
+          const mm = bm.minutes % 60;
+          return `<span class="pill" style="background:var(--surface-2); border-color:var(--border); color:var(--text-muted); padding:2px 8px; font-size:10.5px;">${escapeHtml(ml)}: <strong style="color:var(--text);">${hh > 0 ? `${hh}h ${mm}m` : `${mm}m`}</strong></span>`;
+        })
+        .join('');
+    } else {
+      modeEl.classList.add('hidden');
+    }
+  }
+
+  if (retEl) {
+    const r = an.retention;
+    retEl.innerHTML = [
+      `<span class="pill pill-ok" style="padding:2px 8px;">901.48 Flights (12m): ${r.flightActive12m}</span>`,
+      `<span class="pill pill-ok" style="padding:2px 8px;">901.48 Maint (24m): ${r.maintActive24m}</span>`,
+      r.flightArchived + r.maintArchived > 0
+        ? `<span class="pill" style="padding:2px 8px; background:var(--surface-2); border-color:var(--border); color:var(--text-muted);">Archived (&gt;limit): ${r.flightArchived + r.maintArchived}</span>`
+        : ''
+    ].join('');
+  }
+}
+
+// Saved Flying Sites v2 (Categories, Airspace Class, Notes, Edit & Filter)
+let savedSiteFilter = 'all';
+let editingSiteId = null;
+
 function renderSavedSites() {
   const listEl = document.getElementById('saved-sites-list');
   if (!listEl) return;
-  if (savedSites.length === 0) {
-    listEl.innerHTML = '<span style="font-size:11.5px; color:var(--text-faint);">No saved sites yet — enter a site name/coords and tap “+ Save Current Site”.</span>';
+  document.querySelectorAll('.site-cat-pill').forEach((p) => {
+    p.classList.toggle('active', p.getAttribute('data-site-filter') === savedSiteFilter);
+  });
+  const filtered = savedSites.filter((s) => savedSiteFilter === 'all' || (s.category || 'Training') === savedSiteFilter);
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<span style="font-size:11.5px; color:var(--text-faint);">${savedSites.length === 0 ? 'No saved sites yet — enter a site name/coords and tap “+ Save Current Site”.' : 'No saved sites in this category.'}</span>`;
     return;
   }
-  listEl.innerHTML = savedSites
-    .map((s) => `
-      <span class="saved-site-chip">
-        <button type="button" data-load-site="${escapeHtml(s.id)}" class="saved-site-load" title="Load ${escapeHtml(s.name)}">${escapeHtml(s.name)}</button>
-        <button type="button" data-del-site="${escapeHtml(s.id)}" class="saved-site-del" aria-label="Delete saved site ${escapeHtml(s.name)}">✕</button>
-      </span>
-    `)
+  listEl.innerHTML = filtered
+    .map((s) => {
+      const cat = s.category || 'Training';
+      const cls = s.airspaceClass || 'G';
+      const noteHtml = s.notes ? `<div class="saved-site-card-sub">${escapeHtml(s.notes)}</div>` : '';
+      return `
+        <div class="saved-site-card">
+          <div class="saved-site-card-main">
+            <div class="saved-site-card-title">
+              <button type="button" data-load-site="${escapeHtml(s.id)}" class="saved-site-load" style="padding:0; text-align:left;" title="Load ${escapeHtml(s.name)}">${escapeHtml(s.name)}</button>
+              <span class="saved-site-tag">${escapeHtml(cat)}</span>
+              <span class="saved-site-tag cls">Class ${escapeHtml(cls)}</span>
+            </div>
+            <div class="saved-site-card-sub mono">${escapeHtml(s.coords)} • ${escapeHtml(s.altitude)} ft • AP ${escapeHtml(s.airportKm)} km</div>
+            ${noteHtml}
+          </div>
+          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+            <button type="button" data-edit-site="${escapeHtml(s.id)}" class="saved-site-edit btn" style="padding:3px 7px; font-size:10.5px;">Edit</button>
+            <button type="button" data-del-site="${escapeHtml(s.id)}" class="saved-site-del" aria-label="Delete saved site ${escapeHtml(s.name)}">✕</button>
+          </div>
+        </div>
+      `;
+    })
     .join('');
 }
+
+document.getElementById('saved-site-filters')?.addEventListener('click', (e) => {
+  const pill = e.target.closest('.site-cat-pill');
+  if (!pill) return;
+  savedSiteFilter = pill.getAttribute('data-site-filter') || 'all';
+  renderSavedSites();
+});
 
 document.getElementById('save-site-btn')?.addEventListener('click', () => {
   const name = document.getElementById('site-name-input')?.value.trim();
@@ -2599,11 +2722,16 @@ document.getElementById('save-site-btn')?.addEventListener('click', () => {
     document.getElementById('site-name-input')?.focus();
     return;
   }
-  const existingIdx = savedSites.findIndex((s) => s.name.toLowerCase() === name.toLowerCase());
+  const existingIdx = editingSiteId
+    ? savedSites.findIndex((s) => s.id === editingSiteId)
+    : savedSites.findIndex((s) => s.name.toLowerCase() === name.toLowerCase());
   const entry = {
     id: existingIdx !== -1 ? savedSites[existingIdx].id : 'site-' + Date.now(),
     name: name.slice(0, 80),
     coords: (coords || '49.1747, -123.1516').slice(0, 50),
+    category: document.getElementById('site-cat-input')?.value || 'Training',
+    airspaceClass: document.getElementById('site-airspace-input')?.value || 'G',
+    notes: (document.getElementById('site-notes-input')?.value || '').trim().slice(0, 200),
     altitude: Math.max(0, Number(document.getElementById('calc-altitude')?.value) || 250),
     airportKm: Math.max(0, Number(document.getElementById('calc-airport-km')?.value) || 6.5),
     heliportKm: Math.max(0, Number(document.getElementById('calc-heliport-km')?.value) || 2.5),
@@ -2611,12 +2739,17 @@ document.getElementById('save-site-btn')?.addEventListener('click', () => {
     nearMilitary: Boolean(document.getElementById('calc-military')?.checked),
     atcPhone: atcPhone || ''
   };
-  if (existingIdx !== -1) savedSites[existingIdx] = entry;
+  const wasUpdate = existingIdx !== -1;
+  if (wasUpdate) savedSites[existingIdx] = entry;
   else savedSites.unshift(entry);
-  if (savedSites.length > 20) savedSites = savedSites.slice(0, 20);
+  if (savedSites.length > 30) savedSites = savedSites.slice(0, 30);
+  editingSiteId = null;
+  const saveBtn = document.getElementById('save-site-btn');
+  if (saveBtn) saveBtn.textContent = '+ Save Current Site';
   saveState();
   renderSavedSites();
-  showToast(`Saved flying site: ${entry.name}`);
+  renderLogbook();
+  showToast(`${wasUpdate ? 'Updated' : 'Saved'} flying site: ${entry.name}`);
 });
 
 document.getElementById('saved-sites-list')?.addEventListener('click', (e) => {
@@ -2624,16 +2757,53 @@ document.getElementById('saved-sites-list')?.addEventListener('click', (e) => {
   if (del) {
     const id = del.getAttribute('data-del-site');
     savedSites = savedSites.filter((s) => s.id !== id);
+    if (editingSiteId === id) {
+      editingSiteId = null;
+      const saveBtn = document.getElementById('save-site-btn');
+      if (saveBtn) saveBtn.textContent = '+ Save Current Site';
+    }
     saveState();
     renderSavedSites();
+    renderLogbook();
+    return;
+  }
+  const edit = e.target.closest('.saved-site-edit');
+  if (edit) {
+    const s = savedSites.find((x) => x.id === edit.getAttribute('data-edit-site'));
+    if (!s) return;
+    editingSiteId = s.id;
+    document.getElementById('site-name-input').value = s.name;
+    document.getElementById('site-coords-input').value = s.coords;
+    if (document.getElementById('site-cat-input')) document.getElementById('site-cat-input').value = s.category || 'Training';
+    if (document.getElementById('site-airspace-input')) document.getElementById('site-airspace-input').value = s.airspaceClass || 'G';
+    if (document.getElementById('site-notes-input')) document.getElementById('site-notes-input').value = s.notes || '';
+    document.getElementById('calc-altitude').value = s.altitude;
+    document.getElementById('calc-airport-km').value = s.airportKm;
+    document.getElementById('calc-heliport-km').value = s.heliportKm;
+    document.getElementById('calc-structure').checked = Boolean(s.nearStructure);
+    document.getElementById('calc-military').checked = Boolean(s.nearMilitary);
+    const saveBtn = document.getElementById('save-site-btn');
+    if (saveBtn) saveBtn.textContent = 'Update Saved Site';
+    document.getElementById('site-name-input')?.focus();
+    captureSiteInputsToState();
+    renderSiteCalculator();
+    renderSolar();
+    renderMissionMap();
+    showToast(`Editing site: ${s.name} — tap Update Saved Site when ready.`);
     return;
   }
   const load = e.target.closest('.saved-site-load');
   if (load) {
     const s = savedSites.find((x) => x.id === load.getAttribute('data-load-site'));
     if (!s) return;
+    editingSiteId = null;
+    const saveBtn = document.getElementById('save-site-btn');
+    if (saveBtn) saveBtn.textContent = '+ Save Current Site';
     document.getElementById('site-name-input').value = s.name;
     document.getElementById('site-coords-input').value = s.coords;
+    if (document.getElementById('site-cat-input')) document.getElementById('site-cat-input').value = s.category || 'Training';
+    if (document.getElementById('site-airspace-input')) document.getElementById('site-airspace-input').value = s.airspaceClass || 'G';
+    if (document.getElementById('site-notes-input')) document.getElementById('site-notes-input').value = s.notes || '';
     document.getElementById('calc-altitude').value = s.altitude;
     document.getElementById('calc-airport-km').value = s.airportKm;
     document.getElementById('calc-heliport-km').value = s.heliportKm;
@@ -2650,6 +2820,17 @@ document.getElementById('saved-sites-list')?.addEventListener('click', (e) => {
     renderMissionMap();
     showToast(`Loaded site: ${s.name}`);
   }
+});
+
+document.getElementById('log-site-picker')?.addEventListener('change', (e) => {
+  const id = e.target.value;
+  if (!id) return;
+  const s = savedSites.find((x) => x.id === id);
+  if (s) {
+    const siteInput = document.getElementById('log-site');
+    if (siteInput) siteInput.value = `${s.name} (Class ${s.airspaceClass || 'G'})`;
+  }
+  e.target.value = '';
 });
 
 // Share & Install Modal

@@ -563,6 +563,89 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}" width="${px}" height="${px}" role="img" aria-label="QR code for ${escapeHtml(text)}" shape-rendering="crispEdges"><rect width="${vb}" height="${vb}" fill="#ffffff" rx="2"/><path d="${parts.join('')}" fill="#0f172a"/></svg>`;
   }
 
+  // --- Logbook Analytics & CAR 901.48 Retention ---
+  function computeLogAnalytics(flightLogs, maintenanceLogs, nowDate) {
+    const now = nowDate instanceof Date ? nowDate : new Date();
+    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const logs = Array.isArray(flightLogs) ? flightLogs : [];
+    const maints = Array.isArray(maintenanceLogs) ? maintenanceLogs : [];
+
+    let totalMinutes = 0;
+    let last90Flights = 0;
+    let last90Minutes = 0;
+    let flightActive12m = 0;
+    let flightArchived = 0;
+    const byModeMap = {};
+
+    // Prepare last 6 calendar months (oldest -> newest)
+    const months = [];
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthIndex = {};
+    for (let i = 5; i >= 0; i -= 1) {
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth() - i, 1));
+      const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+      const bucket = { key, label: monthNames[d.getUTCMonth()], minutes: 0, flights: 0 };
+      monthIndex[key] = bucket;
+      months.push(bucket);
+    }
+
+    const parseDayMs = (str) => {
+      if (!str || !/^\d{4}-\d{2}-\d{2}/.test(String(str))) return NaN;
+      const [y, m, d] = String(str).slice(0, 10).split('-').map(Number);
+      return Date.UTC(y, m - 1, d);
+    };
+
+    const ms90 = 90 * 86400000;
+    const ms365 = 365 * 86400000;
+    const ms730 = 730 * 86400000;
+
+    logs.forEach((l) => {
+      const dur = Math.max(0, Number(l && l.duration) || 0);
+      totalMinutes += dur;
+      const modeKey = (l && l.mode) || 'basic';
+      if (!byModeMap[modeKey]) byModeMap[modeKey] = { mode: modeKey, minutes: 0, flights: 0 };
+      byModeMap[modeKey].minutes += dur;
+      byModeMap[modeKey].flights += 1;
+
+      const dayMs = parseDayMs(l && l.date);
+      if (!Number.isNaN(dayMs)) {
+        const age = todayUtc - dayMs;
+        if (age >= -86400000 && age <= ms90) {
+          last90Flights += 1;
+          last90Minutes += dur;
+        }
+        if (age <= ms365) flightActive12m += 1;
+        else flightArchived += 1;
+        const mKey = String(l.date).slice(0, 7);
+        if (monthIndex[mKey]) {
+          monthIndex[mKey].minutes += dur;
+          monthIndex[mKey].flights += 1;
+        }
+      } else {
+        flightActive12m += 1;
+      }
+    });
+
+    let maintActive24m = 0;
+    let maintArchived = 0;
+    maints.forEach((m) => {
+      const dayMs = parseDayMs(m && m.date);
+      if (Number.isNaN(dayMs) || todayUtc - dayMs <= ms730) maintActive24m += 1;
+      else maintArchived += 1;
+    });
+
+    const byMode = Object.values(byModeMap).sort((a, b) => b.minutes - a.minutes);
+    return {
+      totalFlights: logs.length,
+      totalMinutes,
+      last90Flights,
+      last90Minutes,
+      monthly: months,
+      byMode,
+      retention: { flightActive12m, flightArchived, maintActive24m, maintArchived }
+    };
+  }
+
   const api = {
     escapeHtml,
     sanitizeId,
@@ -573,6 +656,7 @@
     getBufferMeters,
     evaluateSiteLimits,
     computeSpacedRepetitionNext,
+    computeLogAnalytics,
     generateQrMatrix,
     generateQrSvg
   };
