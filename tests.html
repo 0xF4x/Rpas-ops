@@ -25,6 +25,7 @@
   <div id="qr-preview" class="qr-preview"></div>
 
   <script src="core.js"></script>
+  <script src="i18n.js"></script>
   <script>
     const C = window.RPASCore;
     const cases = [];
@@ -160,6 +161,41 @@
     test('generateQrSvg produces crisp inline SVG with white quiet zone', () => {
       const svg = C.generateQrSvg('https://0xf4x.github.io/Rpas-ops/', 160);
       assert(svg.startsWith('<svg ') && svg.includes('fill="#ffffff"') && svg.includes('<path d="M'), 'Bad SVG output');
+    });
+
+    // Bilingual EN/FR Localization (i18n.js) tests
+    test('RPASI18N loads comprehensive dictionary & translates TC terms accurately', () => {
+      const I = window.RPASI18N;
+      assert(I && I.exactCount >= 350, 'Expected >= 350 exact FR entries, got ' + (I ? I.exactCount : 0));
+      assertEq(I.translateString('Operation Mode', 'fr'), 'Mode d’exploitation');
+      assertEq(I.translateString('3 / 7 Checks Complete', 'fr'), '3 / 7 vérifications faites');
+      assertEq(I.translateString('From 290°', 'fr'), 'Du 290°');
+      assertEq(I.translateString('Recency: 45d left', 'fr'), 'Mise à jour : 45 j');
+      assertEq(I.translateString('LOW • 5/15', 'fr'), 'FAIBLE • 5/15');
+      assertEq(I.translateString('Score: 8 / 10', 'fr'), 'Score : 8 / 10');
+    });
+    test('RPASI18N performs lossless EN -> FR -> EN DOM roundtrip including attributes', () => {
+      const I = window.RPASI18N;
+      const box = document.createElement('div');
+      box.innerHTML = '<h2 title="Active Aircraft">Site &amp; Wind</h2><input placeholder="Optional" /><span id="dyn">0 / 7 Checks Complete</span>';
+      document.body.appendChild(box);
+      I.apply('fr', box);
+      assertEq(box.querySelector('h2').textContent, 'Site & Vent');
+      assertEq(box.querySelector('h2').getAttribute('title'), 'Appareil actif');
+      assertEq(box.querySelector('input').getAttribute('placeholder'), 'Optionnel');
+      assertEq(box.querySelector('#dyn').textContent, '0 / 7 vérifications faites');
+      // Dynamic update while in FR then restore EN
+      I.apply('en', box);
+      assertEq(box.querySelector('h2').textContent, 'Site & Wind');
+      assertEq(box.querySelector('h2').getAttribute('title'), 'Active Aircraft');
+      assertEq(box.querySelector('input').getAttribute('placeholder'), 'Optional');
+      assertEq(box.querySelector('#dyn').textContent, '0 / 7 Checks Complete');
+      box.remove();
+    });
+    test('RPASI18N translates 60s Flight Review briefing script', () => {
+      const I = window.RPASI18N;
+      const out = I.translateBriefScript('1. CREW & DOCS (CAR 901.19 / 901.30):\n“I’m Alex, rested, fit for duty, >12h alcohol-free, unimpaired.');
+      assert(out.includes('ÉQUIPAGE ET DOCUMENTS') && out.includes('12 h sans alcool'), 'Briefing script did not translate: ' + out);
     });
 
     const passed = cases.filter((c) => c.ok).length;

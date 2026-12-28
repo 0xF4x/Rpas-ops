@@ -696,6 +696,10 @@ function showToast(message, actionLabel, actionFn) {
     clearTimeout(toastTimerId);
     toastTimerId = null;
   }
+  if (typeof window.RPASI18N?.translateString === 'function' && currentLang === 'fr') {
+    message = window.RPASI18N.translateString(message, 'fr');
+    if (actionLabel) actionLabel = window.RPASI18N.translateString(actionLabel, 'fr');
+  }
   msgEl.textContent = message;
   if (actionLabel && typeof actionFn === 'function') {
     actBtn.textContent = actionLabel;
@@ -727,6 +731,9 @@ function openModal(modalEl) {
   activeModalEl = modalEl;
   modalEl.classList.remove('hidden');
   document.body.classList.add('modal-open');
+  if (typeof window.RPASI18N?.apply === 'function' && currentLang === 'fr') {
+    window.RPASI18N.apply('fr', modalEl);
+  }
   const focusables = modalEl.querySelectorAll(FOCUSABLE_SEL);
   if (focusables.length > 0) focusables[0].focus();
 }
@@ -1531,7 +1538,7 @@ function buildReviewerBriefScript() {
   const cert = pilotProfile.cert ? `TC Cert ${pilotProfile.cert}` : '[TC Cert / Exam Ref]';
   const atc = atcPhone || '[Local ATC / FIC 1-866-992-7433]';
 
-  return [
+  const script = [
     `1. CREW & DOCS (CAR 901.19 / 901.30):`,
     `   “I’m ${pilot} (${cert}), rested, fit for duty, >12h alcohol-free, unimpaired.`,
     `   My photo ID, registration certificate, operating manual, and checklists are on site.”`,
@@ -1552,6 +1559,7 @@ function buildReviewerBriefScript() {
     `   On lost link, RTH engages above obstacles. On flyaway toward controlled airspace,`,
     `   I call ATC immediately (${atc}). Announcing ‘Launching’ before liftoff.”`
   ].join('\n');
+  return currentLang === 'fr' && window.RPASI18N?.translateBriefScript ? window.RPASI18N.translateBriefScript(script) : script;
 }
 
 function renderFlightReviewStats() {
@@ -1647,29 +1655,29 @@ function printFlightReviewScoreSheet() {
   const coords = document.getElementById('site-coords-input')?.value.trim() || 'Not recorded';
   const allChecks = FLIGHT_REVIEW_GROUPS.flatMap((g) => g.items);
   document.getElementById('print-sheet').innerHTML = `
-    <h1>RPAS Advanced Flight Review — Competency Sheet (TP 15395 / Std 921.02)</h1>
-    <p style="margin:0 0 10px; font-size:11.5px; color:#475569;">Competency-based Pass / Needs Work evaluation (not a 1–4 numeric scale) • Generated ${new Date().toLocaleString()} • RPAS.OPS</p>
-    <h2>Candidate, Aircraft &amp; Review Site</h2>
+    <h1>${currentLang === 'fr' ? 'Révision en vol SATP Avancé — Grille de compétences (TP 15395 / Norme 921.02)' : 'RPAS Advanced Flight Review — Competency Sheet (TP 15395 / Std 921.02)'}</h1>
+    <p style="margin:0 0 10px; font-size:11.5px; color:#475569;">${currentLang === 'fr' ? 'Évaluation par compétences Réussite / À retravailler (sans échelle 1–4) • Généré le ' : 'Competency-based Pass / Needs Work evaluation (not a 1–4 numeric scale) • Generated '}${new Date().toLocaleString()} • RPAS.OPS</p>
+    <h2>${currentLang === 'fr' ? 'Candidat, appareil et site d’évaluation' : 'Candidate, Aircraft &amp; Review Site'}</h2>
     <table>
-      <tr><th>Candidate Name</th><td>${escapeHtml(pilotProfile.name || '______________________')}</td></tr>
-      <tr><th>TC Exam Ref / Cert #</th><td>${escapeHtml(pilotProfile.cert || '______________________')}</td></tr>
-      <tr><th>Aircraft &amp; TC Reg #</th><td>${escapeHtml(prof ? `${prof.name} (${prof.reg || 'Micro'}) • ${prof.decl || ''}` : '______________________')}</td></tr>
-      <tr><th>Review Site &amp; Coords</th><td>${escapeHtml(site)} (${escapeHtml(coords)})</td></tr>
+      <tr><th>${currentLang === 'fr' ? 'Nom du candidat' : 'Candidate Name'}</th><td>${escapeHtml(pilotProfile.name || '______________________')}</td></tr>
+      <tr><th>${currentLang === 'fr' ? 'Réf. examen / N° cert. TC' : 'TC Exam Ref / Cert #'}</th><td>${escapeHtml(pilotProfile.cert || '______________________')}</td></tr>
+      <tr><th>${currentLang === 'fr' ? 'Appareil et n° imm. TC' : 'Aircraft &amp; TC Reg #'}</th><td>${escapeHtml(prof ? `${prof.name} (${prof.reg || 'Micro'}) • ${prof.decl || ''}` : '______________________')}</td></tr>
+      <tr><th>${currentLang === 'fr' ? 'Site et coordonnées' : 'Review Site &amp; Coords'}</th><td>${escapeHtml(site)} (${escapeHtml(coords)})</td></tr>
     </table>
-    <h2>1. Ground, Documents &amp; Emergency Readiness</h2>
+    <h2>${currentLang === 'fr' ? '1. Sol, documents et préparation d’urgence' : '1. Ground, Documents &amp; Emergency Readiness'}</h2>
     <table>
-      ${allChecks.map((it) => `<tr><th style="width:18%;">[ ] Pass &nbsp; [ ] Retry</th><td><strong>${escapeHtml(it.label)}</strong> — ${escapeHtml(it.detail)}</td></tr>`).join('')}
+      ${allChecks.map((it) => `<tr><th style="width:18%;">${currentLang === 'fr' ? '[ ] Réussi &nbsp; [ ] Reprise' : '[ ] Pass &nbsp; [ ] Retry'}</th><td><strong>${escapeHtml(window.RPASI18N ? window.RPASI18N.translateString(it.label, currentLang) : it.label)}</strong> — ${escapeHtml(window.RPASI18N ? window.RPASI18N.translateString(it.detail, currentLang) : it.detail)}</td></tr>`).join('')}
     </table>
-    <h2>2. Practical Flight Maneuvers (Std 921.02)</h2>
+    <h2>${currentLang === 'fr' ? '2. Manœuvres pratiques en vol (Norme 921.02)' : '2. Practical Flight Maneuvers (Std 921.02)'}</h2>
     <table>
-      ${FR_MANEUVERS.map((m) => `<tr><th style="width:18%;">[ ] Pass &nbsp; [ ] Retry</th><td><strong>${escapeHtml(m.title)}</strong> — ${escapeHtml(m.criteria)}</td></tr>`).join('')}
+      ${FR_MANEUVERS.map((m) => `<tr><th style="width:18%;">${currentLang === 'fr' ? '[ ] Réussi &nbsp; [ ] Reprise' : '[ ] Pass &nbsp; [ ] Retry'}</th><td><strong>${escapeHtml(window.RPASI18N ? window.RPASI18N.translateString(m.title, currentLang) : m.title)}</strong> — ${escapeHtml(window.RPASI18N ? window.RPASI18N.translateString(m.criteria, currentLang) : m.criteria)}</td></tr>`).join('')}
     </table>
-    <h2>3. Key Oral Briefing Notes &amp; Debrief</h2>
+    <h2>${currentLang === 'fr' ? '3. Notes du briefing oral et débriefing' : '3. Key Oral Briefing Notes &amp; Debrief'}</h2>
     <div style="border:1px solid #cbd5e1; height:76px; margin-top:6px; border-radius:4px;"></div>
     <p style="margin-top:16px; font-size:12px;">
-      <strong>Overall Result:</strong> &nbsp; [ ] PASS &nbsp;&nbsp; [ ] RETRY &nbsp;&nbsp;&nbsp;&nbsp;
-      <strong>Reviewer Signature / #:</strong> _______________________ &nbsp;&nbsp;
-      <strong>Date:</strong> _____________
+      <strong>${currentLang === 'fr' ? 'Résultat global :' : 'Overall Result:'}</strong> &nbsp; ${currentLang === 'fr' ? '[ ] RÉUSSI &nbsp;&nbsp; [ ] REPRISE' : '[ ] PASS &nbsp;&nbsp; [ ] RETRY'} &nbsp;&nbsp;&nbsp;&nbsp;
+      <strong>${currentLang === 'fr' ? 'Signature / n° évaluateur :' : 'Reviewer Signature / #:'}</strong> _______________________ &nbsp;&nbsp;
+      <strong>Date :</strong> _____________
     </p>
   `;
   window.print();
@@ -3404,7 +3412,7 @@ function buildClearanceTemplate(route) {
     pilotProfile.cert ? `TC Cert: ${pilotProfile.cert}` : '[TC Certificate #]',
     pilotProfile.roca ? `ROC-A: ${pilotProfile.roca}` : ''
   ].filter(Boolean).join(' | ');
-  return [
+  const out = [
     `Subject: RPAS Flight Authorization / Coordination Request — ${site} (${today})`,
     `Authority: ${route.authority}`,
     `Aircraft: ${prof ? `${prof.name} (Reg: ${prof.reg || 'Micro'}, Decl: ${prof.decl || 'N/A'})` : 'RPAS'}`,
@@ -3412,6 +3420,7 @@ function buildClearanceTemplate(route) {
     `Planned Altitude: Up to ${alt} ft AGL | Mode: ${selectedWeightClass === 'micro' ? 'Microdrone (<250 g)' : OPERATION_MODES[selectedMode].name}`,
     `Pilot Contact: ${pilotLine}`
   ].join('\n');
+  return currentLang === 'fr' && window.RPASI18N?.translateClearanceTemplate ? window.RPASI18N.translateClearanceTemplate(out) : out;
 }
 
 function renderClearanceModal() {
@@ -3995,7 +4004,7 @@ const I18N = {
     btn_print: 'Imprimer / PDF',
     btn_reset: 'Réinitialiser',
     hdr_log_form: 'Enregistrer un vol',
-    hdr_fr: 'Préparation Révision en vol • TP 15395 / Std 921.02',
+    hdr_fr: 'Préparation Révision en vol • TP 15395 / Norme 921.02',
     fr_tab_checklist: 'Liste',
     fr_tab_oral: 'Oral (18)',
     fr_tab_maneuvers: 'Manœuvres (5)',
@@ -4015,12 +4024,8 @@ function applyLanguage() {
     langBtn.textContent = currentLang === 'en' ? 'FR' : 'EN';
     langBtn.setAttribute('aria-label', currentLang === 'en' ? 'Passer en français' : 'Switch to English');
   }
-  const badge = document.getElementById('status-badge');
-  if (badge && currentLang === 'fr') {
-    if (badge.textContent === 'CLEARED FOR FLIGHT') badge.textContent = 'AUTORISÉ AU VOL';
-    else if (badge.textContent.includes('Weather')) badge.textContent = 'INTERDIT • Météo / Limite';
-    else if (badge.textContent.includes('Recency')) badge.textContent = 'INTERDIT • Mise à jour expirée';
-    else if (badge.textContent.includes('Checks')) badge.textContent = 'INTERDIT • Vérifications incomplètes';
+  if (typeof window.RPASI18N?.apply === 'function') {
+    window.RPASI18N.apply(currentLang, document.body);
   }
 }
 
