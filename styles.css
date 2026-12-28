@@ -525,6 +525,7 @@ footer a { color: var(--accent); text-decoration: underline; text-underline-offs
 .quick-pills {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .quick-pill-btn {
@@ -1177,4 +1178,173 @@ button.sop-step:hover { border-color: var(--accent); }
 @media (max-width: 520px) {
   .hide-xs { display: none; }
   details.weight-override > summary { font-size: 11.5px; }
+  .cockpit-bottom { flex-direction: column; align-items: stretch; gap: 8px; }
+  .aircraft-picker { width: 100%; }
+  .maneuver-diagram svg { max-width: 100%; height: auto; }
+}
+
+/* === v27: FLIGHT REVIEW TRAINER, SAVED SITES & VISUAL POLISH === */
+.card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), var(--shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+html[data-theme="light"] .card {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), var(--shadow);
+}
+.check-item {
+  transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.check-item:active { transform: scale(0.992); }
+
+/* Saved Flying Sites */
+.saved-sites-panel {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.saved-sites-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.saved-site-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.saved-site-load {
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 1px 2px;
+}
+.saved-site-load:hover { color: var(--accent); }
+.saved-site-del {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 10px;
+  color: var(--text-faint);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.saved-site-del:hover { background: var(--danger-soft); color: var(--danger); }
+
+/* Flight Review Trainer Hero & Subtabs */
+.fr-hero-card {
+  background-image: linear-gradient(145deg, var(--accent-soft), transparent 55%);
+  border-color: var(--border-strong);
+}
+.fr-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.fr-stat-cell {
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fr-stat-cell strong { font-size: 15px; font-weight: 800; color: var(--text); }
+.fr-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* Interactive Oral Q&A Flashcard */
+.flashcard-stage {
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface-2);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.flashcard-question {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--text);
+  margin: 0;
+}
+.flashcard-answer {
+  border-radius: 12px;
+  padding: 13px 15px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.flashcard-answer.mastered {
+  background: var(--ok-soft);
+  border-color: var(--ok-border);
+}
+
+/* Practical Maneuver Cards */
+.maneuver-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.maneuver-card.practiced {
+  border-color: var(--ok-border);
+  background-image: linear-gradient(180deg, var(--ok-soft), transparent 48%);
+}
+.maneuver-diagram {
+  width: 100%;
+  height: 112px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+.maneuver-callout {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+
+/* 60-Second Reviewer Briefing Script */
+.brief-script-box {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.62;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Keyboard hint in footer on desktop */
+.kbd-hint { display: none; }
+@media (min-width: 960px) {
+  .kbd-hint { display: inline; }
 }

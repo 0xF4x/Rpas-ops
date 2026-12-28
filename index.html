@@ -65,6 +65,7 @@
           <div class="quick-pills">
             <button id="clearance-open-btn" type="button" class="quick-pill-btn" data-i18n="btn_clearance" aria-haspopup="dialog">Clearance</button>
             <button id="ref-open-btn" type="button" class="quick-pill-btn" data-i18n="btn_aidememoire" aria-haspopup="dialog">Aide-Mémoire</button>
+            <button id="share-open-btn" type="button" class="quick-pill-btn" data-i18n="btn_share" aria-haspopup="dialog">Share</button>
           </div>
         </div>
         <div class="cockpit-bottom">
@@ -310,6 +311,14 @@
             <button id="site-clearance-btn" type="button" class="btn btn-ok">Who Do I Contact?</button>
           </div>
           <p id="gps-status" class="hidden" role="status" aria-live="polite" style="margin:0; font-size:11.5px; color:var(--text-muted);"></p>
+          <!-- 1-Tap Saved Flying Sites -->
+          <div class="saved-sites-panel">
+            <div class="row" style="gap:6px;">
+              <span class="label-caps">Saved Flying Sites</span>
+              <button id="save-site-btn" type="button" class="btn" style="padding:4px 10px; font-size:11px;">+ Save Current Site</button>
+            </div>
+            <div id="saved-sites-list" class="saved-sites-list"></div>
+          </div>
         </section>
 
         <!-- Collapsible Solar, Civil Twilight & Kp Index -->
@@ -685,21 +694,88 @@
         </section>
       </div>
 
-      <!-- Flight Review Prep Sub-View (TP 15395E) -->
+      <!-- Flight Review Prep Sub-View (TP 15395 / CAR Standard 921.02) -->
       <div id="review-prep-subview" class="hidden stack">
-        <section class="card">
-          <div class="row" style="margin-bottom: 10px;">
+        <section class="card fr-hero-card stack-sm">
+          <div class="row">
             <div>
-              <span class="label-caps">In-Person Flight Review Readiness (TP 15395E)</span>
-              <div id="review-prep-progress" style="font-size:18px; font-weight:700; margin-top:2px;">0 / 10 Ready</div>
+              <span class="label-caps" data-i18n="hdr_fr">Flight Review Trainer • TP 15395 / Std 921.02</span>
+              <div id="review-prep-progress" style="font-size:19px; font-weight:800; margin-top:2px;">0% Review Ready</div>
+              <span id="review-prep-breakdown" style="font-size:11.5px; color:var(--text-muted);">Competency-based Pass/Fail evaluation (not a 1–4 numeric scale)</span>
             </div>
-            <button id="review-prep-reset" type="button" class="btn">Reset Prep</button>
+            <button id="review-prep-reset" type="button" class="btn">Reset All Prep</button>
           </div>
           <div class="progress-track">
             <div id="review-prep-bar" class="progress-fill" style="width:0%;"></div>
           </div>
+          <div class="fr-stats-grid">
+            <div class="subcard fr-stat-cell">
+              <span class="telem-k">Checklist</span>
+              <strong id="fr-stat-checks">0 / 16</strong>
+            </div>
+            <div class="subcard fr-stat-cell">
+              <span class="telem-k">Oral Q&amp;A</span>
+              <strong id="fr-stat-oral">0 / 18</strong>
+            </div>
+            <div class="subcard fr-stat-cell">
+              <span class="telem-k">Maneuvers</span>
+              <strong id="fr-stat-maneuvers">0 / 5</strong>
+            </div>
+          </div>
+          <div id="fr-subtabs" class="fr-subtabs" role="tablist" aria-label="Flight Review Prep sections">
+            <button type="button" role="tab" aria-selected="true" data-fr-tab="checklist" class="fr-subtab-btn mode-pill active" data-i18n="fr_tab_checklist">Checklist</button>
+            <button type="button" role="tab" aria-selected="false" data-fr-tab="oral" class="fr-subtab-btn mode-pill" data-i18n="fr_tab_oral">Oral Q&amp;A (18)</button>
+            <button type="button" role="tab" aria-selected="false" data-fr-tab="maneuvers" class="fr-subtab-btn mode-pill" data-i18n="fr_tab_maneuvers">Maneuvers (5)</button>
+            <button type="button" role="tab" aria-selected="false" data-fr-tab="brief" class="fr-subtab-btn mode-pill" data-i18n="fr_tab_brief">60s Briefing</button>
+          </div>
         </section>
-        <div id="review-prep-list" class="stack"></div>
+
+        <!-- FR Tab 1: Expanded Checklist -->
+        <div id="fr-panel-checklist" class="fr-panel stack">
+          <div id="review-prep-list" class="efb-grid-even"></div>
+        </div>
+
+        <!-- FR Tab 2: Interactive Oral Q&A Flashcards -->
+        <div id="fr-panel-oral" class="fr-panel hidden stack">
+          <section class="card stack-sm">
+            <div class="row">
+              <div id="fr-oral-filters" style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button type="button" data-oral-cat="all" class="oral-cat-btn mode-pill active">All</button>
+                <button type="button" data-oral-cat="Regs & Docs" class="oral-cat-btn mode-pill">Regs &amp; Docs</button>
+                <button type="button" data-oral-cat="Airspace & Wx" class="oral-cat-btn mode-pill">Airspace &amp; Wx</button>
+                <button type="button" data-oral-cat="Emergencies" class="oral-cat-btn mode-pill">Emergencies</button>
+                <button type="button" data-oral-cat="Systems & Ops" class="oral-cat-btn mode-pill">Systems &amp; Ops</button>
+              </div>
+              <button id="fr-oral-shuffle" type="button" class="btn" style="padding:5px 10px; font-size:11.5px;">Shuffle</button>
+            </div>
+            <div id="fr-oral-card" class="flashcard-stage"></div>
+          </section>
+        </div>
+
+        <!-- FR Tab 3: Practical Flight Maneuver Cards -->
+        <div id="fr-panel-maneuvers" class="fr-panel hidden stack">
+          <div id="fr-maneuvers-list" class="efb-grid-even"></div>
+        </div>
+
+        <!-- FR Tab 4: Auto-Filled 60-Second Reviewer Briefing Script -->
+        <div id="fr-panel-brief" class="fr-panel hidden stack">
+          <section class="card stack-sm">
+            <div class="row">
+              <div>
+                <h2>60-Second Pre-Flight Briefing Script</h2>
+                <span style="font-size:11.5px; color:var(--text-muted);">Auto-filled from your active drone, Pilot Profile, Site &amp; Wind. Read out loud to your Flight Reviewer.</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="fr-brief-copy" type="button" class="btn btn-primary">Copy Script</button>
+                <button id="fr-brief-print" type="button" class="btn">Print Site Survey</button>
+              </div>
+            </div>
+            <pre id="fr-brief-script" class="brief-script-box"></pre>
+            <div class="subcard" style="font-size:12px; color:var(--text-muted);">
+              <strong style="color:var(--text);">Pro Tip for Review Day:</strong> Narrate what you’re checking <em>before</em> touching the sticks—reviewers score your decision-making and hazard scan just as heavily as smooth flying. If wind feels sketchy or a plane flies overhead, calling a hold or yielding immediately earns you points.
+            </div>
+          </section>
+        </div>
       </div>
     </div>
 
@@ -711,7 +787,7 @@
         and NAV CANADA before launch.
       </div>
       <div class="row">
-        <span>CARs Part IX • Made in Canada • Offline-First PWA</span>
+        <span>CARs Part IX • Made in Canada • Offline-First PWA<span class="kbd-hint"> • Shortcuts: ←/→ tabs, Esc close</span></span>
         <a href="https://tc.canada.ca/en/aviation/drone-safety/learn-rules-you-fly-your-drone/drone-operation-categories-pilot-certificates/microdrones" target="_blank" rel="noopener noreferrer">Microdrone Rules (&lt;250 g)</a>
       </div>
     </footer>
@@ -725,6 +801,51 @@
 
   <!-- PRINT / PDF CAR 901.27 SITE SURVEY SHEET -->
   <section id="print-sheet"></section>
+
+  <!-- SHARE & INSTALL MODAL -->
+  <div id="share-modal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-panel">
+      <div class="row" style="margin-bottom: 14px;">
+        <div>
+          <span class="label-caps" style="color: var(--accent);">Offline-First PWA</span>
+          <h2 id="share-modal-title" style="font-size: 18px; margin-top: 2px;">Share &amp; Install RPAS.OPS</h2>
+        </div>
+        <button id="share-close-btn" type="button" class="btn">Close</button>
+      </div>
+      <div class="stack-sm">
+        <div class="subcard stack-sm">
+          <span class="label-caps">App Link</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="share-url-input" type="text" readonly value="https://0xf4x.github.io/Rpas-ops/" style="flex:1; min-width:190px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;" />
+            <button id="share-copy-btn" type="button" class="btn">Copy Link</button>
+            <button id="share-native-btn" type="button" class="btn btn-primary hidden">Share...</button>
+          </div>
+          <span style="font-size:11.5px; color:var(--text-muted);">100% free, zero tracking, works completely offline once opened.</span>
+        </div>
+        <div class="grid-2" style="font-size:12px;">
+          <div class="subcard stack-sm">
+            <strong style="color:var(--text);">iPhone / iPad (Safari)</strong>
+            <ol style="margin:0; padding-left:18px; color:var(--text-muted); display:flex; flex-direction:column; gap:3px;">
+              <li>Open the link in <strong>Safari</strong></li>
+              <li>Tap the <strong>Share</strong> icon (square + arrow)</li>
+              <li>Tap <strong>Add to Home Screen</strong></li>
+            </ol>
+          </div>
+          <div class="subcard stack-sm">
+            <strong style="color:var(--text);">Android (Chrome)</strong>
+            <ol style="margin:0; padding-left:18px; color:var(--text-muted); display:flex; flex-direction:column; gap:3px;">
+              <li>Open the link in <strong>Chrome</strong></li>
+              <li>Tap <strong>Install App</strong> in the top bar</li>
+              <li>Or menu (⋮) → <strong>Add to Home screen</strong></li>
+            </ol>
+          </div>
+        </div>
+        <div class="subcard" style="font-size:11.5px; color:var(--text-muted);">
+          <strong style="color:var(--text);">Auto-Updates:</strong> Every time you reopen RPAS.OPS online, it quietly downloads the latest version and pops up a <strong>Reload</strong> toast.
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- EMERGENCY MODAL -->
   <div id="emergency-modal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="emergency-modal-title">

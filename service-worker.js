@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rpas-v26.0';
+const CACHE_NAME = 'rpas-v27.0';
 const ASSETS = [
   './',
   './index.html',
