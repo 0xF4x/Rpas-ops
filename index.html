@@ -643,24 +643,28 @@
       <section class="card">
         <div class="row" style="margin-bottom: 12px;">
           <span class="label-caps" data-i18n="hdr_exam">Advanced &amp; Level 1 Complex Exam Prep</span>
-          <span class="mono">60-Q Bank • 80% Pass</span>
+          <span id="exam-bank-pill" class="mono">100-Q Bank • 80% Pass</span>
         </div>
-        <div class="grid-4">
+        <div class="grid-5">
           <button id="quiz-mode-quick" type="button" class="quiz-mode-btn seg-btn active">
             <span style="display:block; font-size:12.5px; font-weight:600;">Quick 10</span>
-            <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">10 random • Instant feedback</span>
+            <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">10 random • Instant</span>
           </button>
           <button id="quiz-mode-exam" type="button" class="quiz-mode-btn seg-btn">
-            <span style="display:block; font-size:12.5px; font-weight:600;">Full Exam (50 Qs)</span>
-            <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">60:00 timer • Real TC format</span>
+            <span style="display:block; font-size:12.5px; font-weight:600;">Full Exam (50)</span>
+            <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">60:00 timer • TC format</span>
           </button>
           <button id="quiz-mode-complex" type="button" class="quiz-mode-btn seg-btn">
-            <span style="display:block; font-size:12.5px; font-weight:600;">L1 Complex (10 Qs)</span>
-            <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">Lower-Risk BVLOS &amp; RPOC</span>
+            <span style="display:block; font-size:12.5px; font-weight:600;">L1 Complex (15)</span>
+            <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">Lower-Risk BVLOS</span>
+          </button>
+          <button id="quiz-mode-weak" type="button" class="quiz-mode-btn seg-btn">
+            <span style="display:block; font-size:12.5px; font-weight:600;">Weak Spots</span>
+            <span id="weak-spots-sub" style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">0 due • Spaced rep</span>
           </button>
           <button id="quiz-mode-review" type="button" class="quiz-mode-btn seg-btn">
-            <span style="display:block; font-size:12.5px; font-weight:600;">Flight Review Prep</span>
-            <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">TP 15395E practical guide</span>
+            <span style="display:block; font-size:12.5px; font-weight:600;">Flight Review</span>
+            <span style="display:block; font-size:11px; color:var(--text-muted); margin-top:2px;">TP 15395 / Std 921.02</span>
           </button>
         </div>
       </section>
@@ -687,9 +691,10 @@
         <div id="quiz-card" class="card"></div>
         <section class="card stack-sm">
           <div class="row">
-            <span class="label-caps">Exam Readiness Trend</span>
+            <span class="label-caps">Exam Readiness &amp; Spaced Repetition</span>
             <span id="exam-avg-pill" class="mono">No attempts yet</span>
           </div>
+          <div id="sr-stats-bar" class="sr-stats-row"></div>
           <div id="exam-history-chart" style="display:flex; align-items:flex-end; gap:8px; min-height:54px; padding-top:6px;"></div>
         </section>
       </div>

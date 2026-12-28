@@ -136,7 +136,7 @@
       const miss = C.computeSpacedRepetitionNext(r2, false, t0);
       assertEq(miss.streak, 0);
       assertEq(miss.wrong, 1);
-      assert(miss.dueAt <= t0 + 15 * 60000, 'Expected fast re-queue on miss');
+      assert(miss.dueAt <= t0, 'Expected immediate re-queue on miss');
     });
 
     // Pure Offline QR Code tests

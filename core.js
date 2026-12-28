@@ -240,7 +240,7 @@
         attempts,
         wrong: (Number(base.wrong) || 0) + 1,
         streak: 0,
-        dueAt: now + 10 * 60 * 1000 // Re-queue in 10 minutes
+        dueAt: now // Immediately due for Weak Spots review
       };
     }
     const streak = (Number(base.streak) || 0) + 1;

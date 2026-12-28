@@ -368,7 +368,60 @@ const QUIZ_QUESTIONS = [
   { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Weight Limit', question: 'What is the maximum operating weight of an RPAS covered under the CARs Part IX Medium / Level 1 Complex framework without requiring an SFOC?', options: ['25 kg', '55 kg', '150 kg', '250 kg'], correctIndex: 2, explanation: 'CARs Part IX covers Small (250 g–25 kg) and Medium (> 25 kg up to 150 kg) RPAS; aircraft over 150 kg require an SFOC-RPAS.' },
   { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Ground School', question: 'Before taking the Transport Canada Level 1 Complex written exam, what training prerequisite applies?', options: ['None — self-study only', 'Completion of at least 20 hours of RPAS ground school from a recognized training provider', '100 hours of manned Cessna 172 flight time', 'Holding an Airline Transport Pilot Licence'], correctIndex: 1, explanation: 'Level 1 Complex candidates must complete a minimum of 20 hours of RPAS ground school before writing the Level 1 Complex exam and completing a flight review.' },
   { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Aerodrome Separation', question: 'During a Lower-Risk BVLOS flight under Level 1 Complex rules (without an SFOC), what minimum distance must be maintained from certified airports and heliports?', options: ['1.9 km from airports and 0.5 km from heliports', 'At least 5.6 km (3 NM) from certified airports and 1.9 km (1 NM) from certified heliports', '30 m from any runway threshold', 'No separation is required if below 400 ft AGL'], correctIndex: 1, explanation: 'Lower-Risk BVLOS must remain outside 5.6 km (3 NM) of certified airports and 1.9 km (1 NM) of certified heliports to stay clear of manned traffic patterns.' },
-  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • C2 Link & Lost-Link Planning', question: 'Why is pre-flight C2 (Command and Control) link budget and lost-link contingency planning critical in BVLOS operations?', options: ['Because BVLOS drones cannot use GPS', 'Because terrain, range, and RF interference can sever the C2 link out of sight, requiring predictable autonomous failsafe behaviour and pre-planned contingency landing zones', 'Because Transport Canada bans Return-to-Home in BVLOS', 'Only to improve video recording quality'], correctIndex: 1, explanation: 'Out of visual line-of-sight, reliable C2 coverage analysis and deterministic lost-link/flight-termination contingencies are essential to prevent flyaways and airspace incursions.' }
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • C2 Link & Lost-Link Planning', question: 'Why is pre-flight C2 (Command and Control) link budget and lost-link contingency planning critical in BVLOS operations?', options: ['Because BVLOS drones cannot use GPS', 'Because terrain, range, and RF interference can sever the C2 link out of sight, requiring predictable autonomous failsafe behaviour and pre-planned contingency landing zones', 'Because Transport Canada bans Return-to-Home in BVLOS', 'Only to improve video recording quality'], correctIndex: 1, explanation: 'Out of visual line-of-sight, reliable C2 coverage analysis and deterministic lost-link/flight-termination contingencies are essential to prevent flyaways and airspace incursions.' },
+
+  // --- EXPANDED BANK (+40 QUESTIONS -> 100 TOTAL) ---
+  // AIR LAW (+10)
+  { domain: 'Air Law', tag: 'Air Law • Registration Marking (CAR 901.03)', question: 'Before operating a registered small RPAS (250 g–25 kg), where must the Transport Canada registration number be placed?', options: ['Inside the battery compartment only', 'Visibly marked on the exterior of the aircraft', 'Printed only on the controller case', 'Only kept inside the logbook'], correctIndex: 1, explanation: 'CAR 901.03 requires the TC registration number to be clearly visible on the outside of the remotely piloted aircraft before flight.' },
+  { domain: 'Air Law', tag: 'Air Law • Forest Fires (CAR 901.21)', question: 'Under CAR 901.21, when may you fly an RPAS over or within a forest fire area without authorization?', options: ['Whenever staying below 200 ft AGL', 'With a microdrone under 250 g', 'Never — airspace around forest fires is restricted to protect aerial firefighting aircraft', 'Only at night with strobe lights'], correctIndex: 2, explanation: 'Flying near active forest fires endangers low-level water bombers and helicopters; CAR 901.21 strictly prohibits unauthorized entry.' },
+  { domain: 'Air Law', tag: 'Air Law • Manuals On Site (CAR 901.30)', question: 'Under CAR 901.30, what must be immediately available to crew members at the flight site?', options: ['The drone purchase receipt', 'The manufacturer’s operating manual and applicable instructions', 'Previous owners’ tax records', 'A printed copy of the entire Criminal Code'], correctIndex: 1, explanation: 'CAR 901.30 mandates that manufacturer operating manuals and limitations remain immediately accessible to crew during operations.' },
+  { domain: 'Air Law', tag: 'Air Law • Dropping Payloads (CAR 901.31)', question: 'Under CAR 901.31, you may not create a hazard by dropping anything from an RPAS during flight unless:', options: ['You are over a public park', 'The item weighs less than 500 g', 'It does not create a hazard to persons or property on the surface', 'It is dropped from above 300 ft AGL'], correctIndex: 2, explanation: 'CAR 901.31 prohibits creating a hazard to people or property by dropping objects from an RPAS.' },
+  { domain: 'Air Law', tag: 'Air Law • Moving Vehicles (CAR 901.36)', question: 'Can a Basic or Advanced pilot operate an RPAS from a moving vehicle, boat, or aircraft without an SFOC?', options: ['Yes, up to 50 km/h', 'No — operating from a moving vehicle is prohibited under standard Part IX rules unless holding an SFOC or operating over water/sparsely populated areas within exception criteria', 'Yes, whenever using Follow-Me mode', 'Yes, inside Class C airspace'], correctIndex: 1, explanation: 'CAR 901.36 restricts operating an RPAS from a moving vehicle/vessel/aircraft to protect safety and VLOS control.' },
+  { domain: 'Air Law', tag: 'Air Law • Multiple Drones (CAR 901.40)', question: 'How many RPAS may one pilot operate simultaneously without an SFOC-RPAS?', options: ['Up to 3 drones', 'Only 1 RPAS at a time', 'Up to 5 microdrones', 'Unlimited if automated by waypoints'], correctIndex: 1, explanation: 'CAR 901.40 limits a pilot to operating one RPAS at a time unless explicitly authorized by an SFOC-RPAS.' },
+  { domain: 'Air Law', tag: 'Air Law • Records Retention (CAR 901.48)', question: 'Under CAR 901.48, how long must an RPAS owner keep flight records and maintenance records respectively?', options: ['6 months flight / 12 months maintenance', '12 months flight / 24 months maintenance', '24 months flight / 5 years maintenance', '30 days flight / 6 months maintenance'], correctIndex: 1, explanation: 'CAR 901.48 mandates 12-month retention for flight logs (including PIC/VO names and flight time) and 24 months for maintenance/modification records.' },
+  { domain: 'Air Law', tag: 'Air Law • Incident Stop-Work (CAR 901.49)', question: 'Your drone unexpectedly strikes a tree branch, breaks a propeller, and drops to the ground inside a park near people. Under CAR 901.49, what must happen before resuming operations?', options: ['Swap props and launch immediately', 'Cease operations until a cause analysis and corrective action record are completed (kept ≥ 12 months)', 'Post a note on social media', 'Nothing, since nobody was injured'], correctIndex: 1, explanation: 'Unanticipated damage affecting performance or boundary breaches trigger mandatory CAR 901.49 stop-work, cause analysis, and corrective action records.' },
+  { domain: 'Air Law', tag: 'Air Law • Established Procedure (CAR 901.73)', question: 'When an Advanced pilot flies within 5.6 km of a certified airport or 1.9 km of a heliport outside controlled airspace, what must they follow?', options: ['Only their own personal preference', 'NAV CANADA / aerodrome operator established procedures published in the CFS or NRC Drone Tool', 'Highway traffic laws', 'Standard 922.06 automatically'], correctIndex: 1, explanation: 'CAR 901.73 requires Advanced pilots operating near aerodromes to follow published established procedures.' },
+  { domain: 'Air Law', tag: 'Air Law • Foreign Pilots (CAR 903.01)', question: 'When does a foreign citizen (non-Canadian resident) flying a 500 g drone in Canada require an SFOC-RPAS?', options: ['Never — foreign licences automatically transfer', 'Always — foreign pilots operating ≥ 250 g RPAS in Canada require an SFOC-RPAS', 'Only when flying at night', 'Only inside Class C airspace'], correctIndex: 1, explanation: 'Under CAR 903.01(e), non-Canadians without Canadian certification operating a small/medium RPAS require an SFOC-RPAS.' },
+
+  // METEOROLOGY (+8)
+  { domain: 'Meteorology', tag: 'Meteorology • Rime Ice', question: 'What atmospheric condition typically creates milky, rough, brittle rime ice on propellers?', options: ['Warm dry thermals', 'Small supercooled cloud/fog droplets freezing instantaneously on impact', 'Heavy summer rainfall', 'Strong tailwinds above 400 ft'], correctIndex: 1, explanation: 'Small supercooled droplets freeze instantly upon striking leading edges, trapping air to form opaque rime ice.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Radiation Fog', question: 'When is radiation fog most likely to form over a flat Canadian flying field?', options: ['Clear, calm nights when the ground cools rapidly below the dewpoint', 'Windy, overcast afternoons', 'During severe thunderstorm squall lines', 'Mid-day over hot asphalt'], correctIndex: 0, explanation: 'Clear skies and light winds overnight let the surface radiate heat rapidly, cooling adjacent air to saturation.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Advection Fog', question: 'How does advection fog form along coastlines like Vancouver or Halifax?', options: ['Dry cold air sinking from space', 'Warm, moist air moving horizontally over a cooler water or land surface', 'Sudden drop in wind speed during afternoon sun', 'High-altitude jet stream shear'], correctIndex: 1, explanation: 'Warm humid air cooled from below as it moves over a cold surface produces persistent advection fog.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Mountain Winds', question: 'During late afternoon/evening as mountain slopes cool rapidly, cooler denser air flows DOWN the valley. What is this wind called?', options: ['Anabatic wind', 'Katabatic (drainage) wind', 'Sea breeze', 'Geostrophic wind'], correctIndex: 1, explanation: 'Anabatic winds climb heated slopes by day; katabatic winds drain downhill at night.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Altimeter High-to-Low', question: 'If barometric pressure drops from 30.20 inHg to 29.70 inHg without updating your altimeter reference, what happens to your indicated altitude?', options: ['It reads lower than true altitude', 'It reads higher than true altitude ("High to Low, look out below")', 'It stays unchanged automatically', 'GPS altitude reverses sign'], correctIndex: 1, explanation: 'Lower pressure mimics higher altitude: without recalibrating, the altimeter over-reads your true height above terrain.' },
+  { domain: 'Meteorology', tag: 'Meteorology • METAR VV Code', question: 'What does "VV003" mean on a Canadian METAR?', options: ['Vertical visibility of 300 ft AGL (obscured ceiling)', 'Wind variable at 3 knots', 'Visibility 3 statute miles', 'Volcanic ash at 3,000 ft'], correctIndex: 0, explanation: 'VV003 indicates an indefinite ceiling obscured by fog/snow with vertical visibility of only 300 ft AGL.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Microbursts', question: 'Why are microbursts near thunderstorms extremely dangerous to drones?', options: ['They only affect fixed-wing jets above 30,000 ft', 'They produce sudden, violent downward gusts and rapid 180° horizontal wind shear near the surface', 'They cause excessive battery charging', 'They eliminate GPS signal permanently'], correctIndex: 1, explanation: 'A microburst hits the ground and spreads violently outward, easily overwhelming RPAS climb power and attitude authority.' },
+  { domain: 'Meteorology', tag: 'Meteorology • Wind Units (m/s)', question: 'A weather app reports surface wind of 10 m/s. Approximately what is that in km/h?', options: ['10 km/h', '18.5 km/h', '36 km/h', '55 km/h'], correctIndex: 2, explanation: '1 m/s = 3.6 km/h. 10 m/s = 36 km/h — approaching the max rated wind of most consumer drones.' },
+
+  // NAVIGATION (+6)
+  { domain: 'Navigation', tag: 'Navigation • Class E Transition', question: 'Unless charted otherwise, what is the standard base of a Class E Transition Area in Canada?', options: ['Surface (SFC)', '700 ft AGL', '2,200 ft AGL', '12,500 ft ASL'], correctIndex: 1, explanation: 'Class E Transition Areas normally begin at 700 ft AGL (shown with magenta shading on VNCs) to protect IFR approaches.' },
+  { domain: 'Navigation', tag: 'Navigation • NOTAM Time', question: 'A NOTAM lists effective period "2606151400 – 2606151800". What date and time format is this?', options: ['MM-DD-YYYY Local Time', 'YYMMDDHHMM in UTC (Zulu)', 'DDMMYYHHMM in EST', 'Julian Day in PDT'], correctIndex: 1, explanation: 'Canadian NOTAMs use 10-digit YYMMDDHHMM format strictly in UTC (Zulu).' },
+  { domain: 'Navigation', tag: 'Navigation • Latitude & Longitude', question: 'One minute of latitude (1′) on the Earth’s surface equals approximately what aviation distance?', options: ['1 statute mile (1.6 km)', '1 nautical mile (1.852 km)', '5 nautical miles (9.3 km)', '1 kilometre'], correctIndex: 1, explanation: 'By definition, 1 nautical mile equals 1 minute of latitude (1.852 km).' },
+  { domain: 'Navigation', tag: 'Navigation • Chart Scale', question: 'What is the scale of a standard Canadian VFR Navigation Chart (VNC)?', options: ['1:100,000', '1:250,000', '1:500,000', '1:1,000,000'], correctIndex: 2, explanation: 'VNCs are 1:500,000 scale; VTAs around major cities are larger-scale 1:250,000.' },
+  { domain: 'Navigation', tag: 'Navigation • Control Zone Label', question: 'On a VNC, a dashed magenta ring labelled "CZ 3000" around an airport indicates:', options: ['A Class G free-fly zone up to 3,000 ft', 'A Control Zone extending from the surface up to 3,000 ft ASL', 'Minimum drone cruise altitude of 3,000 ft AGL', 'Parachute jumping zone'], correctIndex: 1, explanation: 'Control Zones (typically Class C, D, or E) start at the surface (SFC) up to the published ASL top.' },
+  { domain: 'Navigation', tag: 'Navigation • True vs Magnetic', question: 'If True heading is 180° and magnetic variation is 10° West (like Eastern Canada), what is Magnetic heading?', options: ['170° Magnetic', '180° Magnetic', '190° Magnetic', '200° Magnetic'], correctIndex: 2, explanation: '“West is best” — add West variation: 180° + 10° = 190° Magnetic.' },
+
+  // FLIGHT OPS & RADIOTELEPHONY (+6)
+  { domain: 'Flight Ops', tag: 'Radiotelephony • MF vs ATF', question: 'What is the key difference between a Mandatory Frequency (MF) and an Aerodrome Traffic Frequency (ATF)?', options: ['ATF is only for helicopters', 'MF requires radio contact/position reports with FSS or Ground Station; ATF is used for self-announced traffic advisories', 'MF is strictly above 18,000 ft', 'There is no difference'], correctIndex: 1, explanation: 'At MF aerodromes, equipped aircraft must establish contact and report; at ATF aerodromes, pilots broadcast blind traffic advisories.' },
+  { domain: 'Flight Ops', tag: 'Radiotelephony • Emergency Guard', question: 'Which aviation VHF frequency is universally monitored as the Emergency Guard frequency?', options: ['118.0 MHz', '121.5 MHz', '126.7 MHz', '132.4 MHz'], correctIndex: 1, explanation: '121.5 MHz is the international aeronautical emergency guard frequency; 126.7 MHz is Canadian enroute advisory.' },
+  { domain: 'Flight Ops', tag: 'Flight Ops • Right-of-Way', question: 'Under CAR 901.17, which statement describes right-of-way for RPAS pilots?', options: ['Drones have right-of-way over helicopters below 400 ft', 'RPAS must always give way to manned aircraft at all times', 'Whoever arrives in the zone first has priority', 'Commercial drones outrank gliders'], correctIndex: 1, explanation: 'RPAS must give way to every power-driven aircraft, glider, airship, and balloon — manned aircraft always have right-of-way.' },
+  { domain: 'Flight Ops', tag: 'Flight Ops • Transponders', question: 'May you attach an unapproved Mode C/S transponder or ADS-B transmitter to a small RPAS without authorization?', options: ['Yes, any Amazon beacon is legal', 'No — transmitting unauthorized ADS-B/SSR squawks requires ISED/TC approval and can confuse ATC radar', 'Yes, whenever flying near airports', 'Yes, below 100 ft AGL'], correctIndex: 1, explanation: 'Unauthorized airborne ADS-B/transponder transmissions interfere with ATC traffic systems and violate aviation/radio regulations.' },
+  { domain: 'Flight Ops', tag: 'Flight Ops • Crew Resource Management', question: 'Before launching a two-person mission (PIC + Visual Observer), what is the primary goal of a 30-second crew briefing?', options: ['Check social media followers', 'Clarify roles, scan sectors, callouts, RTH altitude, and Emergency Landing Zone', 'Assign video colour-grading presets', 'Practice hand-catching the drone'], correctIndex: 1, explanation: 'Clear role division and standard callouts prevent confusion and speed up reactions during manned traffic or faults.' },
+  { domain: 'Flight Ops', tag: 'Flight Ops • CAR 900.06 Reckless Ops', question: 'Which universal regulation prohibits operating ANY drone (including a 150 g microdrone) in a reckless or negligent manner?', options: ['CAR 900.06', 'CAR 901.71', 'CAR 903.02', 'Standard 922.05'], correctIndex: 0, explanation: 'CAR 900.06 applies to every drone in Canada regardless of weight — reckless or negligent ops carry stiff fines.' },
+
+  // SYSTEMS, HUMAN FACTORS & THEORY (+5)
+  { domain: 'Systems & Theory', tag: 'Theory of Flight • Ground Effect', question: 'Why does a multi-rotor hover using less power within ~1 rotor diameter of the ground?', options: ['Air is colder there', 'Ground effect compresses the downwash cushion, reducing induced drag and increasing lift efficiency', 'GPS accuracy doubles', 'Gravity drops by 10%'], correctIndex: 1, explanation: 'Near the surface, disrupted tip vortices and compressed downwash boost thrust efficiency (watch for gentle floating on landing!).' },
+  { domain: 'Systems & Theory', tag: 'Theory of Flight • Vortex Ring State', question: 'Descending rapidly straight down through your own rotor downwash risks what unstable aerodynamic condition?', options: ['Ground effect', 'Vortex Ring State (settling with power), causing wobble and sudden loss of lift', 'Clear air turbulence', 'Magnetic dip'], correctIndex: 1, explanation: 'Avoid rapid pure vertical descents — mix slight forward/lateral motion when descending quickly.' },
+  { domain: 'Systems & Theory', tag: 'RPAS Systems • LiPo Storage', question: 'What is the ideal per-cell resting voltage / charge percentage for storing LiPo drone batteries between flights (> 7 days)?', options: ['100% (4.2 V/cell)', '50–60% (~3.8 V/cell)', '0% completely drained', '20% (~3.3 V/cell)'], correctIndex: 1, explanation: 'Storing LiPo packs around 3.8 V/cell (50–60%) minimizes swelling, oxidation, and long-term capacity loss.' },
+  { domain: 'Systems & Theory', tag: 'Human Factors • Hydration & Fatigue', question: 'How does mild dehydration or fatigue degrade a remote pilot’s flight review performance?', options: ['Improves reaction speed', 'Slows decision-making, narrows visual scan, and increases screen fixation / judgement errors', 'No measurable effect under 400 ft', 'Only affects manned jet pilots'], correctIndex: 1, explanation: 'Fatigue and dehydration strongly impair vigilance and spatial judgment — key reasons CAR 901.19 covers pilot fitness.' },
+  { domain: 'Systems & Theory', tag: 'RPAS Systems • Barometric Altitude', question: 'Consumer RPAS measure height above takeoff primarily using which sensor (and what can drift it)?', options: ['Barometric pressure sensor — sensitive to changing pressure, wind gusts, and temperature shifts', 'Camera lens focus motor', 'Wi-Fi signal strength', 'SD card write speed'], correctIndex: 0, explanation: 'Barometric altimeters measure local air pressure relative to takeoff; passing fronts or prop wash can drift readings slightly.' },
+
+  // LEVEL 1 COMPLEX / LOWER-RISK BVLOS (+5)
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Std 922.07', question: 'What is the core focus of RPAS Standard 922.07 (Safety and Reliability) for Medium and BVLOS aircraft?', options: ['Video resolution standards', 'System reliability so a single-point failure does not cause a catastrophic hazard to people or aviation', 'Battery charger colour coding', 'Controller screen brightness'], correctIndex: 1, explanation: 'Standard 922.07 addresses system-wide design reliability and fault tolerance for higher-risk operations.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Std 922.08', question: 'What does RPAS Standard 922.08 (Containment) require of an aircraft system?', options: ['Waterproof cargo bays', 'Features ensuring the aircraft stays strictly within its defined Operational Volume even on a single failure', 'Folding propeller guards', 'Dual SD card slots'], correctIndex: 1, explanation: 'Standard 922.08 requires reliable containment (geofencing / termination / RTH) so single failures cannot escape the operational volume.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Ground Risk Buffer', question: 'In BVLOS risk planning (SORA / Part IX), what sits between the Contingency Volume and uninvolved people on the ground?', options: ['A controlled airport zone', 'A Ground Risk Buffer sized for worst-case descent/crash energy', 'The flight review parking lot', 'Class A airspace'], correctIndex: 1, explanation: 'The Ground Risk Buffer accounts for ballistic/glide distance in a termination event to protect people outside the operational volume.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • RPOC Governance', question: 'Inside an RPAS Operator Certificate (RPOC) organization, who bears overall accountability for regulatory compliance and safety processes?', options: ['The youngest Visual Observer', 'The Accountable Executive named on the RPOC', 'The drone retail store', 'The local municipality'], correctIndex: 1, explanation: 'The Accountable Executive ensures the RPOC maintains compliant SOPs, maintenance controls, training, and incident reporting.' },
+  { domain: 'Level 1 Complex', tag: 'Level 1 Complex • Flight Review', question: 'After completing the 20-hour ground school and passing the Level 1 Complex written exam, what practical step is required before the certificate is issued?', options: ['No practical test required', 'An in-person Level 1 Complex Flight Review with a certified Flight Reviewer', 'Flying 100 km solo over a city', 'Submitting a YouTube video'], correctIndex: 1, explanation: 'Candidates must pass an in-person Level 1 Complex Flight Review demonstrating safe planning, BVLOS contingencies, and flight proficiency.' }
 ];
 
 const EMERGENCY_PROCEDURES = [
@@ -430,6 +483,7 @@ function defaultState() {
     batteries: [],
     maintenanceLogs: [],
     examHistory: [],
+    examStats: {},
     logs: [],
     atcPhone: '',
     recencyDate: '',
@@ -478,6 +532,7 @@ function loadState() {
       batteries: Array.isArray(parsed.batteries) ? parsed.batteries : [],
       maintenanceLogs: Array.isArray(parsed.maintenanceLogs) ? parsed.maintenanceLogs : [],
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+      examStats: parsed.examStats && typeof parsed.examStats === 'object' ? parsed.examStats : {},
       logs: Array.isArray(parsed.logs) ? parsed.logs : [],
       atcPhone: typeof parsed.atcPhone === 'string' ? parsed.atcPhone : '',
       recencyDate: typeof parsed.recencyDate === 'string' ? parsed.recencyDate : '',
@@ -514,6 +569,7 @@ function saveState() {
         batteries,
         maintenanceLogs,
         examHistory,
+        examStats,
         logs: flightLogs,
         atcPhone,
         recencyDate,
@@ -549,6 +605,7 @@ let savedSites = initial.savedSites;
 let batteries = initial.batteries;
 let maintenanceLogs = initial.maintenanceLogs;
 let examHistory = initial.examHistory;
+let examStats = initial.examStats;
 let flightLogs = initial.logs;
 let atcPhone = initial.atcPhone;
 let recencyDate = initial.recencyDate;
@@ -747,6 +804,54 @@ function formatTimer(secs) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function getDueWeakQuestionIndices() {
+  const now = Date.now();
+  const due = [];
+  const struggling = [];
+  QUIZ_QUESTIONS.forEach((_, idx) => {
+    const st = examStats[String(idx)];
+    if (!st) return;
+    if (st.dueAt <= now) due.push({ idx, wrong: st.wrong || 0, dueAt: st.dueAt });
+    else if ((st.wrong || 0) > 0 && (st.streak || 0) < 2) struggling.push({ idx, wrong: st.wrong, dueAt: st.dueAt });
+  });
+  due.sort((a, b) => b.wrong - a.wrong || a.dueAt - b.dueAt);
+  struggling.sort((a, b) => b.wrong - a.wrong);
+  return [...due, ...struggling].slice(0, 15).map((x) => x.idx);
+}
+
+function recordQuestionStat(realIdx, isCorrect) {
+  const key = String(realIdx);
+  examStats[key] = Core.computeSpacedRepetitionNext(examStats[key], isCorrect, Date.now());
+  saveState();
+}
+
+function renderSpacedRepStats() {
+  const sub = document.getElementById('weak-spots-sub');
+  const bar = document.getElementById('sr-stats-bar');
+  const now = Date.now();
+  let mastered = 0;
+  let learning = 0;
+  let dueNow = 0;
+  Object.values(examStats).forEach((st) => {
+    if (!st) return;
+    if ((st.streak || 0) >= 2 && st.dueAt > now) mastered += 1;
+    else if (st.dueAt <= now || ((st.wrong || 0) > 0 && (st.streak || 0) === 0)) dueNow += 1;
+    else learning += 1;
+  });
+  const totalTracked = mastered + learning + dueNow;
+  if (sub) {
+    sub.textContent = dueNow > 0 ? `${dueNow} due now` : totalTracked > 0 ? `${mastered} mastered` : 'Track as you quiz';
+  }
+  if (bar) {
+    bar.innerHTML = [
+      `<span class="pill pill-ok" style="padding:2px 8px;">Mastered: ${mastered}</span>`,
+      `<span class="pill" style="padding:2px 8px; background:var(--accent-soft); color:var(--accent); border-color:var(--border-strong);">Learning: ${learning}</span>`,
+      `<span class="pill ${dueNow > 0 ? 'pill-warn' : ''}" style="padding:2px 8px; ${dueNow > 0 ? '' : 'background:var(--surface-2); color:var(--text-muted); border-color:var(--border);'}">Due Now: ${dueNow}</span>`,
+      `<span style="margin-left:auto; color:var(--text-faint); align-self:center;">${QUIZ_QUESTIONS.length} total Qs</span>`
+    ].join('');
+  }
+}
+
 function startQuizSession(format) {
   stopExamTimer();
   quizFormat = format;
@@ -768,6 +873,12 @@ function startQuizSession(format) {
     activeQuestionList = QUIZ_QUESTIONS
       .map((q, i) => (q.domain === 'Level 1 Complex' ? i : -1))
       .filter((i) => i !== -1);
+  } else if (format === 'weak') {
+    const due = getDueWeakQuestionIndices();
+    activeQuestionList = due.length > 0 ? due : shuffleIndices(10);
+    if (due.length === 0) {
+      showToast('No weak spots due yet — serving 10 fresh questions to build your queue.');
+    }
   } else {
     activeQuestionList = shuffleIndices(format === 'exam' ? 50 : 10);
   }
@@ -790,7 +901,9 @@ function gradePracticeExam() {
   quizScore = 0;
   missedIndices = [];
   activeQuestionList.forEach((realIdx, i) => {
-    if (examAnswers[i] === QUIZ_QUESTIONS[realIdx].correctIndex) quizScore += 1;
+    const ok = examAnswers[i] === QUIZ_QUESTIONS[realIdx].correctIndex;
+    recordQuestionStat(realIdx, ok);
+    if (ok) quizScore += 1;
     else missedIndices.push(realIdx);
   });
   quizSubmitted = true;
@@ -1574,7 +1687,9 @@ function renderQuiz() {
   document.getElementById('quiz-mode-quick').classList.toggle('active', quizFormat === 'quick');
   document.getElementById('quiz-mode-exam').classList.toggle('active', quizFormat === 'exam');
   document.getElementById('quiz-mode-complex')?.classList.toggle('active', quizFormat === 'complex');
+  document.getElementById('quiz-mode-weak')?.classList.toggle('active', quizFormat === 'weak');
   document.getElementById('quiz-mode-review').classList.toggle('active', quizFormat === 'review');
+  renderSpacedRepStats();
 
   const quizSub = document.getElementById('quiz-subview');
   const revSub = document.getElementById('review-prep-subview');
@@ -1617,8 +1732,10 @@ function renderQuiz() {
     statusLabel.textContent = isReviewMode
       ? 'Targeted Review • Instant Feedback'
       : quizFormat === 'complex'
-        ? 'Level 1 Complex (BVLOS) • 10 Qs'
-        : 'Quick 10 • Instant Feedback';
+        ? `Level 1 Complex (BVLOS) • ${totalActive} Qs`
+        : quizFormat === 'weak'
+          ? `Weak Spots (Spaced Repetition) • ${totalActive} ${totalActive === 1 ? 'Q' : 'Qs'}`
+          : 'Quick 10 • Instant Feedback';
     scoreEl.textContent = `Score: ${quizScore} / ${totalActive}`;
     timerEl.classList.add('hidden');
     navGrid.classList.add('hidden');
@@ -1658,7 +1775,7 @@ function renderQuiz() {
         <p class="subtitle">${passed ? 'Solid grasp of TP 15263E Small Advanced Operations.' : 'Review your weak domains below and drill the missed items.'}</p>
         <div style="margin-top:16px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
           ${missedIndices.length > 0 ? `<button id="quiz-review-missed" type="button" class="btn" style="background:var(--warn-soft); color:var(--warn); border-color:var(--warn-border);">Review Missed (${missedIndices.length})</button>` : ''}
-          <button id="quiz-finish-restart" type="button" class="btn btn-primary">New ${quizFormat === 'exam' ? '50-Q Exam' : quizFormat === 'complex' ? 'L1 Complex' : 'Quick 10'}</button>
+          <button id="quiz-finish-restart" type="button" class="btn btn-primary">New ${quizFormat === 'exam' ? '50-Q Exam' : quizFormat === 'complex' ? 'L1 Complex' : quizFormat === 'weak' ? 'Weak Spots' : 'Quick 10'}</button>
         </div>
       </div>
       <div class="subcard stack-sm" style="margin-top:10px;">
@@ -2235,6 +2352,7 @@ document.getElementById('reset-btn').addEventListener('click', () => {
 document.getElementById('quiz-mode-quick').addEventListener('click', () => startQuizSession('quick'));
 document.getElementById('quiz-mode-exam').addEventListener('click', () => startQuizSession('exam'));
 document.getElementById('quiz-mode-complex')?.addEventListener('click', () => startQuizSession('complex'));
+document.getElementById('quiz-mode-weak')?.addEventListener('click', () => startQuizSession('weak'));
 document.getElementById('quiz-mode-review').addEventListener('click', () => startQuizSession('review'));
 document.getElementById('quiz-reset-btn').addEventListener('click', () => startQuizSession(quizFormat));
 
@@ -2469,7 +2587,9 @@ document.getElementById('quiz-card').addEventListener('click', (e) => {
       const realIdx = activeQuestionList[quizIndex];
       selectedOption = chosenIdx;
       quickAnswers[quizIndex] = chosenIdx;
-      if (selectedOption === QUIZ_QUESTIONS[realIdx].correctIndex) quizScore += 1;
+      const ok = selectedOption === QUIZ_QUESTIONS[realIdx].correctIndex;
+      recordQuestionStat(realIdx, ok);
+      if (ok) quizScore += 1;
       else missedIndices.push(realIdx);
       renderQuiz();
     }
@@ -2497,7 +2617,7 @@ document.getElementById('quiz-card').addEventListener('click', (e) => {
   }
   if (e.target.id === 'exam-confirm-submit-btn') { examSubmitConfirmOpen = false; gradePracticeExam(); return; }
   if (e.target.id === 'exam-cancel-submit-btn') { examSubmitConfirmOpen = false; renderQuiz(); return; }
-  if (e.target.id === 'quiz-next-btn') { quizIndex += 1; selectedOption = null; if (quizIndex >= activeQuestionList.length && !isReviewMode) recordExamAttempt(quizFormat === 'complex' ? 'L1 Complex' : 'Quick 10', quizScore, activeQuestionList.length); renderQuiz(); return; }
+  if (e.target.id === 'quiz-next-btn') { quizIndex += 1; selectedOption = null; if (quizIndex >= activeQuestionList.length && !isReviewMode) recordExamAttempt(quizFormat === 'complex' ? 'L1 Complex' : quizFormat === 'weak' ? 'Weak Spots' : 'Quick 10', quizScore, activeQuestionList.length); renderQuiz(); return; }
   if (e.target.id === 'quiz-review-missed') {
     stopExamTimer();
     activeQuestionList = [...missedIndices];
@@ -2660,7 +2780,7 @@ document.getElementById('export-csv-btn').addEventListener('click', () => {
 // JSON Backup / Restore / Clear
 document.getElementById('export-json-btn').addEventListener('click', () => {
   const payload = {
-    version: 27,
+    version: 29,
     exportedAt: new Date().toISOString(),
     theme: currentTheme,
     lang: currentLang,
@@ -2675,6 +2795,7 @@ document.getElementById('export-json-btn').addEventListener('click', () => {
     batteries,
     maintenanceLogs,
     examHistory,
+    examStats,
     logs: flightLogs,
     atcPhone,
     recencyDate,
@@ -2745,6 +2866,7 @@ document.getElementById('import-json-input').addEventListener('change', (e) => {
           .map((m) => ({ id: sanitizeId(m.id, 'maint'), aircraft: String(m.aircraft || '').slice(0, 80), type: m.type.slice(0, 80), date: String(m.date || '').slice(0, 10), due: String(m.due || '').slice(0, 10), performedBy: String(m.performedBy || '').slice(0, 80), notes: String(m.notes || '').slice(0, 240) }));
       }
       if (Array.isArray(parsed.examHistory)) examHistory = parsed.examHistory.filter((h) => h && typeof h.pct === 'number').slice(-12);
+      if (parsed.examStats && typeof parsed.examStats === 'object') examStats = parsed.examStats;
       if (Array.isArray(parsed.logs)) {
         flightLogs = parsed.logs
           .filter((l) => l && typeof l.site === 'string')
@@ -2815,6 +2937,7 @@ document.getElementById('clear-confirm-yes').addEventListener('click', () => {
   batteries = [];
   maintenanceLogs = [];
   examHistory = [];
+  examStats = {};
   flightLogs = [];
   atcPhone = '';
   recencyDate = '';
@@ -2942,7 +3065,7 @@ function renderExamHistory() {
         <div style="flex:1; min-width:24px; text-align:center;">
           <div style="font-size:10px; color:var(--text-muted); margin-bottom:3px;">${h.pct}%</div>
           <div style="height:${Math.max(8, Math.round(h.pct * 0.48))}px; background:${color}; border-radius:5px 5px 2px 2px;" title="${escapeHtml(h.label)}: ${h.score}/${h.total} (${h.date})"></div>
-          <div style="font-size:9px; color:var(--text-faint); margin-top:3px;">${h.label === 'Full 50' ? '50Q' : '10Q'}</div>
+          <div style="font-size:9px; color:var(--text-faint); margin-top:3px;">${h.label === 'Full 50' ? '50Q' : h.label === 'L1 Complex' ? 'L1C' : h.label === 'Weak Spots' ? 'WS' : '10Q'}</div>
         </div>
       `;
     })
