@@ -708,7 +708,10 @@
               <div id="review-prep-progress" style="font-size:19px; font-weight:800; margin-top:2px;">0% Review Ready</div>
               <span id="review-prep-breakdown" style="font-size:11.5px; color:var(--text-muted);">Competency-based Pass/Fail evaluation (not a 1–4 numeric scale)</span>
             </div>
-            <button id="review-prep-reset" type="button" class="btn">Reset All Prep</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="fr-print-scoresheet-btn" type="button" class="btn btn-primary">Print Score Sheet</button>
+              <button id="review-prep-reset" type="button" class="btn">Reset All Prep</button>
+            </div>
           </div>
           <div class="progress-track">
             <div id="review-prep-bar" class="progress-fill" style="width:0%;"></div>
@@ -751,7 +754,16 @@
                 <button type="button" data-oral-cat="Emergencies" class="oral-cat-btn mode-pill">Emergencies</button>
                 <button type="button" data-oral-cat="Systems & Ops" class="oral-cat-btn mode-pill">Systems &amp; Ops</button>
               </div>
-              <button id="fr-oral-shuffle" type="button" class="btn" style="padding:5px 10px; font-size:11.5px;">Shuffle</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <select id="fr-audio-speed" aria-label="Audio speech speed" style="width:74px; padding:5px 6px; font-size:11.5px;">
+                  <option value="0.9">0.9×</option>
+                  <option value="1" selected>1.0×</option>
+                  <option value="1.15">1.15×</option>
+                </select>
+                <button id="fr-oral-auto-btn" type="button" class="btn" style="padding:5px 10px; font-size:11.5px;">Auto Audio</button>
+                <button id="fr-oral-stop-btn" type="button" class="btn hidden btn-danger" style="padding:5px 10px; font-size:11.5px;">Stop</button>
+                <button id="fr-oral-shuffle" type="button" class="btn" style="padding:5px 10px; font-size:11.5px;">Shuffle</button>
+              </div>
             </div>
             <div id="fr-oral-card" class="flashcard-stage"></div>
           </section>
@@ -772,6 +784,7 @@
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button id="fr-brief-copy" type="button" class="btn btn-primary">Copy Script</button>
+                <button id="fr-brief-print-sheet" type="button" class="btn">Print Score Sheet</button>
                 <button id="fr-brief-print" type="button" class="btn">Print Site Survey</button>
               </div>
             </div>

@@ -1582,6 +1582,99 @@ function getFilteredOralIndices() {
   return oralDeckIndices.filter((i) => oralCategory === 'all' || FR_ORAL_CARDS[i].cat === oralCategory);
 }
 
+let oralAutoLoop = false;
+let oralAutoTimerId = null;
+
+function stopOralSpeech() {
+  oralAutoLoop = false;
+  if (oralAutoTimerId !== null) {
+    clearTimeout(oralAutoTimerId);
+    oralAutoTimerId = null;
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch {}
+  }
+  document.getElementById('fr-oral-stop-btn')?.classList.add('hidden');
+  const autoBtn = document.getElementById('fr-oral-auto-btn');
+  if (autoBtn) autoBtn.textContent = 'Auto Audio';
+}
+
+function speakText(text, onDone) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    showToast('Voice readout is not supported in this browser.');
+    stopOralSpeech();
+    return;
+  }
+  try { window.speechSynthesis.cancel(); } catch {}
+  const utter = new SpeechSynthesisUtterance(String(text || ''));
+  utter.lang = currentLang === 'fr' ? 'fr-CA' : 'en-CA';
+  const rateVal = Number(document.getElementById('fr-audio-speed')?.value) || 1;
+  utter.rate = Math.max(0.75, Math.min(1.4, rateVal));
+  utter.onend = () => { if (typeof onDone === 'function') onDone(); };
+  utter.onerror = () => { stopOralSpeech(); };
+  document.getElementById('fr-oral-stop-btn')?.classList.remove('hidden');
+  window.speechSynthesis.speak(utter);
+}
+
+function runOralAutoStep() {
+  if (!oralAutoLoop) return;
+  const list = getFilteredOralIndices();
+  if (!list.length) { stopOralSpeech(); return; }
+  const card = FR_ORAL_CARDS[list[oralIndex]];
+  oralRevealed = false;
+  renderOralFlashcards();
+  speakText(`Question. ${card.q}`, () => {
+    if (!oralAutoLoop) return;
+    oralAutoTimerId = setTimeout(() => {
+      if (!oralAutoLoop) return;
+      oralRevealed = true;
+      renderOralFlashcards();
+      speakText(`Answer. ${card.a}`, () => {
+        if (!oralAutoLoop) return;
+        oralAutoTimerId = setTimeout(() => {
+          if (!oralAutoLoop) return;
+          oralIndex = (oralIndex + 1) % list.length;
+          runOralAutoStep();
+        }, 1200);
+      });
+    }, 1800);
+  });
+}
+
+function printFlightReviewScoreSheet() {
+  const prof = getActiveProfile();
+  const site = document.getElementById('site-name-input')?.value.trim() || 'Unspecified Site';
+  const coords = document.getElementById('site-coords-input')?.value.trim() || 'Not recorded';
+  const allChecks = FLIGHT_REVIEW_GROUPS.flatMap((g) => g.items);
+  document.getElementById('print-sheet').innerHTML = `
+    <h1>RPAS Advanced Flight Review — Competency Sheet (TP 15395 / Std 921.02)</h1>
+    <p style="margin:0 0 10px; font-size:11.5px; color:#475569;">Competency-based Pass / Needs Work evaluation (not a 1–4 numeric scale) • Generated ${new Date().toLocaleString()} • RPAS.OPS</p>
+    <h2>Candidate, Aircraft &amp; Review Site</h2>
+    <table>
+      <tr><th>Candidate Name</th><td>${escapeHtml(pilotProfile.name || '______________________')}</td></tr>
+      <tr><th>TC Exam Ref / Cert #</th><td>${escapeHtml(pilotProfile.cert || '______________________')}</td></tr>
+      <tr><th>Aircraft &amp; TC Reg #</th><td>${escapeHtml(prof ? `${prof.name} (${prof.reg || 'Micro'}) • ${prof.decl || ''}` : '______________________')}</td></tr>
+      <tr><th>Review Site &amp; Coords</th><td>${escapeHtml(site)} (${escapeHtml(coords)})</td></tr>
+    </table>
+    <h2>1. Ground, Documents &amp; Emergency Readiness</h2>
+    <table>
+      ${allChecks.map((it) => `<tr><th style="width:18%;">[ ] Pass &nbsp; [ ] Retry</th><td><strong>${escapeHtml(it.label)}</strong> — ${escapeHtml(it.detail)}</td></tr>`).join('')}
+    </table>
+    <h2>2. Practical Flight Maneuvers (Std 921.02)</h2>
+    <table>
+      ${FR_MANEUVERS.map((m) => `<tr><th style="width:18%;">[ ] Pass &nbsp; [ ] Retry</th><td><strong>${escapeHtml(m.title)}</strong> — ${escapeHtml(m.criteria)}</td></tr>`).join('')}
+    </table>
+    <h2>3. Key Oral Briefing Notes &amp; Debrief</h2>
+    <div style="border:1px solid #cbd5e1; height:76px; margin-top:6px; border-radius:4px;"></div>
+    <p style="margin-top:16px; font-size:12px;">
+      <strong>Overall Result:</strong> &nbsp; [ ] PASS &nbsp;&nbsp; [ ] RETRY &nbsp;&nbsp;&nbsp;&nbsp;
+      <strong>Reviewer Signature / #:</strong> _______________________ &nbsp;&nbsp;
+      <strong>Date:</strong> _____________
+    </p>
+  `;
+  window.print();
+}
+
 function renderOralFlashcards() {
   const stage = document.getElementById('fr-oral-card');
   if (!stage) return;
@@ -1601,7 +1694,11 @@ function renderOralFlashcards() {
   stage.innerHTML = `
     <div class="row">
       <span class="mono">${escapeHtml(card.cat)} • Card ${oralIndex + 1} / ${list.length}</span>
-      <span class="pill ${mastered ? 'pill-ok' : 'pill-warn'}" style="padding:2px 9px; font-size:11px;">${mastered ? 'Confident' : 'Practice'}</span>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <button id="fr-oral-speak-q" type="button" class="btn" style="padding:3px 9px; font-size:11px;">Speak Q</button>
+        ${oralRevealed ? '<button id="fr-oral-speak-a" type="button" class="btn" style="padding:3px 9px; font-size:11px;">Speak A</button>' : ''}
+        <span class="pill ${mastered ? 'pill-ok' : 'pill-warn'}" style="padding:2px 9px; font-size:11px;">${mastered ? 'Confident' : 'Practice'}</span>
+      </div>
     </div>
     <p class="flashcard-question">${escapeHtml(card.q)}</p>
     ${
@@ -2367,6 +2464,7 @@ document.getElementById('review-prep-list').addEventListener('click', (e) => {
 });
 
 document.getElementById('review-prep-reset').addEventListener('click', () => {
+  stopOralSpeech();
   reviewCheckedIds.clear();
   frOralMasteredIds.clear();
   frManeuversDoneIds.clear();
@@ -2380,6 +2478,7 @@ document.getElementById('review-prep-reset').addEventListener('click', () => {
 document.getElementById('fr-subtabs')?.addEventListener('click', (e) => {
   const btn = e.target.closest('.fr-subtab-btn');
   if (!btn) return;
+  stopOralSpeech();
   activeFrTab = btn.getAttribute('data-fr-tab');
   renderFlightReviewPrep();
 });
@@ -2387,6 +2486,7 @@ document.getElementById('fr-subtabs')?.addEventListener('click', (e) => {
 document.getElementById('fr-oral-filters')?.addEventListener('click', (e) => {
   const btn = e.target.closest('.oral-cat-btn');
   if (!btn) return;
+  stopOralSpeech();
   oralCategory = btn.getAttribute('data-oral-cat');
   oralIndex = 0;
   oralRevealed = false;
@@ -2407,26 +2507,44 @@ document.getElementById('fr-oral-shuffle')?.addEventListener('click', () => {
 document.getElementById('fr-oral-card')?.addEventListener('click', (e) => {
   const list = getFilteredOralIndices();
   if (!list.length) return;
-  if (e.target.id === 'fr-oral-reveal-btn') {
+  const curCard = FR_ORAL_CARDS[list[oralIndex]];
+  if (e.target.id === 'fr-oral-speak-q') {
+    speakText(curCard.q);
+  } else if (e.target.id === 'fr-oral-speak-a') {
+    speakText(curCard.a);
+  } else if (e.target.id === 'fr-oral-reveal-btn') {
     oralRevealed = true;
     renderOralFlashcards();
   } else if (e.target.id === 'fr-oral-prev') {
+    stopOralSpeech();
     oralIndex = (oralIndex - 1 + list.length) % list.length;
     oralRevealed = false;
     renderOralFlashcards();
   } else if (e.target.id === 'fr-oral-next') {
+    stopOralSpeech();
     oralIndex = (oralIndex + 1) % list.length;
     oralRevealed = false;
     renderOralFlashcards();
   } else if (e.target.id === 'fr-oral-master-btn') {
-    const card = FR_ORAL_CARDS[list[oralIndex]];
-    if (frOralMasteredIds.has(card.id)) frOralMasteredIds.delete(card.id);
-    else frOralMasteredIds.add(card.id);
+    if (frOralMasteredIds.has(curCard.id)) frOralMasteredIds.delete(curCard.id);
+    else frOralMasteredIds.add(curCard.id);
     saveState();
     renderFlightReviewStats();
     renderOralFlashcards();
   }
 });
+
+document.getElementById('fr-oral-auto-btn')?.addEventListener('click', () => {
+  if (oralAutoLoop) { stopOralSpeech(); return; }
+  oralAutoLoop = true;
+  const autoBtn = document.getElementById('fr-oral-auto-btn');
+  if (autoBtn) autoBtn.textContent = 'Looping...';
+  document.getElementById('fr-oral-stop-btn')?.classList.remove('hidden');
+  runOralAutoStep();
+});
+document.getElementById('fr-oral-stop-btn')?.addEventListener('click', stopOralSpeech);
+document.getElementById('fr-print-scoresheet-btn')?.addEventListener('click', printFlightReviewScoreSheet);
+document.getElementById('fr-brief-print-sheet')?.addEventListener('click', printFlightReviewScoreSheet);
 
 document.getElementById('fr-maneuvers-list')?.addEventListener('click', (e) => {
   const btn = e.target.closest('.maneuver-toggle-btn');
